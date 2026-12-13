@@ -1,6 +1,6 @@
-# JMJ Keyboards
+# Keyboards
 
-JMJ Keyboards is an interactive piano practice tool for Jean-Michel Jarre’s *Industrial Revolution* and Philip Glass’s *Étude No. 16*. A piano roll shows which keys to play and when. Teal notes mark the left hand, and orange notes mark the right hand.
+[[2026-12-13_keyboards.md|Keyboards]] is an interactive piano practice tool for Jean-Michel Jarre’s _Industrial Revolution_ and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand, and orange notes mark the right hand.
 
 Open [index.html](index.html) in a browser. There is nothing to install. Only the YouTube links need an internet connection.
 
@@ -22,13 +22,13 @@ Use **Pieces** to switch to [Industrial Revolution](index.html#industrial-revolu
 
 Play a note when it reaches the keyboard. Tap a key to hear it.
 
-| Key | Action |
-| --- | --- |
-| Space | Play or pause |
+| Key    | Action                                     |
+| ------ | ------------------------------------------ |
+| Space  | Play or pause                              |
 | ← or → | Step to the previous or next note or chord |
-| Home | Restart the phrase |
-| L | Loop the phrase |
-| M | Toggle the metronome |
+| Home   | Restart the phrase                         |
+| L      | Loop the phrase                            |
+| M      | Toggle the metronome                       |
 
 ## Score checks
 
