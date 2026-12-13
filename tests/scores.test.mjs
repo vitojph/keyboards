@@ -6,8 +6,8 @@ import { runInNewContext } from 'node:vm'
 // Run the same score code as the offline page, without starting the player.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const [, source] = html.match(/<script id="scores">([\s\S]*?)<\/script>/)
-const { etude16, industrialRevolution, timeAt, beatAt, groupStart } =
-  runInNewContext(source + '\n({ etude16, industrialRevolution, timeAt, beatAt, groupStart })')
+const { pieces, etude16, industrialRevolution, timeAt, beatAt, groupStart } =
+  runInNewContext(source + '\n({ pieces, etude16, industrialRevolution, timeAt, beatAt, groupStart })')
 const phrases = Array.from(etude16).flatMap(section => section.phrases)
 
 test('the printed bars play in video order, including both endings', () => {
@@ -42,7 +42,8 @@ test('the metronome, roll and video timestamps agree through the tempo changes',
 })
 
 test('all notes fit the piano and each hand can step through every phrase', () => {
-  for (const ph of [...phrases, ...industrialRevolution.flatMap(s => s.phrases)]) {
+  const all = Object.values(pieces).flatMap(p => p.sections.flatMap(s => s.phrases))
+  for (const ph of all) {
     const ends = new Map()
     for (const hand of [0, 1]) assert.ok(ph.notes.some(n => n.hand === hand), ph.title)
     for (const n of ph.notes) {
@@ -51,6 +52,69 @@ test('all notes fit the piano and each hand can step through every phrase', () =
       assert.ok((ends.get(n.m) ?? 0) <= n.start, ph.title)
       ends.set(n.m, n.end)
     }
+  }
+})
+
+// Times in seconds. Each opening figure comes from the right hand of the named phrase.
+const recordings = [
+  ['oxygene-2', 'Pq9syWwgSEA', 466, 'First sequence', 20.05, 'G4 D5 G5 A5 B♭5'],
+  ['oxygene-4', 'KEZjFfk6fIQ', 246, 'Main theme', 25.04, 'C5 G4 E♭4 G4'],
+  ['equinoxe-4', 'JqZs3i0QOr4', 423, 'Main theme', 63.31, 'D5 F5 D5 F5 E5 G5 F5 A5'],
+  ['equinoxe-5', '7BtWhkk42wc', 235, 'Main theme', 28.28, 'D5 C5 D5 C5 D5 C5 B4 A4'],
+  ['magnetic-fields-1', 'ZdCCPVt-tOI', 1078, 'G minor theme', 729.01, 'B♭4 C5 A4 F4'],
+  ['magnetic-fields-2', '6GplAHmMNoA', 238, 'Main theme', 10.02, 'E♭5 F5 G5 F5 E♭5 G5'],
+  ['souvenir-de-chine', 'JLNS_xE_OyM', 239, 'Main theme', 21.03, 'E♭4 G4 E♭4 F4 D4 F4'],
+  ['rendez-vous-2', '-5LkP8Q8lH8', 657, 'Laser harp', 353.23, 'G5 F♯5 E5 D5 C5 B♭4 G4'],
+  ['rendez-vous-4', 'i6JajLLJUtU', 231, 'Main theme', 9.80, 'C4 F4 A4 C4 B♭4']
+]
+
+test('each Jarre theme opens at its cue in the correct recording', () => {
+  for (const [id, video, , name, at, opening] of recordings) {
+    const piece = pieces[id]
+    assert.equal(piece.artist, 'Jean-Michel Jarre', id)
+    assert.equal(piece.video, video, id)
+    const ph = piece.sections.flatMap(s => s.phrases).find(p => p.title === name)
+    assert.ok(ph && Math.abs(ph.at - at) < .02, id)
+    const melody = ph.notes.filter(n => n.hand === 1).map(n => n.label)
+    assert.equal(melody.slice(0, opening.split(' ').length).join(' '), opening, id)
+  }
+  assert.equal(pieces['souvenir-de-chine'].english, 'Souvenir of China')
+})
+
+test('triplets and sixteenths keep exact attack times', () => {
+  const starts = (id, count) => Array.from(pieces[id].sections[0].phrases[1].notes)
+    .filter(n => n.hand === 1).slice(0, count).map(n => n.start)
+  assert.deepEqual(starts('oxygene-4', 5), [0, 5 / 3, 2, 8 / 3, 8])
+  assert.deepEqual(starts('magnetic-fields-2', 7), [0, .25, .5, .75, 1, 1.25, 2])
+})
+
+test('Jarre sections link to playable phrases in recording order', () => {
+  for (const [id, , duration] of recordings) {
+    const { title, sections } = pieces[id]
+    assert.equal(sections.length, 4, title)
+    let end = 0
+    const titles = new Set()
+    for (const section of sections) {
+      assert.equal(section.at, section.phrases[0].at, title)
+      for (const ph of section.phrases) {
+        const where = `${title} / ${section.name} / ${ph.title}`
+        assert.ok(ph.tip && ph.title && !titles.has(ph.title), where)
+        titles.add(ph.title)
+        assert.ok(ph.at >= end - .1, where)
+        assert.equal(ph.meter, 4, where)
+        assert.equal(ph.length % ph.meter, 0, where)
+        assert.ok(ph.notes.length && ph.notes[0].start === 0, where)
+        end = ph.at + timeAt(ph, ph.length)
+        const lowest = []
+        for (const n of ph.notes) {
+          if (lowest[n.hand]?.start !== n.start) lowest[n.hand] = n
+          assert.ok(n.m - lowest[n.hand].m <= 12, where)
+          assert.ok(Math.abs(beatAt(ph, timeAt(ph, n.start)) - n.start) < 1e-6, where)
+          assert.equal(groupStart(ph, n.start), n.start % ph.meter === 0, where)
+        }
+      }
+    }
+    assert.ok(end <= duration, title)
   }
 })
 

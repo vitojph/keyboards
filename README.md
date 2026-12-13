@@ -1,10 +1,32 @@
 # Keyboards
 
-[[2026-12-13_keyboards.md|Keyboards]] is an interactive piano practice tool for Jean-Michel Jarre’s _Industrial Revolution_ and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand, and orange notes mark the right hand.
+[[2026-12-13_keyboards.md|Keyboards]] is an interactive piano practice tool for ten pieces by Jean-Michel Jarre and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand. Orange notes mark the right hand.
 
 Open [index.html](index.html) in a browser. There is nothing to install. Only the YouTube links need an internet connection.
 
 Use **Pieces** to choose a piece, then select a phrase. You can slow down playback, loop a phrase, practice either hand on its own, or step through one note or chord at a time.
+
+## Jean-Michel Jarre
+
+Choose **All phrases** to jump to a theme. **Listen at** opens the recording near the start of the selected phrase. The times on the section buttons refer to the recording. The playback timer starts over for each phrase.
+
+| Album | Piece | Try this phrase |
+| --- | --- | --- |
+| Oxygène | [Oxygène 2](index.html#oxygene-2) | First sequence |
+| Oxygène | [Oxygène 4](index.html#oxygene-4) | Main theme |
+| Équinoxe | [Équinoxe 4](index.html#equinoxe-4) | Main theme |
+| Équinoxe | [Équinoxe 5](index.html#equinoxe-5) | High thirds |
+| Magnetic Fields | [Magnetic Fields 1](index.html#magnetic-fields-1) | G minor theme |
+| Magnetic Fields | [Magnetic Fields 2](index.html#magnetic-fields-2) | Main theme |
+| The Concerts in China | [Souvenir de Chine](index.html#souvenir-de-chine) / [Souvenir of China](index.html#souvenir-of-china) | Distant bells |
+| Rendez-Vous | [Second Rendez-Vous](index.html#rendez-vous-2) | Laser harp |
+| Rendez-Vous | [Fourth Rendez-Vous](index.html#rendez-vous-4) | Brass refrain |
+
+For a slow start, try **Distant bells** in **Souvenir de Chine** at **0.5×** speed. Turn off the left hand. Play D, F and B♭ together for four beats. Keep F and B♭ in the next chord and play G in place of D. Turn the left hand back on and alternate C and G in the bass.
+
+The two-hand arrangements combine several synth parts. The browser generates the sound. Chords, octaves, rhythms and tempos are approximate. Playback skips some introductions, repeats and sound effects.
+
+For [Industrial Revolution](index.html#industrial-revolution), choose **Main themes** to jump to a melody or solo in the Overture or Parts One, Two and Three. Each phrase links to the [original recording](https://www.youtube.com/watch?v=kM2a7q-uhhA).
 
 ## Philip Glass · Étude No. 16
 
@@ -14,13 +36,9 @@ Start with **Crossing hands** at **0.5×** speed. Turn off the right hand. Count
 
 The seven dots track eighth notes. The metronome accents each group. The tempo display counts quarter notes per minute. The piano sound is synthesized. Dynamics, pedal and releases are approximate.
 
-## Jean-Michel Jarre · Industrial Revolution
-
-Use **Pieces** to switch to [Industrial Revolution](index.html#industrial-revolution). Choose **Main themes** to jump to a melody or solo in the Overture or Parts One, Two and Three. Each phrase in this two-hand arrangement links to the [original recording](https://www.youtube.com/watch?v=kM2a7q-uhhA).
-
 ## Controls
 
-Play a note when it reaches the keyboard. Tap a key to hear it.
+Play a note when it reaches the keyboard. Bright keys show new notes. Dimmer keys show notes to keep holding. Each step plays only the new notes. Tap a key to hear it.
 
 | Key    | Action                                     |
 | ------ | ------------------------------------------ |
@@ -32,4 +50,4 @@ Play a note when it reaches the keyboard. Tap a key to hear it.
 
 ## Score checks
 
-Run `node tests/scores.test.mjs` to check the bar order, timing, hand assignments and note ranges. The tests use only Node.js built-in modules.
+Run `node tests/scores.test.mjs` to check the themes, recording times, bar order, hand assignments and note ranges. The tests use only Node.js built-in modules.
