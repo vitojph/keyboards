@@ -1,6 +1,6 @@
 # Keyboards
 
-[[2026-12-13_keyboards.md|Keyboards]] is an interactive piano practice tool for ten pieces by Jean-Michel Jarre and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand. Orange notes mark the right hand.
+Keyboards is an interactive piano practice tool for ten pieces by Jean-Michel Jarre and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand. Orange notes mark the right hand.
 
 Open [index.html](index.html) in a browser. There is nothing to install. Only the YouTube links need an internet connection.
 
@@ -21,6 +21,7 @@ Choose **All phrases** to jump to a theme. **Listen at** opens the recording nea
 | The Concerts in China | [Souvenir de Chine](index.html#souvenir-de-chine) / [Souvenir of China](index.html#souvenir-of-china) | Distant bells |
 | Rendez-Vous | [Second Rendez-Vous](index.html#rendez-vous-2) | Laser harp |
 | Rendez-Vous | [Fourth Rendez-Vous](index.html#rendez-vous-4) | Brass refrain |
+| Revolutions | [Industrial Revolution](index.html#industrial-revolution) | Main theme |
 
 For a slow start, try **Distant bells** in **Souvenir de Chine** at **0.5×** speed. Turn off the left hand. Play D, F and B♭ together for four beats. Keep F and B♭ in the next chord and play G in place of D. Turn the left hand back on and alternate C and G in the bass.
 
@@ -50,4 +51,4 @@ Play a note when it reaches the keyboard. Bright keys show new notes. Dimmer key
 
 ## Score checks
 
-Run `node tests/scores.test.mjs` to check the themes, recording times, bar order, hand assignments and note ranges. The tests use only Node.js built-in modules.
+Run `npm test` (or `node tests/scores.test.mjs`) to check the themes, recording times, bar order, hand assignments, metadata and note ranges. The tests use only Node.js built-in modules. Run `npm run serve` to serve the page locally over `127.0.0.1`.
