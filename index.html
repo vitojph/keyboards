@@ -69,6 +69,12 @@ select option{font:15px/1.4 Arial,sans-serif;background:#222428;color:#eee}
 .key.active{color:#17191b!important;background:linear-gradient(to bottom,color-mix(in srgb,var(--hc) 56%,#25252a),var(--hc) 63%,color-mix(in srgb,var(--hc) 80%,white));border-color:color-mix(in srgb,var(--hc) 68%,#000);box-shadow:inset 0 -4px 0 #14151850,inset 0 0 0 1px #ffffffe0,0 0 16px color-mix(in srgb,var(--hc) 50%,transparent);font-weight:700}
 .key.active.black{height:63%;padding-bottom:11px}
 .key.manual{--hc:#fff594}
+.key.midi-live{--hc:#4ade80;color:#0c1f14!important;background:linear-gradient(to bottom,color-mix(in srgb,#4ade80 58%,#16241c),#4ade80 65%,#bbf7d0);border-color:#22c55e;box-shadow:inset 0 -4px 0 #14151850,inset 0 0 0 1px #ffffffe6,0 0 18px #4ade8088;font-weight:700}
+.key.midi-live.black{height:63%;padding-bottom:11px}
+.key.midi-sustained{box-shadow:inset 0 -4px 0 #38bdf8,inset 0 0 0 2px #38bdf8cc,0 0 14px #38bdf866}
+.key.midi-wrong{--hc:#f87171;color:#2b0c0c!important;background:linear-gradient(to bottom,#7f1d1d,#f87171 65%,#fecaca);border-color:#ef4444;box-shadow:inset 0 -4px 0 #14151850,0 0 16px #f8717188;font-weight:700}
+.key.wait-target{box-shadow:inset 0 -5px 0 var(--r),inset 0 0 0 2px #ffd8a8,0 0 18px #ff9655aa}
+#keys.sustain-down{border-bottom-color:#38bdf8;box-shadow:inset 0 -3px 12px -4px #38bdf8aa}
 .key:focus-visible{outline-offset:-4px}
 @media(hover:hover){.key:not(.active):hover{filter:brightness(.87)}.key.black:not(.active):hover{filter:brightness(1.7)}}
 .transport{gap:clamp(12px,2vw,30px);padding:17px var(--pad);border-top:1px solid #393a3e}
@@ -172,6 +178,39 @@ main{padding-top:4px;width:98%}header,.readout,footer{display:none}nav button{he
 .bylineBtn{gap:5px;color:#d8dae0;font-size:13px;font-weight:500}
 .bylineBtn:hover:not(:disabled){color:var(--r)}
 .bylineBtn .ico{width:15px;height:15px}
+.midiDot{width:7px;height:7px;border-radius:50%;background:#6b7280;flex-shrink:0}
+.midiDot.connected{background:#4ade80;box-shadow:0 0 8px #4ade80aa}
+.midiDot.waiting{background:var(--r);box-shadow:0 0 8px #ff9655aa}
+.sustainBadge{display:inline-flex;align-items:center;gap:6px;padding:0 10px;height:30px;border-radius:7px;border:1px solid #3c3e43;background:#212225;color:#9da0a8;font:600 12px var(--mono);white-space:nowrap;flex-shrink:0}
+.sustainBadge::before{content:'';width:7px;height:7px;border-radius:50%;background:#62666f}
+.sustainBadge.down{color:#bae6fd;border-color:#38bdf8;background:#132735}
+.sustainBadge.down::before{background:#38bdf8;box-shadow:0 0 8px #38bdf8cc}
+.sustainBadge[hidden]{display:none}
+.milestoneBadge{font:600 11px var(--mono);color:#86efac;background:#142b1d;border:1px solid #26593a;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.milestoneBadge[hidden]{display:none}
+.themeMilestone{font:600 11px var(--mono);color:#86efac;margin-left:6px;flex-shrink:0}
+#midiDialog{width:min(94%,620px);max-height:90dvh}
+#midiDialog[open]{display:flex;flex-direction:column}
+.midiStatusBox{padding:11px 13px;border-radius:9px;background:#14161a;border:1px solid #2e3036;font-size:13px;color:#d2d5dc;margin:0 0 14px}
+.midiStatusBox.warn{border-color:#7c4a21;background:#261c14;color:#ffd4ad}
+.midiStatusBox.ok{border-color:#26593a;background:#132419;color:#bbf7d0}
+.midiControls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.midiControls [hidden]{display:none}
+#guide{width:min(92%,580px)}
+#guide p{margin:10px 0 0}
+.midiMonitorGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 14px}
+.midiStat{padding:9px 11px;border-radius:8px;background:#14161a;border:1px solid #2e3036}
+.midiStat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#989ba4;margin-bottom:4px}
+.midiStat b{display:block;font:600 13px var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.midiCheck{display:flex;align-items:center;gap:9px;font-size:13px;color:#d8dae0;margin:8px 0 12px;cursor:pointer}
+.midiCheck input{width:16px;height:16px;accent-color:var(--r)}
+.midiTable{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.midiTable th,.midiTable td{text-align:left;padding:7px 8px;border-bottom:1px solid #2a2c31;vertical-align:top}
+.midiTable th{color:#9ca0a8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.midiSection{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.midiSection h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--r)}
+.midiProgressRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#c8cbd2}
+@media(max-width:580px){.midiMonitorGrid{grid-template-columns:1fr}.sustainBadge{padding:0 7px;font-size:11px;height:26px}}
 .byline [hidden],.source[hidden],.importOptions[hidden],.trackMap[hidden],.importError[hidden],.localLib[hidden],.formField[hidden]{display:none}
 #importDialog{width:min(94%,600px);max-height:90dvh}
 #importDialog[open]{display:flex;flex-direction:column}
@@ -364,6 +403,8 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
   <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="midi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="8.5" r="1" fill="currentColor"/><circle cx="14" cy="8.5" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><path d="M9.5 16h5"/></symbol>
+  <symbol id="wait" viewBox="0 0 24 24"><path d="M6 12V6a1 1 0 1 1 2 0v5m0-6V4a1 1 0 1 1 2 0v7m0-6a1 1 0 1 1 2 0v6m0-5a1 1 0 1 1 2 0v6l1.5-1.5a1.2 1.2 0 0 1 1.7 1.7L14 19a5 5 0 0 1-8-3.5V12Z"/></symbol>
   <linearGradient id="copper" gradientUnits="userSpaceOnUse" x1="0" x2="700">
     <stop stop-color="#f26337" stop-opacity="0"/>
     <stop offset=".28" stop-color="#f57938"/>
@@ -498,6 +539,8 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
       <button id="importBtn" class="bylineBtn" aria-haspopup="dialog" title="Import a private .mid, .musicxml, or .mxl score"><svg class="ico"><use href="#upload"/></svg><span>Import</span></button>
       <i></i>
       <button id="exportBtn" class="bylineBtn" aria-haspopup="dialog" title="Export MIDI"><svg class="ico"><use href="#download"/></svg><span>Export MIDI</span></button>
+      <i></i>
+      <button id="midiBtn" class="bylineBtn" aria-haspopup="dialog" title="Connect a USB or Bluetooth MIDI keyboard"><svg class="ico"><use href="#midi"/></svg><span id="midiBtnLabel">MIDI</span><span id="midiDot" class="midiDot" aria-hidden="true"></span></button>
     </div>
   </header>
   <nav id="parts" aria-label="Practice sections"></nav>
@@ -505,6 +548,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
     <div class="phraseRow">
       <div class="phraseTitle">
         <span class="index" id="index"></span>
+        <span class="milestoneBadge" id="milestoneBadge" hidden></span>
         <label class="field"><span id="title"></span><svg class="ico"><use href="#chev"/></svg><select id="phrases" aria-label="Choose a phrase"></select></label>
       </div>
       <div id="meter" role="img" hidden></div>
@@ -521,6 +565,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
         <button id="play" title="Play (Space)" aria-label="Play"><svg class="ico"><use href="#start"/></svg></button>
         <button class="tool" id="forward" aria-label="Next step" title="Next step (Right arrow)"><svg class="ico"><use href="#next"/></svg></button>
         <button class="tool" id="loop" aria-label="Loop phrase" title="Loop phrase (L)" aria-pressed="false"><svg class="ico"><use href="#repeat"/></svg></button>
+        <button class="tool" id="waitMode" aria-label="Wait Mode" title="Wait Mode (W) — pause until you play each note or chord" aria-pressed="false"><svg class="ico"><use href="#wait"/></svg></button>
       </div>
       <div class="progress">
         <span id="elapsed" class="counter"></span><input id="seek" type="range" min="0" step=".001" value="0" aria-label="Position in phrase"><span id="duration" class="counter"></span>
@@ -531,6 +576,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
         </select>
       </label></div>
       <div class="sound">
+        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="CC64 sustain pedal status" hidden>Pedal</span>
         <button class="tool" id="metronome" title="Metronome (M)" aria-label="Metronome" aria-pressed="false"><svg class="ico"><use href="#click"/></svg></button>
         <button class="tool" id="mute" title="Mute" aria-label="Mute" aria-pressed="false"><svg class="ico"><use href="#speaker"/></svg></button>
       </div>
@@ -548,7 +594,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   <div id="message" role="status"></div>
   <footer>
     <span id="footerNote"></span>
-    <div class="shortcuts"><kbd>Space</kbd> Play / pause　<kbd>←</kbd><kbd>→</kbd> Step</div>
+    <div class="shortcuts"><kbd>Space</kbd> Play / pause　<kbd>←</kbd><kbd>→</kbd> Step　<kbd>W</kbd> Wait</div>
     <button id="help" class="help"><svg class="ico"><use href="#info"/></svg>How to play</button>
   </footer>
 </main>
@@ -567,7 +613,8 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   <p><strong>Play when a note reaches the keys.</strong> Use your left hand for teal and your right for orange. Play notes that arrive together as a chord. C4 is middle C. A sharp (♯) raises a note by one key. A flat (♭) lowers it by one key.</p>
   <p><strong>Let long notes ring.</strong> Bright keys are new notes. Dimmer keys are still sounding. <span id="guideSustain"></span>Play a key again each time a new bar reaches it.</p>
   <p><strong>Practice one hand.</strong> Tap a hand to turn it off. Choose 0.5× speed and turn on the loop to repeat a phrase. With the loop off, playback continues through the piece. Tap any piano key to hear it.</p>
-  <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. Home restarts the phrase.</p>
+  <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. W toggles Wait Mode. Home restarts the phrase.</p>
+  <p><strong>MIDI keyboard &amp; Wait Mode.</strong> Open <strong>MIDI</strong> to connect a USB or Bluetooth keyboard, highlight live keys, and view CC64 sustain feedback. Press <strong>W</strong> for Wait Mode to pause until you play each chord; practice state and milestones save locally. Web MIDI works in Chrome, Edge, and Firefox (108+) over HTTPS or localhost; Safari/iOS needs a CoreMIDI extension or Web MIDI browser.</p>
   <p id="guideSound"></p>
 </dialog>
 <dialog id="importDialog" aria-labelledby="importTitle">
@@ -633,6 +680,47 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   <div class="exportActions">
     <button type="button" id="exportPhraseBtn" class="btnPrimary"><span>Download current phrase (.mid)</span><span id="exportPhraseMeta"></span></button>
     <button type="button" id="exportPieceBtn" class="btnSecondary"><span>Download full piece (.mid)</span><span id="exportPieceMeta"></span></button>
+  </div>
+</dialog>
+<dialog id="midiDialog" aria-labelledby="midiTitle">
+  <div class="dialogHead">
+    <button class="square" aria-label="Close" id="closeMidi"><svg class="ico"><use href="#close"/></svg></button>
+    <h2 id="midiTitle">MIDI keyboard &amp; Wait Mode</h2>
+  </div>
+  <div class="importScroll">
+    <div id="midiStatusBox" class="midiStatusBox" role="status"></div>
+    <div class="midiControls">
+      <button type="button" id="midiConnectBtn" class="btnPrimary">Connect MIDI</button>
+      <button type="button" id="midiDisconnectBtn" class="btnSecondary" hidden>Disconnect</button>
+      <label class="formField" style="flex:1;min-width:190px">MIDI input device
+        <select id="midiInputSelect" disabled>
+          <option value="">All connected MIDI inputs</option>
+        </select>
+      </label>
+    </div>
+    <label class="midiCheck">
+      <input type="checkbox" id="midiMonitorToggle" checked>
+      <span>Play app sound on MIDI keys (uncheck if listening to your piano's speakers)</span>
+    </label>
+    <div class="midiMonitorGrid">
+      <div class="midiStat"><span>Live MIDI keys</span><b id="midiLiveReadout">—</b></div>
+      <div class="midiStat"><span>Sustain (CC64)</span><b id="midiSustainReadout">Up (0)</b></div>
+      <div class="midiStat"><span>Wait Mode</span><b id="midiWaitReadout">Off</b></div>
+    </div>
+    <div class="midiSection">
+      <h3>Saved practice progress (this browser)</h3>
+      <div class="midiProgressRow">
+        <span id="midiProgressSummary">No phrases completed yet.</span>
+        <button type="button" id="resetProgressBtn" class="btnDanger">Reset milestones</button>
+      </div>
+    </div>
+    <div class="midiSection">
+      <h3>Browser support (Web MIDI API)</h3>
+      <table class="midiTable">
+        <thead><tr><th>Browser</th><th>Support</th><th>Requirement / note</th></tr></thead>
+        <tbody id="midiBrowserRows"></tbody>
+      </table>
+    </div>
   </div>
 </dialog>
 <script id="scores">
@@ -3068,6 +3156,468 @@ function createLocalScoreStore(idbFactory){
   };
 }
 </script>
+<script id="midi-practice">
+'use strict';
+const MIDI_STORAGE_KEY='keyboards.practice.v1';
+const VALID_PRACTICE_RATES=[0.25,0.5,0.75,0.9,1,1.25];
+const MIDI_BROWSER_MATRIX=[
+  {browser:'Chrome (Desktop 43+, Android 43+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
+  {browser:'Edge (Desktop 79+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
+  {browser:'Firefox (Desktop 108+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost; not supported on Firefox for Android.'},
+  {browser:'Safari (macOS & iOS/iPadOS)',support:'No native support',notes:'Use Chrome, Edge, or Firefox on desktop, or a CoreMIDI extension / Web MIDI browser on iOS.'}
+];
+
+function isMidiSecureContext(loc,explicitSecure){
+  const proto=loc?.protocol||'';
+  const host=(loc?.hostname||'').toLowerCase();
+  if(proto==='https:')return true;
+  if(proto==='http:'&&(host==='localhost'||host==='127.0.0.1'||host==='[::1]'||host==='::1'||host.endsWith('.localhost')))return true;
+  if(proto==='file:')return false;
+  return Boolean(explicitSecure);
+}
+
+function getMidiEnvironmentStatus(nav,loc,explicitSecure){
+  const ua=String(nav?.userAgent||'');
+  const secureContext=isMidiSecureContext(loc,explicitSecure);
+  const hasApi=typeof nav?.requestMIDIAccess==='function';
+  const isIOS=/iPad|iPhone|iPod/i.test(ua);
+  const isSafari=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|Firefox|FxiOS|CriOS/i.test(ua);
+  const isAndroidFirefox=/Android/i.test(ua)&&/Firefox/i.test(ua);
+  const browser=isIOS?'iOS / iPadOS':isSafari?'Safari':isAndroidFirefox?'Firefox for Android':/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':'This browser';
+
+  if(!secureContext){
+    return {
+      supported:false,
+      secureContext:false,
+      browser,
+      reason:'insecure-context',
+      guidance:'Web MIDI requires HTTPS or localhost (127.0.0.1). Run "npm run serve" locally or open this page over HTTPS.'
+    };
+  }
+  if(!hasApi){
+    if(isIOS||isSafari){
+      return {
+        supported:false,
+        secureContext:true,
+        browser,
+        reason:'unsupported-safari',
+        guidance:'Safari and iOS do not natively support the Web MIDI API. Use desktop Chrome (43+), Edge (79+), or Firefox (108+) over HTTPS or localhost, or use a CoreMIDI extension or Web MIDI browser on iOS.'
+      };
+    }
+    if(isAndroidFirefox){
+      return {
+        supported:false,
+        secureContext:true,
+        browser,
+        reason:'unsupported-mobile-firefox',
+        guidance:'Firefox for Android does not support Web MIDI. Use Chrome on Android, or desktop Chrome, Edge, or Firefox (108+) over HTTPS or localhost.'
+      };
+    }
+    return {
+      supported:false,
+      secureContext:true,
+      browser,
+      reason:'unsupported-browser',
+      guidance:'This browser does not expose navigator.requestMIDIAccess(). Use desktop Chrome (43+), Edge (79+), Firefox (108+), or Chrome on Android over HTTPS or localhost.'
+    };
+  }
+  return {
+    supported:true,
+    secureContext:true,
+    browser,
+    reason:'ok',
+    guidance:'Web MIDI is ready in this browser. Connect a USB or Bluetooth MIDI keyboard and click Connect MIDI.'
+  };
+}
+
+function parseMidiMessage(data){
+  if(!data||typeof data.length!=='number'||data.length<1)return null;
+  const status=Number(data[0])&0xff;
+  const cmd=status&0xf0;
+  const channel=status&0x0f;
+  if(cmd===0x90||cmd===0x80){
+    if(data.length<3)return null;
+    const midi=Number(data[1])&0x7f;
+    const velocity=Number(data[2])&0x7f;
+    if(cmd===0x90&&velocity>0)return {type:'noteon',channel,midi,velocity};
+    return {type:'noteoff',channel,midi,velocity:cmd===0x90?0:velocity};
+  }
+  if(cmd===0xb0){
+    if(data.length<3)return null;
+    const controller=Number(data[1])&0x7f;
+    const value=Number(data[2])&0x7f;
+    if(controller===64)return {type:'sustain',channel,controller:64,value,down:value>=64};
+    if(controller===120||controller===123)return {type:'allnotesoff',channel,controller};
+    return {type:'cc',channel,controller,value};
+  }
+  return null;
+}
+
+function createMidiInputState(){
+  const pressed=new Set();
+  const sustained=new Set();
+  let sustainDown=false;
+  let sustainValue=0;
+  let lastEvent=null;
+
+  return {
+    pressed,
+    sustained,
+    get sustainDown(){return sustainDown;},
+    get sustainValue(){return sustainValue;},
+    get lastEvent(){return lastEvent;},
+    handleMessage(data){
+      const event=parseMidiMessage(data);
+      if(!event)return {event:null,soundingChanged:false,sustainChanged:false,releasedByPedal:[]};
+      lastEvent=event;
+      let soundingChanged=false;
+      let sustainChanged=false;
+      const releasedByPedal=[];
+      if(event.type==='noteon'){
+        if(!pressed.has(event.midi))soundingChanged=true;
+        pressed.add(event.midi);
+        sustained.delete(event.midi);
+      }else if(event.type==='noteoff'){
+        if(pressed.delete(event.midi)){
+          if(sustainDown)sustained.add(event.midi);
+          else soundingChanged=true;
+        }
+      }else if(event.type==='sustain'){
+        const prevDown=sustainDown;
+        sustainChanged=prevDown!==event.down||sustainValue!==event.value;
+        sustainValue=event.value;
+        sustainDown=event.down;
+        if(prevDown&&!sustainDown&&sustained.size){
+          for(const m of sustained)releasedByPedal.push(m);
+          sustained.clear();
+          soundingChanged=true;
+        }
+      }else if(event.type==='allnotesoff'){
+        if(pressed.size||sustained.size)soundingChanged=true;
+        pressed.clear();
+        sustained.clear();
+      }
+      return {event,soundingChanged,sustainChanged,releasedByPedal};
+    },
+    sounding(){
+      const out=new Set(pressed);
+      for(const m of sustained)out.add(m);
+      return out;
+    },
+    reset(){
+      pressed.clear();
+      sustained.clear();
+      sustainDown=false;
+      sustainValue=0;
+      lastEvent=null;
+    }
+  };
+}
+
+function createWaitController(){
+  let enabled=false;
+  let waiting=false;
+  let targetStop=null;
+  const required=new Set();
+  const matched=new Set();
+  const wrong=new Set();
+  const completedStops=new Set();
+  let mistakes=0;
+  let satisfiedCount=0;
+
+  function clearActive(){
+    waiting=false;
+    targetStop=null;
+    required.clear();
+    matched.clear();
+    wrong.clear();
+  }
+
+  return {
+    get enabled(){return enabled;},
+    get waiting(){return waiting;},
+    get targetStop(){return targetStop;},
+    required,
+    matched,
+    wrong,
+    completedStops,
+    get mistakes(){return mistakes;},
+    get satisfiedCount(){return satisfiedCount;},
+    setEnabled(flag){
+      enabled=Boolean(flag);
+      if(!enabled)clearActive();
+    },
+    targetNotesAt(notes,stopTime){
+      const out=new Set();
+      for(const n of notes){
+        if(Math.abs(n.start-stopTime)<1e-6)out.add(n.m);
+      }
+      return [...out].sort((a,b)=>a-b);
+    },
+    findPendingStop(stops,fromPos,toPos){
+      for(const t of stops){
+        if(t>=fromPos-1e-6&&t<=toPos+1e-6&&!completedStops.has(t))return t;
+      }
+      return null;
+    },
+    enterStop(stopTime,requiredMidis){
+      clearActive();
+      if(!enabled||!requiredMidis.length)return false;
+      waiting=true;
+      targetStop=stopTime;
+      for(const m of requiredMidis)required.add(m);
+      return true;
+    },
+    onNoteOn(midi){
+      if(!enabled||!waiting)return {matched:false,wrong:false,completed:false,stop:null};
+      if(required.has(midi)){
+        matched.add(midi);
+        wrong.delete(midi);
+        if(matched.size>=required.size){
+          const stop=targetStop;
+          completedStops.add(stop);
+          satisfiedCount++;
+          clearActive();
+          return {matched:true,wrong:false,completed:true,stop};
+        }
+        return {matched:true,wrong:false,completed:false,stop:targetStop};
+      }
+      wrong.add(midi);
+      mistakes++;
+      return {matched:false,wrong:true,completed:false,stop:targetStop};
+    },
+    onNoteOff(midi){
+      wrong.delete(midi);
+    },
+    remaining(){
+      return [...required].filter(m=>!matched.has(m)).sort((a,b)=>a-b);
+    },
+    resetPhrase(startPos=0,stops=[]){
+      clearActive();
+      completedStops.clear();
+      mistakes=0;
+      satisfiedCount=0;
+      for(const t of stops){
+        if(t<startPos-1e-6)completedStops.add(t);
+      }
+    }
+  };
+}
+
+function createMidiManager({requestMIDIAccess,onMessage,onStateChange}={}){
+  let access=null;
+  let selectedInputId='';
+  const attached=new Set();
+
+  function listInputs(){
+    if(!access?.inputs)return [];
+    const list=[];
+    for(const input of access.inputs.values()){
+      if(input.state&&input.state!=='connected')continue;
+      list.push({
+        id:String(input.id||''),
+        name:String(input.name||'MIDI input'),
+        manufacturer:String(input.manufacturer||''),
+        state:String(input.state||'connected')
+      });
+    }
+    return list;
+  }
+
+  function detachAll(){
+    for(const input of attached){
+      try{input.onmidimessage=null;}catch{}
+    }
+    attached.clear();
+  }
+
+  function bindInputs(){
+    detachAll();
+    if(!access?.inputs)return listInputs();
+    const inputs=listInputs();
+    if(selectedInputId&&!inputs.some(i=>i.id===selectedInputId))selectedInputId='';
+    for(const input of access.inputs.values()){
+      if(input.state&&input.state!=='connected')continue;
+      if(selectedInputId&&input.id!==selectedInputId)continue;
+      input.onmidimessage=e=>{
+        if(e?.data&&onMessage)onMessage(e.data,input);
+      };
+      attached.add(input);
+    }
+    return inputs;
+  }
+
+  function notify(){
+    if(onStateChange)onStateChange({connected:Boolean(access),inputs:listInputs(),selectedInputId});
+  }
+
+  return {
+    get connected(){return Boolean(access);},
+    get selectedInputId(){return selectedInputId;},
+    listInputs,
+    async connect(preferredId=''){
+      if(typeof requestMIDIAccess!=='function')throw Error('Web MIDI API is not available in this browser.');
+      selectedInputId=String(preferredId||'');
+      access=await requestMIDIAccess({sysex:false});
+      access.onstatechange=()=>{bindInputs();notify();};
+      const inputs=bindInputs();
+      notify();
+      return inputs;
+    },
+    selectInput(id=''){
+      selectedInputId=String(id||'');
+      const inputs=bindInputs();
+      notify();
+      return inputs;
+    },
+    disconnect(){
+      detachAll();
+      if(access){
+        try{access.onstatechange=null;}catch{}
+      }
+      access=null;
+      notify();
+    }
+  };
+}
+
+function createPracticeStore(storage=typeof localStorage!=='undefined'?localStorage:null,storageKey=MIDI_STORAGE_KEY){
+  const defaults=()=>({
+    version:1,
+    lastPiece:'etude-16',
+    chapter:0,
+    part:0,
+    rate:1,
+    left:true,
+    right:true,
+    loop:false,
+    metronome:false,
+    waitMode:false,
+    midiMonitor:true,
+    midiInputId:'',
+    milestones:{}
+  });
+
+  function sanitizeMilestone(raw){
+    if(!raw||typeof raw!=='object')return null;
+    const completions=Math.max(0,Math.floor(Number(raw.completions)||0));
+    const waitCompletions=Math.max(0,Math.floor(Number(raw.waitCompletions)||0));
+    const bestRate=VALID_PRACTICE_RATES.includes(Number(raw.bestRate))?Number(raw.bestRate):0;
+    const lastPracticed=Math.max(0,Math.floor(Number(raw.lastPracticed)||0));
+    if(!completions&&!waitCompletions)return null;
+    return {completions,waitCompletions,bestRate,lastPracticed};
+  }
+
+  function load(){
+    const base=defaults();
+    if(!storage||typeof storage.getItem!=='function')return base;
+    try{
+      const raw=storage.getItem(storageKey);
+      if(!raw)return base;
+      const parsed=JSON.parse(raw);
+      if(!parsed||typeof parsed!=='object')return base;
+      if(typeof parsed.lastPiece==='string'&&parsed.lastPiece.trim())base.lastPiece=parsed.lastPiece.trim();
+      if(Number.isInteger(parsed.chapter)&&parsed.chapter>=0)base.chapter=parsed.chapter;
+      if(Number.isInteger(parsed.part)&&parsed.part>=0)base.part=parsed.part;
+      if(VALID_PRACTICE_RATES.includes(Number(parsed.rate)))base.rate=Number(parsed.rate);
+      if(typeof parsed.left==='boolean')base.left=parsed.left;
+      if(typeof parsed.right==='boolean')base.right=parsed.right;
+      if(!base.left&&!base.right)base.right=true;
+      if(typeof parsed.loop==='boolean')base.loop=parsed.loop;
+      if(typeof parsed.metronome==='boolean')base.metronome=parsed.metronome;
+      if(typeof parsed.waitMode==='boolean')base.waitMode=parsed.waitMode;
+      if(typeof parsed.midiMonitor==='boolean')base.midiMonitor=parsed.midiMonitor;
+      if(typeof parsed.midiInputId==='string')base.midiInputId=parsed.midiInputId;
+      if(parsed.milestones&&typeof parsed.milestones==='object'){
+        for(const [k,v] of Object.entries(parsed.milestones)){
+          const clean=sanitizeMilestone(v);
+          if(clean)base.milestones[k]=clean;
+        }
+      }
+    }catch{}
+    return base;
+  }
+
+  let state=load();
+  let persistent=Boolean(storage&&typeof storage.setItem==='function');
+
+  function persist(){
+    if(!storage||typeof storage.setItem!=='function'){persistent=false;return false;}
+    try{
+      storage.setItem(storageKey,JSON.stringify(state));
+      persistent=true;
+      return true;
+    }catch{
+      persistent=false;
+      return false;
+    }
+  }
+
+  function milestoneKey(pieceId,chapter,part){
+    return `${pieceId}:${chapter}:${part}`;
+  }
+
+  return {
+    get persistent(){return persistent;},
+    getState(){
+      return {
+        ...state,
+        milestones:Object.fromEntries(Object.entries(state.milestones).map(([k,v])=>[k,{...v}]))
+      };
+    },
+    save(patch={}){
+      if(typeof patch.lastPiece==='string'&&patch.lastPiece.trim())state.lastPiece=patch.lastPiece.trim();
+      if(Number.isInteger(patch.chapter)&&patch.chapter>=0)state.chapter=patch.chapter;
+      if(Number.isInteger(patch.part)&&patch.part>=0)state.part=patch.part;
+      if(VALID_PRACTICE_RATES.includes(Number(patch.rate)))state.rate=Number(patch.rate);
+      if(typeof patch.left==='boolean')state.left=patch.left;
+      if(typeof patch.right==='boolean')state.right=patch.right;
+      if(!state.left&&!state.right)state.right=true;
+      if(typeof patch.loop==='boolean')state.loop=patch.loop;
+      if(typeof patch.metronome==='boolean')state.metronome=patch.metronome;
+      if(typeof patch.waitMode==='boolean')state.waitMode=patch.waitMode;
+      if(typeof patch.midiMonitor==='boolean')state.midiMonitor=patch.midiMonitor;
+      if(typeof patch.midiInputId==='string')state.midiInputId=patch.midiInputId;
+      persist();
+      return this.getState();
+    },
+    milestoneKey,
+    getMilestone(pieceId,chapter,part){
+      const m=state.milestones[milestoneKey(pieceId,chapter,part)];
+      return m?{...m}:null;
+    },
+    recordCompletion(pieceId,chapter,part,{rate=1,waitMode=false,timestamp=Date.now()}={}){
+      const key=milestoneKey(pieceId,chapter,part);
+      const prev=state.milestones[key]||{completions:0,waitCompletions:0,bestRate:0,lastPracticed:0};
+      const cleanRate=VALID_PRACTICE_RATES.includes(Number(rate))?Number(rate):1;
+      const next={
+        completions:prev.completions+1,
+        waitCompletions:prev.waitCompletions+(waitMode?1:0),
+        bestRate:Math.max(prev.bestRate,cleanRate),
+        lastPracticed:timestamp
+      };
+      state.milestones[key]=next;
+      persist();
+      return {...next};
+    },
+    getPieceStats(pieceId){
+      const prefix=pieceId+':';
+      let practicedPhrases=0,totalCompletions=0,waitCompletions=0;
+      for(const [k,v] of Object.entries(state.milestones)){
+        if(!k.startsWith(prefix))continue;
+        practicedPhrases++;
+        totalCompletions+=v.completions;
+        waitCompletions+=v.waitCompletions;
+      }
+      return {practicedPhrases,totalCompletions,waitCompletions};
+    },
+    clearMilestones(){
+      state.milestones={};
+      persist();
+    }
+  };
+}
+</script>
 <script>
 'use strict';
 const $ = id=>document.getElementById(id);
@@ -3076,6 +3626,31 @@ function time(s){
   return `${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
 }
 const localStore=createLocalScoreStore();
+const practiceStore=createPracticeStore();
+const midiState=createMidiInputState();
+const waitCtrl=createWaitController();
+let midiMonitor=true;
+let midiConnected=false;
+let midiInputs=[];
+const midiEnv=getMidiEnvironmentStatus(navigator,location,window.isSecureContext);
+let restoringState=true;
+let phraseStartedClean=false;
+function savePracticeState(){
+  if(restoringState||!piece)return;
+  practiceStore.save({
+    lastPiece:piece.id,
+    chapter,
+    part,
+    rate,
+    left:getPressed('left'),
+    right:getPressed('right'),
+    loop:getPressed('loop'),
+    metronome:getPressed('metronome'),
+    waitMode:waitCtrl.enabled,
+    midiMonitor,
+    midiInputId:midiManager.selectedInputId
+  });
+}
 function renderPieceSelect(selectedId){
   const select=$('piece');
   select.replaceChildren();
@@ -3294,12 +3869,13 @@ function tick(at,downbeat,accent){
   osc.start(at);osc.stop(at+.06);
 }
 function schedulePhrase(ph,state,horizon){
+  if(waitCtrl.enabled&&waitCtrl.waiting)return;
   const at=b=>state.anchor+timeAt(ph,b)/rate;
   while(state.cursor<ph.notes.length){
     const n=ph.notes[state.cursor],start=at(n.start);
     if(start>horizon)break;
     const onset=Math.max(start,now()),end=at(n.end);
-    if(enabled(n.hand)&&end>onset+.003)tone(n.m,n.hand,onset,end-onset,bus,ph.voice,groupStart(ph,n.start),n.level);
+    if(!waitCtrl.enabled&&enabled(n.hand)&&end>onset+.003)tone(n.m,n.hand,onset,end-onset,bus,ph.voice,groupStart(ph,n.start),n.level);
     state.cursor++;
   }
   while(state.nextClick<ph.length && at(state.nextClick)<=horizon){
@@ -3368,8 +3944,9 @@ function audition(m,id){
   unlock();
   held.set(id,m);
   if(ctx)tone(m,m<57?0:1,now(),.53,master,track?.voice||piece.defaultVoice||'solo');
+  handleWaitNoteOn(m);
   render();
-  setTimeout(()=>{if(held.get(id)===m){held.delete(id);render();}},420);
+  setTimeout(()=>{if(held.get(id)===m){held.delete(id);waitCtrl.onNoteOff(m);render();}},420);
 }
 function touch(e){
   const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key');
@@ -3464,6 +4041,10 @@ function draw(){
       p.fillStyle=color[n.hand];p.fillRect(k.x-k.w/2,height-3,k.w,3);
     }
   }
+  if(waitCtrl.enabled&&waitCtrl.waiting){
+    p.fillStyle='#ff9655cc';
+    p.fillRect(0,height-2,width,2);
+  }
 }
 function render(){
   if(!track||!width)return;
@@ -3474,18 +4055,27 @@ function render(){
     const n=active.find(n=>n.m===k.m);
     const state=manual.includes(k.m)?2:n?n.hand:-1;
     const sustained=!!n&&state!==2&&n.start<lastAttack;
+    const midiLive=midiState.pressed.has(k.m);
+    const midiSustained=!midiLive&&midiState.sustained.has(k.m);
+    const midiWrong=waitCtrl.wrong.has(k.m);
+    const waitTarget=waitCtrl.enabled&&waitCtrl.waiting&&waitCtrl.required.has(k.m)&&!waitCtrl.matched.has(k.m);
     if(k.held!==sustained){
       k.held=sustained;
       k.key.classList.toggle('held',sustained);
     }
+    if(k.midiLive!==midiLive){k.midiLive=midiLive;k.key.classList.toggle('midi-live',midiLive);}
+    if(k.midiSustained!==midiSustained){k.midiSustained=midiSustained;k.key.classList.toggle('midi-sustained',midiSustained);}
+    if(k.midiWrong!==midiWrong){k.midiWrong=midiWrong;k.key.classList.toggle('midi-wrong',midiWrong);}
+    if(k.waitTarget!==waitTarget){k.waitTarget=waitTarget;k.key.classList.toggle('wait-target',waitTarget);}
     if(k.active===state)continue;
     k.active=state;
     k.key.classList.toggle('active',state>=0);
     k.key.classList.toggle('manual',state===2);
     k.key.classList.toggle('left',state===0);
     k.key.classList.toggle('right',state===1);
-    if(k.dark&&piece.keyLabels!=='scaled')k.key.textContent=(unit>=42||state>=0&&unit>=32)?noteName(k.m):'';
+    if(k.dark&&piece.keyLabels!=='scaled')k.key.textContent=(unit>=42||(state>=0||midiLive)&&unit>=32)?noteName(k.m):'';
   }
+  $('keys').classList.toggle('sustain-down',midiState.sustainDown);
   for(const h of [0,1]){
     const value=enabled(h)?active.filter(n=>n.hand===h).map(n=>
       n.start<lastAttack?`<span class="held">${n.label}</span>`:n.label
@@ -3538,11 +4128,152 @@ function speedLabel(){
   $('rate').textContent=rate+'×';
   $('bpm').textContent=Math.round(bpm*rate)+' BPM';
 }
+function updateMilestoneBadge(){
+  if(!piece)return;
+  const el=$('milestoneBadge');
+  const m=practiceStore.getMilestone(piece.id,chapter,part);
+  if(!m){
+    el.hidden=true;
+    el.textContent='';
+    return;
+  }
+  el.hidden=false;
+  const best=m.bestRate?` · ${m.bestRate}×`:'';
+  el.textContent=m.waitCompletions?`✓ Wait ${m.completions}×${best}`:`✓ ${m.completions}×${best}`;
+  el.title=`Completed ${m.completions} ${m.completions===1?'time':'times'}${m.waitCompletions?` (${m.waitCompletions} in Wait Mode)`:''}`;
+}
+function updateWaitStatus(extra=''){
+  const dot=$('midiDot');
+  dot.classList.toggle('connected',midiConnected);
+  dot.classList.toggle('waiting',waitCtrl.enabled&&waitCtrl.waiting);
+  if(waitCtrl.enabled&&waitCtrl.waiting){
+    const rem=waitCtrl.remaining().map(noteName).join(' ');
+    $('message').textContent=extra||`Wait Mode: play ${rem}`;
+  }else if(extra){
+    $('message').textContent=extra;
+  }else if($('message').textContent.startsWith('Wait Mode:')){
+    $('message').textContent='';
+  }
+  updateMidiReadout();
+}
+function handleWaitNoteOn(midi){
+  if(!waitCtrl.enabled||!waitCtrl.waiting)return;
+  const res=waitCtrl.onNoteOn(midi);
+  if(res.completed){
+    const nextIdx=track.notes.findIndex(n=>n.start>position+1e-6);
+    clock={
+      anchor:now()-timeAt(track,position)/rate,
+      cursor:nextIdx===-1?track.notes.length:nextIdx,
+      nextClick:Math.ceil(position+1e-6)
+    };
+    queued=null;
+    updateWaitStatus('');
+  }else if(res.wrong){
+    const rem=waitCtrl.remaining().map(noteName).join(' ');
+    updateWaitStatus(`Wait Mode: play ${rem} (pressed ${noteName(midi)})`);
+  }else if(res.matched){
+    const rem=waitCtrl.remaining().map(noteName).join(' ');
+    updateWaitStatus(`Wait Mode: play ${rem}`);
+  }
+}
+function updateMidiReadout(){
+  const badge=$('sustainBadge');
+  const showPedal=midiConnected||midiState.sustainDown||midiState.sustainValue>0;
+  badge.hidden=!showPedal;
+  badge.classList.toggle('down',midiState.sustainDown);
+  badge.textContent=midiState.sustainDown?'Pedal down':'Pedal';
+  const live=[...midiState.pressed].sort((a,b)=>a-b).map(noteName);
+  const sust=[...midiState.sustained].sort((a,b)=>a-b).map(noteName);
+  $('midiLiveReadout').textContent=live.length?live.join(' '):(sust.length?`${sust.join(' ')} (held)`:'—');
+  $('midiSustainReadout').textContent=`${midiState.sustainDown?'Down':'Up'} (${midiState.sustainValue})`;
+  $('midiWaitReadout').textContent=waitCtrl.enabled?(waitCtrl.waiting?`Waiting: ${waitCtrl.remaining().map(noteName).join(' ')}`:'On'):'Off';
+  if(piece){
+    const stats=practiceStore.getPieceStats(piece.id);
+    const totalPhrases=suite.reduce((n,s)=>n+s.phrases.length,0);
+    $('midiProgressSummary').textContent=stats.practicedPhrases
+      ?`${stats.practicedPhrases} / ${totalPhrases} phrases practiced in ${piece.title} (${stats.totalCompletions} runs${stats.waitCompletions?`, ${stats.waitCompletions} Wait Mode`:''}).`
+      :`No phrases completed in ${piece.title} yet.`;
+  }
+}
+function handleMidiData(data){
+  const res=midiState.handleMessage(data);
+  if(!res.event)return;
+  if(res.event.type==='noteon'){
+    if(midiMonitor&&!getPressed('mute')){
+      unlock();
+      if(ctx){
+        const vel=Math.max(.35,res.event.velocity/127);
+        const dur=midiState.sustainDown?1.8:.6;
+        tone(res.event.midi,res.event.midi<57?0:1,now(),dur,master,track?.voice||piece.defaultVoice||'piano',false,vel);
+      }
+    }
+    handleWaitNoteOn(res.event.midi);
+  }else if(res.event.type==='noteoff'){
+    waitCtrl.onNoteOff(res.event.midi);
+  }
+  updateMidiReadout();
+  render();
+}
+function updateMidiDialogUi(){
+  const box=$('midiStatusBox');
+  const connectBtn=$('midiConnectBtn');
+  const disconnectBtn=$('midiDisconnectBtn');
+  const sel=$('midiInputSelect');
+  if(midiConnected){
+    const names=midiInputs.map(i=>i.name).join(', ');
+    box.className='midiStatusBox ok';
+    box.textContent=midiInputs.length
+      ?`Connected (${midiInputs.length} ${midiInputs.length===1?'input':'inputs'}): ${names}`
+      :'MIDI connected. Plug in or power on a USB/Bluetooth MIDI keyboard to see it here.';
+    connectBtn.hidden=true;
+    disconnectBtn.hidden=false;
+    sel.disabled=false;
+    sel.replaceChildren(new Option('All connected MIDI inputs',''),...midiInputs.map(i=>new Option(i.name,i.id)));
+    sel.value=midiManager.selectedInputId;
+    $('midiBtnLabel').textContent=midiInputs.length?'MIDI':'MIDI (0)';
+  }else{
+    box.className=midiEnv.supported?'midiStatusBox':'midiStatusBox warn';
+    box.textContent=midiEnv.guidance;
+    connectBtn.hidden=false;
+    connectBtn.disabled=!midiEnv.supported;
+    disconnectBtn.hidden=true;
+    sel.disabled=true;
+    sel.replaceChildren(new Option('All connected MIDI inputs',''));
+    $('midiBtnLabel').textContent='MIDI';
+  }
+  $('midiDot').classList.toggle('connected',midiConnected);
+  $('midiDot').classList.toggle('waiting',waitCtrl.enabled&&waitCtrl.waiting);
+  updateMidiReadout();
+}
+const midiManager=createMidiManager({
+  requestMIDIAccess:typeof navigator.requestMIDIAccess==='function'?opts=>navigator.requestMIDIAccess(opts):null,
+  onMessage:data=>handleMidiData(data),
+  onStateChange:({connected,inputs})=>{
+    midiConnected=connected;
+    midiInputs=inputs;
+    if(!connected)midiState.reset();
+    updateMidiDialogUi();
+    render();
+  }
+});
+function renderMidiBrowserTable(){
+  const tbody=$('midiBrowserRows');
+  tbody.replaceChildren(...MIDI_BROWSER_MATRIX.map(row=>{
+    const tr=document.createElement('tr');
+    const b=document.createElement('td');b.textContent=row.browser;
+    const s=document.createElement('td');s.textContent=row.support;
+    const n=document.createElement('td');n.textContent=row.notes;
+    tr.append(b,s,n);
+    return tr;
+  }));
+}
+renderMidiBrowserTable();
 function loadTrack(i,j){
   chapter=i;part=j;
   const section=suite[i];
   track=section.phrases[j];
   position=0;
+  phraseStartedClean=false;
   $('beat').textContent='';
   Array.from($('parts').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
   $('phrases').replaceChildren(...section.phrases.map((ph,k)=>new Option(`${ph.range?'Bars '+ph.range:pad(k+1)}   ${ph.title}  ·  ${time(ph.at)}`,k)));
@@ -3558,7 +4289,12 @@ function loadTrack(i,j){
   $('tip').textContent=track.tip;
   $('duration').textContent=time(timeAt(track,track.length));
   $('seek').max=track.length;
-  setVisible();speedLabel();fit();
+  setVisible();
+  waitCtrl.resetPhrase(0,stops);
+  updateWaitStatus('');
+  updateMilestoneBadge();
+  savePracticeState();
+  speedLabel();fit();
 }
 function choose(i,j){
   pause();loadTrack(i,j);
@@ -3575,29 +4311,80 @@ function adjacent(direction){
 }
 function animate(){
   if(!playing)return;
+  if(waitCtrl.enabled&&waitCtrl.waiting){
+    clock.anchor=now()-timeAt(track,position)/rate;
+    render();
+    frame=requestAnimationFrame(animate);
+    return;
+  }
   const t=now();
   if(t>=clock.anchor+duration(track)){
+    if(phraseStartedClean){
+      practiceStore.recordCompletion(piece.id,chapter,part,{rate,waitMode:waitCtrl.enabled});
+      updateMilestoneBadge();
+      updateMidiReadout();
+    }
     const anchor=clock.anchor+duration(track);
-    if(getPressed('loop'))position=0;
-    else if(!adjacent(1)){
+    if(getPressed('loop')){
+      position=0;
+      phraseStartedClean=true;
+      waitCtrl.resetPhrase(0,stops);
+    }else if(!adjacent(1)){
       pause();position=track.length;render();return;
+    }else{
+      phraseStartedClean=true;
     }
     clock=queued??{anchor,cursor:0,nextClick:0};
     queued=null;
   }
-  position=beatAt(track,Math.max(0,(t-clock.anchor)*rate));
+  const nextPos=beatAt(track,Math.max(0,(t-clock.anchor)*rate));
+  if(waitCtrl.enabled){
+    const pending=waitCtrl.findPendingStop(stops,position,nextPos);
+    if(pending!=null){
+      const req=waitCtrl.targetNotesAt(visibleNotes,pending);
+      if(req.length){
+        position=pending;
+        silence();
+        waitCtrl.enterStop(pending,req);
+        updateWaitStatus();
+        render();
+        frame=requestAnimationFrame(animate);
+        return;
+      }
+    }
+  }
+  position=nextPos;
   schedule();render();
   frame=requestAnimationFrame(animate);
 }
 function play(){
   if(playing){pause();return;}
   unlock();
-  if(position>=track.length)position=0;
+  if(position>=track.length){
+    position=0;
+    waitCtrl.resetPhrase(0,stops);
+  }
+  if(position<=.01)phraseStartedClean=true;
   playing=true;
-  updatePlay();startClock();animate();
+  updatePlay();startClock();
+  if(waitCtrl.enabled){
+    const pending=waitCtrl.findPendingStop(stops,position,position);
+    if(pending!=null){
+      const req=waitCtrl.targetNotesAt(visibleNotes,pending);
+      if(req.length){
+        silence();
+        waitCtrl.enterStop(pending,req);
+        updateWaitStatus();
+      }
+    }
+  }
+  animate();
 }
 function seek(beat){
   position=Math.max(0,Math.min(track.length,beat));
+  phraseStartedClean=position<=.01;
+  waitCtrl.resetPhrase(position,stops);
+  updateWaitStatus('');
   if(playing)startClock();
   render();
 }
@@ -3624,8 +4411,26 @@ $('forward').onclick=()=>step(1);
 $('loop').onclick=()=>{
   toggle('loop');setVisible();fit();
   if(playing&&queued)startClock();
+  savePracticeState();
 };
-$('metronome').onclick=()=>toggle('metronome');
+$('waitMode').onclick=()=>{
+  toggle('waitMode');
+  const on=getPressed('waitMode');
+  waitCtrl.setEnabled(on);
+  waitCtrl.resetPhrase(position,stops);
+  if(on&&playing){
+    silence();
+    const pending=waitCtrl.findPendingStop(stops,position,position);
+    if(pending!=null){
+      const req=waitCtrl.targetNotesAt(visibleNotes,pending);
+      if(req.length)waitCtrl.enterStop(pending,req);
+    }
+  }
+  updateWaitStatus(on&&!waitCtrl.waiting?'Wait Mode on: press Play and play each highlighted note or chord.':'');
+  savePracticeState();
+  render();
+};
+$('metronome').onclick=()=>{toggle('metronome');savePracticeState();};
 $('mute').onclick=()=>{
   toggle('mute');const muted=getPressed('mute');
   $('mute').title=muted?'Unmute':'Mute';
@@ -3635,6 +4440,7 @@ $('mute').onclick=()=>{
 $('speed').onchange=e=>{
   rate=Number(e.target.value);speedLabel();
   if(playing)startClock();
+  savePracticeState();
   render();
   e.target.blur();
 };
@@ -3646,7 +4452,10 @@ for(const h of [0,1]){
   $(id).onclick=()=>{
     if(!enabled(1-h))toggle(h?'left':'right');
     toggle(id);setVisible();silence();
+    waitCtrl.resetPhrase(position,stops);
+    updateWaitStatus('');
     if(playing)startClock();
+    savePracticeState();
     render();
   };
 }
@@ -3658,16 +4467,45 @@ function closeOnBackdrop(dialog){
 }
 $('help').onclick=()=>{pause();$('guide').showModal();};
 $('dismiss').onclick=()=>$('guide').close();
+$('midiBtn').onclick=()=>{updateMidiDialogUi();$('midiDialog').showModal();};
+$('closeMidi').onclick=()=>$('midiDialog').close();
+$('midiConnectBtn').onclick=async()=>{
+  try{
+    await midiManager.connect(practiceStore.getState().midiInputId);
+    savePracticeState();
+  }catch(err){
+    $('midiStatusBox').className='midiStatusBox warn';
+    $('midiStatusBox').textContent=err?.message||'Could not access MIDI devices.';
+  }
+};
+$('midiDisconnectBtn').onclick=()=>{
+  midiManager.disconnect();
+  savePracticeState();
+};
+$('midiInputSelect').onchange=e=>{
+  midiManager.selectInput(e.target.value);
+  savePracticeState();
+};
+$('midiMonitorToggle').onchange=e=>{
+  midiMonitor=e.target.checked;
+  savePracticeState();
+};
+$('resetProgressBtn').onclick=()=>{
+  practiceStore.clearMilestones();
+  updateMilestoneBadge();
+  updateMidiReadout();
+};
 closeOnBackdrop($('guide'));
 closeOnBackdrop($('themesDialog'));
 closeOnBackdrop($('importDialog'));
 closeOnBackdrop($('exportDialog'));
+closeOnBackdrop($('midiDialog'));
 document.querySelectorAll('a').forEach(a=>a.addEventListener('click',pause));
 document.addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.blur();});
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.metaKey||e.ctrlKey||$('guide').open||$('themesDialog').open||$('importDialog').open||$('exportDialog').open||e.target.matches('select,input,textarea'))return;
+  if(e.altKey||e.metaKey||e.ctrlKey||$('guide').open||$('themesDialog').open||$('importDialog').open||$('exportDialog').open||$('midiDialog').open||e.target.matches('select,input,textarea'))return;
   if(e.code==='Space'&&e.target.matches('button,a'))return;
-  const actions={Space:play,ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>seek(0),KeyL:()=>$('loop').click(),KeyM:()=>$('metronome').click()};
+  const actions={Space:play,ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>seek(0),KeyL:()=>$('loop').click(),KeyM:()=>$('metronome').click(),KeyW:()=>$('waitMode').click()};
   if(!actions[e.code])return;
   e.preventDefault();
   if(!e.repeat||e.code.startsWith('Arrow'))actions[e.code]();
@@ -3738,7 +4576,16 @@ function phraseGroup(section,i){
       range.textContent=ph.range;
       b.append(range);
     }
-    b.append(ph.title,stamp);
+    b.append(ph.title);
+    const milestone=practiceStore.getMilestone(piece.id,i,j);
+    if(milestone){
+      const badge=document.createElement('span');
+      badge.className='themeMilestone';
+      badge.textContent=milestone.waitCompletions?'★':'✓';
+      badge.title=`Practiced ${milestone.completions}× (best ${milestone.bestRate}×)`;
+      b.append(badge);
+    }
+    b.append(stamp);
     b.setAttribute('aria-current',ph===track);
     b.onclick=()=>{$('themesDialog').close();choose(i,j);$('play').focus({preventScroll:true});$('play').blur();};
     group.append(b);
@@ -3752,10 +4599,11 @@ $('themes').onclick=()=>{
   $('themeList').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
 };
 $('closeThemes').onclick=()=>$('themesDialog').close();
-function loadPiece(){
+function loadPiece(savedPos){
   pause();
+  const saved=practiceStore.getState();
   const hash=location.hash==='#souvenir-of-china'?'souvenir-de-chine':location.hash.slice(1);
-  const id=Object.hasOwn(pieces,hash)?hash:'etude-16';
+  const id=Object.hasOwn(pieces,hash)?hash:(!hash&&Object.hasOwn(pieces,saved.lastPiece)?saved.lastPiece:'etude-16');
   piece=pieces[id];
   suite=piece.sections;
   fullRange=noteRange(suite.flatMap(section=>section.phrases.flatMap(ph=>ph.notes)));
@@ -3793,8 +4641,12 @@ function loadPiece(){
   $('guide').close();
   $('importDialog').close();
   $('exportDialog').close();
+  $('midiDialog').close();
   held.clear();
-  loadTrack(0,0);
+  const useSaved=savedPos&&saved.lastPiece===id;
+  const startCh=useSaved?Math.min(saved.chapter,suite.length-1):0;
+  const startPt=useSaved?Math.min(saved.part,suite[startCh].phrases.length-1):0;
+  loadTrack(startCh,startPt);
 }
 function downloadMidiBytes(bytes,filename){
   const safe=cleanText(filename,80).replace(/[^a-zA-Z0-9._ -]+/g,'-').replace(/\s+/g,'-')||'score';
@@ -3988,15 +4840,33 @@ $('exportPieceBtn').onclick=()=>{
     $('message').textContent=`Exported "${piece.title}" as .mid.`;
   }catch(err){$('message').textContent=err.message;}
 };
+function applySavedPreferences(){
+  const saved=practiceStore.getState();
+  rate=saved.rate;
+  $('speed').value=String(saved.rate).replace(/^0\./,'.');
+  $('left').setAttribute('aria-pressed',saved.left);
+  $('right').setAttribute('aria-pressed',saved.right);
+  $('loop').setAttribute('aria-pressed',saved.loop);
+  $('metronome').setAttribute('aria-pressed',saved.metronome);
+  $('waitMode').setAttribute('aria-pressed',saved.waitMode);
+  waitCtrl.setEnabled(saved.waitMode);
+  midiMonitor=saved.midiMonitor;
+  $('midiMonitorToggle').checked=saved.midiMonitor;
+  updateMidiDialogUi();
+}
 $('piece').onchange=e=>{location.hash=e.target.value;e.target.blur();};
-window.addEventListener('hashchange',loadPiece);
-loadPiece();
+window.addEventListener('hashchange',()=>loadPiece(false));
+applySavedPreferences();
+loadPiece(true);
+restoringState=false;
 localStore.list().then(saved=>{
   if(!saved.length)return;
   for(const item of saved)pieces[item.id]=item;
   const hash=location.hash.slice(1);
-  renderPieceSelect(Object.hasOwn(pieces,hash)?hash:$('piece').value);
-  if(Object.hasOwn(pieces,hash)&&piece?.id!==hash)loadPiece();
+  const last=practiceStore.getState().lastPiece;
+  const targetId=Object.hasOwn(pieces,hash)?hash:(!hash&&Object.hasOwn(pieces,last)?last:$('piece').value);
+  renderPieceSelect(targetId);
+  if(Object.hasOwn(pieces,targetId)&&piece?.id!==targetId)loadPiece(!hash);
 }).catch(()=>{});
 new ResizeObserver(fit).observe(roll);
 
