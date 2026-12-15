@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Étude No. 16 • Interactive keyboard</title>
+<style>
+/*__APP_CSS__*/
+</style>
+</head>
+<body class="glass">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="previous" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z" fill="currentColor"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z" fill="currentColor"/></symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M6.5 4.5v15l13-7.5Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M6.5 5h3v14h-3zm8 0h3v14h-3z" fill="currentColor"/></symbol>
+  <symbol id="repeat" viewBox="0 0 24 24"><path d="m15 2 4 4-4 4M19 6H7a4 4 0 0 0-4 4v2m6 10-4-4 4-4M5 18h12a4 4 0 0 0 4-4v-2"/></symbol>
+  <symbol id="click" viewBox="0 0 24 24"><path d="m4 20 5-17h6l1.5 5M18 14l2 6H4m8-4 8-11M9 16h6"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="lamp" viewBox="0 0 24 24"><path d="M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V4m0 0-4 4m4-4 4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></symbol>
+  <symbol id="midi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="8.5" r="1" fill="currentColor"/><circle cx="14" cy="8.5" r="1" fill="currentColor"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><path d="M9.5 16h5"/></symbol>
+  <symbol id="wait" viewBox="0 0 24 24"><path d="M6 12V6a1 1 0 1 1 2 0v5m0-6V4a1 1 0 1 1 2 0v7m0-6a1 1 0 1 1 2 0v6m0-5a1 1 0 1 1 2 0v6l1.5-1.5a1.2 1.2 0 0 1 1.7 1.7L14 19a5 5 0 0 1-8-3.5V12Z"/></symbol>
+  <linearGradient id="copper" gradientUnits="userSpaceOnUse" x1="0" x2="700">
+    <stop stop-color="#f26337" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#f57938"/>
+    <stop offset=".49" stop-color="#ffe1a8"/>
+    <stop offset=".68" stop-color="#ff8e4d"/>
+    <stop offset=".85" stop-color="#ffd599"/>
+    <stop offset="1" stop-color="#e35133" stop-opacity=".28"/>
+  </linearGradient>
+  <radialGradient id="halo">
+    <stop stop-color="#853c1e" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#743121" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+</svg>
+<main>
+  <header>
+    <svg id="ribbon" class="glassOnly" aria-hidden="true" viewBox="0 0 700 264" preserveAspectRatio="none">
+      <title>Repeating curves in copper and gold</title>
+      <ellipse cx="402" cy="132" rx="303" ry="132" fill="url(#halo)"/>
+      <g id="curves" fill="none" stroke="url(#copper)" stroke-width="1"></g>
+    </svg>
+    <svg id="landscape" class="jarreOnly" aria-hidden="true" viewBox="0 0 780 206">
+      <defs>
+        <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#ffe094"/><stop offset=".32" stop-color="#ffb060"/><stop offset="1" stop-color="#fc512b"/></linearGradient>
+        <radialGradient id="sky" cy=".62" r=".49"><stop stop-color="#d96432"/><stop offset=".4" stop-color="#703420"/><stop offset=".76" stop-color="#2b1e1e"/><stop offset="1" stop-color="#101113"/></radialGradient>
+        <clipPath id="sun"><circle cx="539" cy="117" r="89"/></clipPath>
+        <pattern id="scan" width="6" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H6" stroke="#090c10" stroke-width=".8" opacity=".5"/></pattern>
+        <g id="mast" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+          <path d="m-16 0 11-58-9-20 9-15 5-21 5 21 9 15-9 20L16 0M-5-58 14-78h-28L5-58m-11 6h12l-14 13H8L-11-22h22L-16 0M6-52-8-39l19 17h-22L16 0M-6-93H6l14 4h-40l14-4 20 15M6-93-14-78m0 0-12 4h52l-12-4M-5-58H5M-3-101H3l9 3h-24z"/>
+          <path d="M-24-74v5m48-5v5M18-89v4m-36-4v4M-11-98v4m22-4v4"/>
+        </g>
+        <g id="stack">
+          <path d="M-7 2 -4-93h8L7 2ZM-5-94H5v4H-5z" fill="currentColor"/>
+          <path d="M-5-80H5m-10 4H5M-6-54H6m-12 4H6" stroke="#9f5031" stroke-width="2" opacity=".68"/>
+          <path d="M-9-69H9M-9-66H9M-8-69v3M8-69v3M-9-34H9m-18 3H9M-8-34v3M8-34v3M-6-90l-3 87" stroke="currentColor" fill="none" stroke-width="1"/>
+          <circle cy="-95" r="1.3" fill="#ff7846"/>
+        </g>
+        <radialGradient id="planet" cx=".3" cy=".34" r=".74">
+          <stop stop-color="#141821"/><stop offset=".7" stop-color="#1c222b"/><stop offset=".91" stop-color="#49302a"/><stop offset="1" stop-color="#ffab65"/>
+        </radialGradient>
+        <g id="distant"></g>
+        <g id="sunset">
+          <ellipse fill="url(#sky)" cx="540" cy="91" rx="325" ry="137"/>
+          <use href="#distant"/>
+          <circle fill="url(#disc)" cx="547" cy="101" r="75"/>
+        </g>
+        <g id="art-oxygene">
+          <ellipse fill="url(#sky)" cx="538" cy="76" rx="245" ry="147"/>
+          <use href="#distant"/>
+          <g transform="rotate(-14 533 105)" stroke="url(#copper)" fill="none">
+            <ellipse cx="533" cy="105" rx="224" ry="24" opacity=".6"/>
+            <ellipse cx="533" cy="105" rx="192" ry="18"/>
+            <circle cx="533" cy="105" r="79" fill="url(#planet)" stroke="#ffe0ad"/>
+            <path d="M309 105a224 24 0 0 0 448 0M341 105a192 18 0 0 0 384 0M360 105a173 15 0 0 0 346 0" stroke-width="1.5"/>
+            <circle cx="378" cy="87" r="6" fill="url(#disc)"/>
+            <circle cx="652" cy="125" r="3" fill="#fff1cf"/>
+          </g>
+        </g>
+        <g id="art-equinoxe">
+          <use href="#sunset"/>
+          <path d="M218 121 338 95 398 111 454 101 500 118 583 118 665 94 688 97 780 70V206H218Z" fill="#301e20"/>
+          <path d="M200 128 345 107 445 123 640 116 723 96 780 89V206H200Z" fill="#15181f"/>
+          <path d="M280 124H765M348 130H675M442 139H727M296 149H617M400 164H758M285 186H687" fill="none" stroke="url(#copper)" opacity=".42"/>
+          <path d="M454 122H651M485 126H592M511 130H625M491 135H572M522 140H606M497 146H563M530 153H578M501 162H552M539 174H568" fill="none" stroke="url(#disc)" stroke-width="2.3"/>
+        </g>
+        <g id="art-magnetic-fields" transform="rotate(-9 521 103)">
+          <ellipse fill="url(#halo)" cx="521" cy="103" rx="260" ry="109"/>
+          <g id="fieldLines" stroke="url(#copper)" fill="none"/>
+          <circle cx="420" cy="103" r="6" fill="#ffdc9e"/><circle cx="622" cy="103" r="6" fill="#ff9655"/>
+        </g>
+        <g id="art-souvenir-de-chine">
+          <use href="#sunset"/>
+          <path d="M200 157 300 88 356 110 401 81 433 102 476 91 509 114 558 123 613 98 638 106 677 75 733 104 780 73V206H200Z" fill="#643329"/>
+          <path d="M198 125 301 108 340 132 383 113 428 116 483 143 522 148 599 122 645 130 722 90 780 114V206H198Z" fill="#352123"/>
+          <path d="M170 202 254 178 310 166 401 130 477 152 540 165 573 153 610 149 649 160 780 125V206H170Z" fill="#17171b"/>
+          <path d="M580 149v-18h-10q-6 0-12-8 23 6 37-13 14 19 37 13-6 8-12 8h-10v18M583 122V87h24v35M587 95V75h16v20M565 106q17 2 30-15 13 17 30 15l-7 6h-46ZM570 87q14 1 25-17 11 18 25 17l-6 6h-38ZM575 70q14-2 20-17 6 15 20 17l-6 5h-28ZM594 64l1-22 1 22Z" fill="#19181b"/>
+          <path d="M586 144v-9m6 9v-9m6 9v-9m6 9v-9m-15-15v-5m6 5v-5m6 5v-5m-11-14v-5m5 5v-5m5 5v-5" stroke="#efa359" stroke-width="2"/>
+          <path d="M476 74q7-2 11 4 4-6 11-4m1-14q5-1 8 3 3-4 8-3m-3 18q4-1 7 3 2-4 6-3" stroke="#512824" fill="none" stroke-width="1.6"/>
+        </g>
+        <g id="art-rendez-vous">
+          <ellipse fill="url(#sky)" cx="562" cy="125" rx="285" ry="108"/>
+          <use href="#distant"/>
+          <circle cx="618" cy="76" r="54" fill="url(#planet)" stroke="#ffbf78"/>
+          <path d="M165 206Q560 78 875 176V206Z" fill="#12151b" stroke="url(#copper)" stroke-width="2"/>
+          <path d="M312 20 566 143 355 13M393 8 566 143 426 5M458 3 566 143 487 1M515 0 566 143 543 0M570 0 566 143 601 0M633 0 566 143 669 0M713 0 566 143 767 0" fill="none" stroke="url(#copper)" stroke-width="1.4"/>
+          <ellipse cx="566" cy="143" rx="68" ry="22" fill="url(#halo)"/>
+          <path d="M499 143H633M566 128v27" stroke="#fff2c9"/>
+        </g>
+        <g id="art-industrial-revolution">
+          <ellipse fill="url(#sky)" cx="522" cy="112" rx="365" ry="138"/>
+          <circle fill="url(#disc)" cx="539" cy="117" r="89"/>
+          <g clip-path="url(#sun)" id="stripes" fill="#863626"></g>
+          <use href="#distant"/>
+          <path d="M177 183 266 158 304 164 333 152 401 167 461 130 504 151 592 111 603 122 676 96 748 132V206H166Z" fill="#452421" opacity=".5"/>
+          <g id="mills"></g>
+          <g color="#21191a">
+            <use href="#mast" transform="translate(440 185) scale(.98)"/>
+            <path d="M221 57Q341 144 417 117Q492 151 607 108M230 55Q351 145 463 117Q566 163 713 58M230 39Q321 120 423 102Q518 134 626 92M457 102Q545 138 713 38M230 35Q335 103 429 93Q516 126 614 75" stroke="currentColor" stroke-width=".9" fill="none"/>
+            <use href="#stack" transform="translate(596 165) scale(1.12)"/>
+            <use href="#stack" transform="translate(615 165) scale(1.35)"/>
+            <use href="#stack" transform="translate(641 165) scale(.88)"/>
+            <use href="#stack" transform="translate(481 186) scale(.69)"/>
+            <path d="M582 153v-30h16v12h4v-16h24v19h26v16Z" fill="currentColor"/>
+          </g>
+          <g fill="none" stroke="#161518" stroke-width="1.8">
+            <path d="M365 166V144H428V148H443V159H514V147H546V158H599M551 152V140H570V128H582M543 139V174m18-35v33m16-39v34M516 150v23m-28-14v18M624 127h70v37m-70-32h66v37"/>
+            <path d="M388 162V111h16v51M386 111h20v-4h-20zm2 0 16 17h-16l16 17h-16l16 17m0-51-16 17 16 17-16 17M534 165v-44h8v44m-10-44h12m-9 0v-10" stroke-width="1.1"/>
+          </g>
+          <g id="near"></g>
+          <g color="#101113">
+            <use href="#mast" transform="translate(710 188) scale(1.41)"/>
+            <use href="#mast" transform="translate(324 186) scale(.62)"/>
+            <path d="M675 90Q588 141 462 115M745 90Q603 165 463 119M685 68Q609 125 458 102M735 68Q610 150 457 105M694 55Q586 122 451 92M726 55Q649 116 451 94M745 90l70 9M735 68l70-5m-79-8 70-11M339 143Q371 145 417 117M335 133Q370 145 423 102M331 128Q370 137 429 93" fill="none" stroke="currentColor" stroke-width="1"/>
+          </g>
+          <path d="M0 201 310 185 400 181 473 185 618 171 665 175 780 146V206H0Z" fill="#101113"/>
+        </g>
+      </defs>
+      <use id="artwork"/>
+      <path d="M219 0H780V206H219Z" fill="url(#scan)" opacity=".5"/>
+    </svg>
+    <div class="eyebrow"><svg viewBox="0 0 36 14" fill="currentColor" aria-hidden="true"><path d="M0 14 7 0h6L6 14zm11 0 7-14h6l-7 14zm11 0 7-14h6l-7 14z"/></svg><span id="artist">Philip Glass</span></div>
+    <h1 id="pieceTitle">Étude No. 16</h1>
+    <div class="byline">
+      <label class="field library">Pieces <svg class="ico"><use href="#chev"/></svg>
+        <select id="piece" aria-label="Choose a piece"></select>
+      </label>
+      <i></i>
+      <button id="themes" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="17.5" rx="3.5" ry="2.5"/><ellipse cx="17.5" cy="15.5" rx="3.5" ry="2.5"/></svg><span id="themesLabel"></span></button>
+      <i id="recordingSep"></i>
+      <a id="recording" target="_blank" rel="noopener"><span id="recordingLabel"></span><svg class="ico"><use href="#external"/></svg></a>
+      <i></i>
+      <button id="importBtn" class="bylineBtn" aria-haspopup="dialog" title="Import a private .mid, .musicxml, or .mxl score"><svg class="ico"><use href="#upload"/></svg><span>Import</span></button>
+      <i></i>
+      <button id="exportBtn" class="bylineBtn" aria-haspopup="dialog" title="Export MIDI"><svg class="ico"><use href="#download"/></svg><span>Export MIDI</span></button>
+      <i></i>
+      <button id="midiBtn" class="bylineBtn" aria-haspopup="dialog" title="Connect a USB or Bluetooth MIDI keyboard"><svg class="ico"><use href="#midi"/></svg><span id="midiBtnLabel">MIDI</span><span id="midiDot" class="midiDot" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <nav id="parts" aria-label="Practice sections"></nav>
+  <section class="instrument" aria-label="Keyboard practice">
+    <div class="phraseRow">
+      <div class="phraseTitle">
+        <span class="index" id="index"></span>
+        <span class="milestoneBadge" id="milestoneBadge" hidden></span>
+        <label class="field"><span id="title"></span><svg class="ico"><use href="#chev"/></svg><select id="phrases" aria-label="Choose a phrase"></select></label>
+      </div>
+      <div id="meter" role="img" hidden></div>
+      <div class="hands" role="group" aria-label="Hands to play">
+        <button id="left" class="hand left" aria-pressed="true" title="Toggle the left hand">Left hand <span class="smallNotes" id="ls"></span></button>
+        <button id="right" class="hand right" aria-pressed="true" title="Toggle the right hand">Right hand <span class="smallNotes" id="rs"></span></button>
+      </div>
+    </div>
+    <canvas id="roll" aria-label="Upcoming notes fall toward the keys. Longer bars mean longer notes."></canvas>
+    <div id="keys" role="group" aria-label="Playable piano. C4 is middle C."></div>
+    <div class="transport">
+      <div class="tools">
+        <button class="tool" id="prev" aria-label="Previous step" title="Previous step (Left arrow)"><svg class="ico"><use href="#previous"/></svg></button>
+        <button id="play" title="Play (Space)" aria-label="Play"><svg class="ico"><use href="#start"/></svg></button>
+        <button class="tool" id="forward" aria-label="Next step" title="Next step (Right arrow)"><svg class="ico"><use href="#next"/></svg></button>
+        <button class="tool" id="loop" aria-label="Loop phrase" title="Loop phrase (L)" aria-pressed="false"><svg class="ico"><use href="#repeat"/></svg></button>
+        <button class="tool" id="waitMode" aria-label="Wait Mode" title="Wait Mode (W) — pause until you play each note or chord" aria-pressed="false"><svg class="ico"><use href="#wait"/></svg></button>
+      </div>
+      <div class="progress">
+        <span id="elapsed" class="counter"></span><input id="seek" type="range" min="0" step=".001" value="0" aria-label="Position in phrase"><span id="duration" class="counter"></span>
+      </div>
+      <div class="speed"><span id="bpm"></span><label class="field"><span id="rate">1×</span><svg class="ico"><use href="#chev"/></svg>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value=".9">0.9×</option><option selected value="1">1×</option><option value="1.25">1.25×</option>
+        </select>
+      </label></div>
+      <div class="sound">
+        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="CC64 sustain pedal status" hidden>Pedal</span>
+        <button class="tool" id="metronome" title="Metronome (M)" aria-label="Metronome" aria-pressed="false"><svg class="ico"><use href="#click"/></svg></button>
+        <button class="tool" id="mute" title="Mute" aria-label="Mute" aria-pressed="false"><svg class="ico"><use href="#speaker"/></svg></button>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="tip"><svg class="ico"><use href="#lamp"/></svg><span id="tip"></span></div>
+      <a class="source" id="watch" target="_blank" rel="noopener"><span id="stamp"></span><svg class="ico"><use href="#external"/></svg></a>
+    </div>
+  </section>
+  <section class="readout" aria-label="Current position and notes">
+    <div><span id="beatLabel">Bar · Beat</span><b id="beat"></b></div>
+    <div class="left"><span>Left hand</span><b id="lh"></b></div>
+    <div class="right"><span>Right hand</span><b id="rh"></b></div>
+  </section>
+  <div id="message" role="status"></div>
+  <footer>
+    <span id="footerNote"></span>
+    <div class="shortcuts"><kbd>Space</kbd> Play / pause　<kbd>←</kbd><kbd>→</kbd> Step　<kbd>W</kbd> Wait</div>
+    <button id="help" class="help"><svg class="ico"><use href="#info"/></svg>How to play</button>
+  </footer>
+</main>
+<dialog id="themesDialog" aria-labelledby="themesTitle">
+  <div class="dialogHead">
+    <button class="square" aria-label="Close" id="closeThemes"><svg class="ico"><use href="#close"/></svg></button>
+    <h2 id="themesTitle">Main themes</h2>
+  </div>
+  <div id="themeList"></div>
+</dialog>
+<dialog id="guide" aria-labelledby="how">
+  <button class="square" aria-label="Close" id="dismiss"><svg class="ico"><use href="#close"/></svg></button>
+  <h2 id="how">How to play</h2>
+  <p id="guideChoose"></p>
+  <p id="guideMeter" hidden></p>
+  <p><strong>Play when a note reaches the keys.</strong> Use your left hand for teal and your right for orange. Play notes that arrive together as a chord. C4 is middle C. A sharp (♯) raises a note by one key. A flat (♭) lowers it by one key.</p>
+  <p><strong>Let long notes ring.</strong> Bright keys are new notes. Dimmer keys are still sounding. <span id="guideSustain"></span>Play a key again each time a new bar reaches it.</p>
+  <p><strong>Practice one hand.</strong> Tap a hand to turn it off. Choose 0.5× speed and turn on the loop to repeat a phrase. With the loop off, playback continues through the piece. Tap any piano key to hear it.</p>
+  <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. W toggles Wait Mode. Home restarts the phrase.</p>
+  <p><strong>MIDI keyboard &amp; Wait Mode.</strong> Open <strong>MIDI</strong> to connect a USB or Bluetooth keyboard, highlight live keys, and view CC64 sustain feedback. Press <strong>W</strong> for Wait Mode to pause until you play each chord; practice state and milestones save locally. Web MIDI works in Chrome, Edge, and Firefox (108+) over HTTPS or localhost; Safari/iOS needs a CoreMIDI extension or Web MIDI browser.</p>
+  <p id="guideSound"></p>
+</dialog>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="dialogHead">
+    <button class="square" aria-label="Close" id="closeImport"><svg class="ico"><use href="#close"/></svg></button>
+    <h2 id="importTitle">Import local score</h2>
+  </div>
+  <div class="importScroll">
+    <p class="privacyNote">Files are parsed in your browser and saved only in IndexedDB on this device. Nothing is ever uploaded.</p>
+    <label class="dropZone" id="dropZone" for="scoreFile">
+      <input id="scoreFile" type="file" accept=".mid,.midi,.musicxml,.xml,.mxl">
+      <strong>Choose a .mid, .musicxml, or .mxl file</strong>
+      <span>or drop a personal score here (max 10 MB)</span>
+    </label>
+    <div id="importError" class="importError" role="alert" hidden></div>
+    <form id="importOptions" class="importOptions" hidden>
+      <div id="importSummary" class="importSummary"></div>
+      <div class="formGrid">
+        <label class="formField">Title<input id="importName" type="text" maxlength="80" required></label>
+        <label class="formField">Composer / source<input id="importArtist" type="text" maxlength="80"></label>
+        <label class="formField">Hand mapping
+          <select id="importHandMode">
+            <option value="auto">Auto (staves / tracks / split)</option>
+            <option value="split">Split by pitch</option>
+            <option value="tracks">Assign tracks / staves</option>
+          </select>
+        </label>
+        <label class="formField" id="importSplitWrap">Split point (LH below)
+          <select id="importSplit">
+            <option value="48">C3</option>
+            <option value="53">F3</option>
+            <option value="55">G3</option>
+            <option value="60" selected>C4 (Middle C)</option>
+            <option value="64">E4</option>
+            <option value="67">G4</option>
+            <option value="72">C5</option>
+          </select>
+        </label>
+        <label class="formField">Phrase length
+          <select id="importBars">
+            <option value="2">2 bars per phrase</option>
+            <option value="4" selected>4 bars per phrase</option>
+            <option value="8">8 bars per phrase</option>
+            <option value="16">16 bars per phrase</option>
+          </select>
+        </label>
+      </div>
+      <div id="importTrackMap" class="trackMap" hidden></div>
+      <button type="submit" id="importConfirm" class="btnPrimary">Import &amp; practice</button>
+    </form>
+    <div id="localLibrarySection" class="localLib" hidden>
+      <h3>Local library (this browser)</h3>
+      <div id="localLibraryList"></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+  <div class="dialogHead">
+    <button class="square" aria-label="Close" id="closeExport"><svg class="ico"><use href="#close"/></svg></button>
+    <h2 id="exportTitle">Export MIDI</h2>
+  </div>
+  <p id="exportDesc"></p>
+  <div class="exportActions">
+    <button type="button" id="exportPhraseBtn" class="btnPrimary"><span>Download current phrase (.mid)</span><span id="exportPhraseMeta"></span></button>
+    <button type="button" id="exportPieceBtn" class="btnSecondary"><span>Download full piece (.mid)</span><span id="exportPieceMeta"></span></button>
+  </div>
+</dialog>
+<dialog id="midiDialog" aria-labelledby="midiTitle">
+  <div class="dialogHead">
+    <button class="square" aria-label="Close" id="closeMidi"><svg class="ico"><use href="#close"/></svg></button>
+    <h2 id="midiTitle">MIDI keyboard &amp; Wait Mode</h2>
+  </div>
+  <div class="importScroll">
+    <div id="midiStatusBox" class="midiStatusBox" role="status"></div>
+    <div class="midiControls">
+      <button type="button" id="midiConnectBtn" class="btnPrimary">Connect MIDI</button>
+      <button type="button" id="midiDisconnectBtn" class="btnSecondary" hidden>Disconnect</button>
+      <label class="formField" style="flex:1;min-width:190px">MIDI input device
+        <select id="midiInputSelect" disabled>
+          <option value="">All connected MIDI inputs</option>
+        </select>
+      </label>
+    </div>
+    <label class="midiCheck">
+      <input type="checkbox" id="midiMonitorToggle" checked>
+      <span>Play app sound on MIDI keys (uncheck if listening to your piano's speakers)</span>
+    </label>
+    <div class="midiMonitorGrid">
+      <div class="midiStat"><span>Live MIDI keys</span><b id="midiLiveReadout">—</b></div>
+      <div class="midiStat"><span>Sustain (CC64)</span><b id="midiSustainReadout">Up (0)</b></div>
+      <div class="midiStat"><span>Wait Mode</span><b id="midiWaitReadout">Off</b></div>
+    </div>
+    <div class="midiSection">
+      <h3>Saved practice progress (this browser)</h3>
+      <div class="midiProgressRow">
+        <span id="midiProgressSummary">No phrases completed yet.</span>
+        <button type="button" id="resetProgressBtn" class="btnDanger">Reset milestones</button>
+      </div>
+    </div>
+    <div class="midiSection">
+      <h3>Browser support (Web MIDI API)</h3>
+      <table class="midiTable">
+        <thead><tr><th>Browser</th><th>Support</th><th>Requirement / note</th></tr></thead>
+        <tbody id="midiBrowserRows"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>

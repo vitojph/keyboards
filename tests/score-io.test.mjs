@@ -1,34 +1,22 @@
 import { strict as assert } from 'node:assert'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { runInNewContext } from 'node:vm'
 import { deflateRawSync } from 'node:zlib'
-
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
-const scoresMatch = html.match(/<script id="scores">([\s\S]*?)<\/script>/)
-const ioMatch = html.match(/<script id="score-io">([\s\S]*?)<\/script>/)
-assert.ok(scoresMatch, 'index.html must contain <script id="scores">')
-assert.ok(ioMatch, 'index.html must contain <script id="score-io">')
-
-const env = runInNewContext(
-  scoresMatch[1] + '\n' + ioMatch[1] + '\n' +
-  '({ pieces, timeAt, beatAt, groupStart, noteRange, computeKeyRange, ' +
-  'SCORE_IO_LIMITS, parseMidi, parseXmlSafe, extractMxlXml, parseMusicXml, parseScoreFile, ' +
-  'mapNotesToHands, buildLocalPiece, canExportPiece, exportPhraseToMidi, exportPieceToMidi, createLocalScoreStore })',
-  {
-    TextDecoder,
-    TextEncoder,
-    Blob,
-    DecompressionStream,
-    structuredClone
-  }
-)
-
-const {
-  pieces, timeAt, beatAt, groupStart, noteRange, computeKeyRange,
-  SCORE_IO_LIMITS, parseMidi, parseXmlSafe, extractMxlXml, parseMusicXml, parseScoreFile,
-  mapNotesToHands, buildLocalPiece, canExportPiece, exportPhraseToMidi, exportPieceToMidi, createLocalScoreStore
-} = env
+import { beatAt, computeKeyRange, groupStart, noteRange, timeAt } from '../src/engine/timing.mjs'
+import {
+  SCORE_IO_LIMITS,
+  buildLocalPiece,
+  canExportPiece,
+  createLocalScoreStore,
+  exportPhraseToMidi,
+  exportPieceToMidi,
+  extractMxlXml,
+  mapNotesToHands,
+  parseMidi,
+  parseMusicXml,
+  parseScoreFile,
+  parseXmlSafe
+} from '../src/engine/score-io.mjs'
+import { pieces } from '../src/scores/index.mjs'
 
 // Minimal ZIP builder for original test fixtures (method 0 stored or method 8 deflate-raw).
 function buildZip(files) {

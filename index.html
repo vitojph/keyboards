@@ -723,8 +723,11 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
     </div>
   </div>
 </dialog>
-<script id="scores">
+<script>
+(() => {
 'use strict';
+
+// --- src/engine/dsl.mjs ---
 // Each line is one voice. A plus joins a chord, / sets its length and - is a rest.
 // An exclamation mark shortens the note without moving the next attack.
 const pitchClasses = "C C# D D# E F F# G G# A A# B".split(" ");
@@ -797,1246 +800,12 @@ function makePhrase(title,at,bpm,tip,left,right,voice,meter=4,division=1){
   return {title,at,bpm,tip,notes:resolveOverlaps(notes),voice,meter,length:lengths[0]};
 }
 
-// Industrial Revolution. Positions are beats within a phrase. Source times are in seconds.
-const industrialRevolution = [
-  {name:"Overture", at:0, phrases:[]},
-  {name:"Part One", at:305, phrases:[]},
-  {name:"Part Two", at:619, phrases:[]},
-  {name:"Part Three", at:757, phrases:[]}
-];
-function phrase(chapter,title,at,bpm,tip,left,right,voice='pad',meter=4) {
-  industrialRevolution[chapter].phrases.push(makePhrase(title,at,bpm,tip,left,right,voice,meter));
-}
-const bars = (names,beats=4)=>names.split(' ').map(name=>name+'/'+beats).join(' ');
-const pulse = names => names.split(' ').map(n=>n+'/1.5 '+rise(n,7)+'/.5 '+rise(n,12)+'/1.5 '+rise(n,7)+'/.5').join(' ');
-const rootLine = names=>names.split(' ').map(n=>n+'/2 '+rise(n,7)+' '+rise(n,12)).join(' ');
-const overture=(bar,title,tip,l,r,voice)=>phrase(0,title,.49+bar*240/96.92,96.92,tip,l,r,voice);
-const mainBass='G#2 G#2 F#2 F#2 C#2 C#2 G#2 G#2';
-const eighths=names=>names.split(' ').map(n=>n==='-'?'-/.5':n+'!/.5').join(' ');
-const machine=n=>n+'!/.5 '+rise(n,12)+'!/.5 '+n+'! -/.5 '+rise(n,12)+'!/.5 -/.5 '+n+'!/.5';
-const machineLine=names=>names.split(' ').map(machine).join(' ');
-const mainTune='D#4+G#4/8 C#4+F#4/8 C#4+F4/7 D#4 D#4/8';
-const first='G#2 F#2 C#2 G#2 G#2';
-const answer='G#2 F#2 C#2 G#2 G#2 G#2 F#2 C#2';
-const risePhrase='D#4+G#4/3 A#4 F#4+B4/2 C#5 B4 G#4+C#5/2 B4 C#5 G#4+D#5/4 '+
-  'D#4+G#4/3 A#4 F#4+B4/2 C#5 B4 G#4+C#5/2 B4 C#5 G#4+D#5/3 F5 C#5+F#5/4 C#5+F5/2 D#5 C#5 A#4+D#5/8';
-const firstTune='D#4+G#4/4 C#4+F#4/4 C#4+F4/3 D#4 D#4/8';
-const chordTurn='G#4+B4/2 A#4+C#5 B4+D#5 A#4+D#5/2 A#4+C#5/2 B4+D#5/2 C#5+E5 D#5+F#5 C#5+F#5/2 C#5+E5 A#4+D#5';
-const turnUp=chordTurn.slice(0,chordTurn.indexOf('C#5+E5 A#4'))+'C#5+G#5 C#5+A#5';
-const turnBass=machine('G#2')+' G2!/.5 D3!/.5 G3! F#2!/.5 C#3!/.5 F#3! '+machine('B2')+' '+machine('A#2');
-const highTurn='D#5+B5/4 C#5+A#5/4 F5+G#5/8';
-overture(0,'Opening pulse','Alternate G♯ octaves with the left hand. Play the three high notes just before and after beat three.',
-  repeat(4,'G#2!/.25 G#3!/.5 G#2!/.75 G#3!/.5 -/1.25 G#2!/.5 G#3!/.25'),
-  repeat(4,'G#4!/.5 -/.25 D#4!/.5 -/.25 C5!/.25 C#5!/.25 G#4/.75 -/.5 C4+D#4!/.5 -/.25'),'bell');
-overture(4,'Bass and fifths','Keep the upper fifths steady while the low notes alternate between octaves.',
-  machineLine('G#2 G#2 F#2 F#2 C#2 C#2'),'D#4+G#4/8 C#4+F#4/8 C#4+G#4/8');
-overture(10,'Main theme','Keep the top line connected from G♯ through F♯ and F to D♯. The bass moves in short octaves.',
-  machineLine(mainBass),mainTune,'strings');
-overture(18,'Short descent','Move the upper pair every four beats. Reach D♯ one beat before the bass returns to G♯.',machineLine(first),firstTune,'strings');
-overture(23,'Rising answer','Rock between B and C♯ before reaching D♯. Take the second climb up to F♯.',
-  machineLine(answer+' F#2 C#2 D#2 D#2'),risePhrase,'strings');
-overture(35,'Paired melody','Play the pairs together. Take the second ending up to G♯ and A♯ with C♯ underneath.',
-  repeat(2,turnBass),chordTurn+' '+turnUp,'strings');
-overture(43,'Long resolution','Reach B5 with your little finger. Step down through A♯ to G♯.',
-  machineLine('G#2 F#2 C#2 C#2 G#2 G#2'),highTurn+' D#5+G#5/4 -/4','strings');
-overture(49,'Theme reprise','Keep the short bass hits even through both statements of the rising phrase.',
-  machineLine(first+' '+answer+' F#2 C#2 D#2 D#2'),firstTune+' '+risePhrase,'strings');
-const overtureSolo=[
-  'D#4+A#4/1.5 D4/.25 C#4/.25 G#3! -',
-  'G#4/.5 B4/.5 D#5/.5 F#5/.5 G#5/.5 A#5/1.5',
-  'A#5/1.5 -/.5 B5 A#5/.5 G#5/.5',
-  'F#5/3.5 G#5/.5',
-  'F#5 E5/.5 D#5/.5 C#5 -',
-  'D#5/.5 F#5/.5 G#5/.5 B5/.5 C#6/.5 B5/.5 A#5/.5 G#5/.5',
-  'A#5/.5 G#5/.5 D#5! -/2',
-  'B5/2 F#5/2',
-  'C#6/2.5 B5/.5 A#5',
-  'B5/1.5 A#5/.5 G#5/.5 A#5/.5 G#5',
-  'G#5/.5 A#5/2.5 B5',
-  'B5/2 D#5/.5 E5/.5 D#5/.5 C#5/.5',
-  'C#6/1.5 B5/.5 A#5/.5 G#5/.5 A#5',
-  'A#5 B5/.5 G#5/.5 D#5/2',
-  'A#5 C#6/.5 D#5/.5 F#5/.5 A#5/.5 B5/.5 A#5/.5',
-  'G#5/.5 B5/.5 A#5/.5 G#5 B5/.5 A#5/.5 G#5/.5',
-  'G#5/.5 F#5/.5 D#5 C#6/1.5 B5/.5'
-];
-overture(66,'Overture solo','After the low slide, climb G♯, B, D♯, F♯, G♯, A♯. Shift your hand up after D♯.',
-  'D#2/4 '+repeat(2,turnBass),overtureSolo.slice(0,9).join(' '),'solo');
-overture(75,'Solo turnaround','Use your thumb on D♯5. Let your little finger lead the descending run from C♯6.',
-  turnBass+' '+pulse('G#2 F#2 C#2 C#2'),overtureSolo.slice(9).join(' '),'solo');
-overture(83,'Theme return','Emphasize the long top notes while the left hand plays the bell rhythm.',machineLine(mainBass),mainTune,'strings');
-const descent='E4+G#4 D#4+G4 D4+F#4 C#4+F4 C4+E4 B3+D#4 A#3+D4 A3+C#4 G#3+C4';
-overture(91,'Chromatic descent','Keep G♯ in the bass. Move both right-hand notes down one semitone every two bars.',
-  repeat(18,'G#2!/.5 D#3!/.5 G#2! -/.5 D#3!/.5 -/.5 G#2!/.5'), bars(descent,8),'strings');
-overture(109,'Closing descent','Start again on C and E. Finish on G♯ and C, then let the low G♯ fade.',
-  repeat(10,'G#2/2 D#3 G#2')+' G#2/8',bars(descent.split(' ').slice(4).join(' '),8)+' G#3+D#4/8');
+const isBlack = m => pitchClasses[((m % 12) + 12) % 12].includes("#");
+const bars = (names, beats = 4) => names.split(" ").map(name => name + "/" + beats).join(" ");
+const pulse = names => names.split(" ").map(n => n + "/1.5 " + rise(n, 7) + "/.5 " + rise(n, 12) + "/1.5 " + rise(n, 7) + "/.5").join(" ");
+const eighths = names => names.split(" ").map(n => n === "-" ? "-/.5" : n + "!/.5").join(" ");
 
-const one=(at,title,tip,l,r,voice='solo',bpm=139.82,meter=4)=>phrase(1,title,at,bpm,tip,l,r,voice,meter);
-one(341.2,'Gathering drone','Enter after the metallic sounds. Keep the fifth in your left hand as D and D♯ rub against each other.',
-  repeat(6,'G#2+D#3/8')+' G#2+D#3/4',
-  repeat(3,'A3+D4/4 G#3+D#4/2 A3+D4/2 A3+D4+F#4/4 G#3+C4/2 A3+D4/2')+' G#3+D#4/4','pad',94.35);
-one(374.3,'Changing chords','Move the first chord down one semitone. Keep the common notes under your fingers as the bass shifts.',
-  bars('G#2+D#3 G2+D3 D#2+A#2 F#2+C#3 F2+C3 C#2+G#2 E2+B2 D#2+A#2 B2+D#3 C#2+G#2 C2+G2 G#2+D#3 F2+C3'),
-  bars('G#3+C4+D#4 G3+B3+D4 G3+A#3+D#4 F#3+A#3+C#4 F3+A3+C4 F3+G#3+B3 E3+G#3+B3 G3+A#3+D#4 F#3+A3+B3 F3+G#3+B3 E3+A#3+C4 F#3+G#3+C4 F3+A3+C4'),'strings',94.35);
-one(407.38,'E drone','Settle on E and B. Let the right hand thin out before the fast figure begins.',
-  'G#2+D#3/3 E2+B2/6 E2+B2/6 E2/6','C4+D#4/3 G#3+D4/3 B3+E4/3 G#3+D4/3 B3+E4/3 E4/3 -/3','pad',94.35,3);
-// Three attacks per bar, grouped 3 + 3 + 2 eighth notes.
-const broken=n=>n+'!/1.5 '+rise(n,7)+'!/1.5 '+rise(n,12)+'!';
-const groove=names=>names.split(' ').map(broken).join(' ');
-const lowA='E2 E2 E2 E2 C2 C2 A2 A2 G2 G2';
-const hook='E4+G4+B4!/1.5 E4+A4+C5!/1.5 E4+B4! E4+G4+B4!/1.5 E4+F#4+A4!/1.5 E4+B4!';
-const reply='E4+G4+B4!/1.5 E4+A4+C5!/1.5 G4+B4! E4+G4+B4!/1.5 F#4+A4!/1.5 E4+B4!';
-const center='C4+F#4/1.5 C4+G4!/1.5 E4+G4! C4+F#4!/1.5 C4+G4!/1.5 E4+G4! '+
-  'C4+F#4!/1.5 E4+G4!/1.5 E4+A4! C4+F#4!/1.5 E4+A4!/1.5 C#4+A4!';
-const endA='D4+G4+B4!/1.5 D4+A4+C5!/1.5 G4+B4! D4+G4+B4!/1.5 F#4+A4!/1.5 D4+G4!';
-const refrain=[hook,reply,center,endA,endA].join(' ');
-const turns='G4+B4 A4+C5 F#4+A4 G4+B4/2.5 B4! C5/.5 A4 '+
-  'G4+B4 A4+C5 F#4+A4 G4+B4/2.5 B4! E4/1.5';
-const turnsB='F#4/1.5 G4/.5 E4 F#4/.5 G4/2 A4/.5 G4 A4 '+
-  'F#4/1.5 G4/.5 E4/1.5 F#4/.5 G4 A4/1.5 F#4/.5 G4/.5 A4/.5';
-const turnsC='G4+B4 A4+C5 F#4+A4 G4+B4/2 G4 F#4/.5 G4/.5 A4 '+
-  'G4+B4 A4+C5 F#4+A4 G4+B4/1.5 A4/.5 F#4/2 E5';
-const singing=[turns,turnsB,turnsC].join(' ');
-const oneAt=beat=>421.08+beat*60/139.82;
-one(oneAt(0),'Syncopated theme','Count eight eighth notes per bar. Accent 1, 4 and 7. Move G and B up to A and C on the second accent.',
-  groove(lowA+' G2 G2'),refrain,'brass');
-one(oneAt(48),'Melody in pairs','Play G–B, A–C, F♯–A, then land on G–B. The left hand keeps the uneven accents.',
-  groove(lowA+' B2 B2'),singing);
-one(oneAt(96),'Long lead','Sustain the high E between accents. Play the quick B and A pickup into the C chord.',
-  groove(lowA+' G2 B2'),
-  'G4+B4+E5/3 G4+E5/4 B4+E5 G4+B4+E5/4 B4+E5/2.5 B4 A4/.5 '+
-  'F#4+C5 G4+C5/3 F#4+C5 G4+C5/2.5 G4/.5 E4+A4/4 F#4+A4/3 D5 '+
-  'G4+D5/3 B4+D5 G4+D5/4 G4+D5/2 A4+D5/2 F#4+B4/3 A4');
-one(oneAt(144),'Chromatic solo','Start on B, A, F♯. Listen for the half-step from D♯ back to E. Slide down through D, C, A♯ and A.',
-  'B2/3 C3/4 G2/3 C3/4 A#2/4 F3/3 A#2/4 B2/4 F#3/3 B2/4',
-  'B4 A4 F#4/3 F#5/1.5 E5/1.5 D#5/3 E5/3.5 F#5/.5 F5/.5 D5/4 C5/1.5 A#4 A4/3.5 G4/.5 G5/3 F#5 A5/.5 G5/1.5 D#5/4');
-one(oneAt(180),'Solo answer','Hold D♯ over the bass change. Walk up A, B, C. Come back down through B, A and G.',
-  'C3/4 G2/3 C3/3 G2/4 D3/3 G3/4 D3/3 C3/4 G2/3 C3/4 B2/4 F#3/4 B2/5 -/2',
-  'D#5/4 A4/3 B4/2 C5/6 B4/4 A4 G4/2 D#5/6 E5/2 F#5/5 B4 F#4 B4 D#5/2 B4/2 F#4+B4/4 -/4');
-one(oneAt(230),'Theme reprise','Keep each attack short. This time carry the top B into the next chord.',
-  groove(lowA+' G2 G2'),[reply,hook,center,endA,endA].join(' '),'brass');
-one(oneAt(278),'Melody reprise','Use the longer notes to move your left hand. Repeat the paired figures above the bass.',
-  groove(lowA+' B2 B2'),singing);
-one(oneAt(326),'Octave lead','Reach up to E5. Play B to C just before the bass moves to C. Finish high on D.',
-  groove(lowA+' G2 G2'),
-  'E4+G4+B4 E4+E5/4 A4+E5 F#4+E5 E4+E5 G4+E5/3 B4+E5 E4+B4/2.5 B4/.5 C5 '+
-  'G4+C5/3 A#4/.5 C5/1.5 B4/2 A4 E4+A4/3 F#4+A4 E4+A4/2 G4 A4 '+
-  'G4+D5/4 B4+D5/3 F#4+D5 G4+D5/2 A4+D5/2 G4+D5/3 A4');
-one(oneAt(374),'B pedal','Play the same B with the left hand as the upper thirds pull from G and B to F♯ and A.',
-  repeat(6,broken('B2'))+' B2/3',
-  repeat(2,'G4+B4/1.5 F#4+A4/1.5 E4+G4 D#4+F#4/2 E4+G4/2')+' G4+B4/2 A4+C5/2 F#4+A4/2 E4+G4/2 F#4+A4/3','strings');
-one(593.37,'Three-beat bridge','Count in threes. Answer the sustained chord with shorter notes on G♯, then A and F♯.',
-  repeat(2,'E2/2 B2 D2/2 A2 C3/2 G2 B2/2 F#3')+' A2/2 E3 B2/2 F#3 -/2',
-  repeat(2,'E4+B4/1.5 G#4/.5 E4 G#4+B4 D4+G#4/2 E4+B4/1.5 C4+E4/.5 A4 F#4+B4/1.5 D#4+F#4/1.5')+
-  ' E4+A4+B4/1.5 C4+E4/.5 A4 F#4+B4/1.5 D#4+F#4/1.5 -/2','bell',74.93,3);
-
-// Part Two. The D pickup anticipates beat four by an eighth note.
-const twoAt=beat=>619.6+beat*60/139.84;
-const two=(beat,title,tip,l,r,voice='strings')=>phrase(2,title,twoAt(beat),139.84,tip,l,r,voice);
-const passD=n=>broken(n)+' '+n+'! '+rise(n,7)+'!/.5 '+rise(n,12)+'! D3!/.5 D2!';
-const vamp=passD('E2')+' '+passD('C2')+' '+passD('E2')+' '+groove('C2 C2');
-const releaseA=groove('G2 G2 D2 D2')+' '+repeat(2,'A2!/1.5 E3! A3!/.5 E3! A2!/.5 E3!/.5 A3! E3! A2!');
-const twoBass=vamp+' '+releaseA;
-const plucks=seq=>seq.split(' ').map(s=>s+'!/.5').join(' ');
-two(0,'Opening fifths','Strike the fifths on beats one, two-and and four. Move to D and A just ahead of the fourth beat in bar two.',
-  passD('E2')+' '+passD('C2'),
-  'E4+B4!/1.5 E4+B4! E5!/.5 E4+B4! E4+B4!/1.5 E4+B4! D4+A4/1.5 '+
-  'C4+G4!/1.5 C4+E4+G4!/1.5 E5! C4+G4!/1.5 E4+G4! D4+A4/1.5','brass');
-two(16,'High arpeggio','Keep your thumb on E5. Use fingers 2 and 4 for G and B. Stretch to C6 as the chord changes.',
-  passD('E2')+' '+groove('C2 C2'),
-  plucks('E5 B5 G5 G5 E6 B5 G5 B5 E5 G5 B5 G5 E5 A5 B5 G5 C6 E5 C6 E5 G5 C6 G5 E6 C6 G5 E5 G5 C6 C6 G5 E5'),'bell');
-two(32,'Arpeggio answer','Let the repeated D guide the first two bars. Change to A and E, then add C♯ above them.',
-  releaseA,plucks('D5 D6 G5 A5 D5 D6 G5 D5 C6 G5 D5 B5 G5 D6 D5 A5 F#5 A5 D6 A5 D6 E5 D5 D6 A5 F#5 A5 D6 E5 A5 F#5 D6')+
-  ' '+plucks('A5 E5 A5 E5 E6 B5 E5 A5 E5 A5 E5 B5 A5 E5 A5 E5 C#6 A5 E5 E5 A5 E6 B5 E5 A5 E5 A5 B5 E5 A5 E5 E6'),'bell');
-two(64,'Inner melody','Accent the G octave. Move through F♯ to E. Touch D and C before the bass changes to G.',
-  twoBass,
-  'G3+G4/3 E4+G4/2 F#3+F#4/2 F#4 G3+C4+G4 E4+G4/2 E4+B4/2 G4 F#3+F#4/2 '+
-  'G3+G4/3 E4+B4/2 F#4 D4+F#4/2 C4+G4 E4+G4/2 E4+B4/2 D4+A4 C4+G4 B3+G4 '+
-  'D4+A4/3 D4+G4/2 C4+G4 B3+D4/2 D4+F#4/2 D4+A4/3 E4+A4 G3+D4 A3+D4 '+
-  'B3+E4/2 C#4+E4/4 B3+E4/2 C#4+E4+A4/6 E4+A4/2');
-const thirds='G4+B4/3 E4+G4+B4/2 F#4+A4/2 E4+G4 E4+G4/3 C4+E4+G4/2 D4+G4 F#4+A4/2 '+
- 'G4+B4/3 E4+G4+B4/2 F#4+A4/2 E4+G4 C4+E4+G4/3 E4+G4/2 D4+G4 C4+G4 A4';
-const thirdsEnd='B4+D5/3 G4+B4+D5/2 A4+C5 G4+B4/2 G4+A4 F#4+A4/3 D4+F#4+A4/2 G4 A4 '+
- 'E4+A4+B4/3 E4+A4/3 E4+B4/2 E4+A4/3 D5 A4/2 C#5 A4';
-two(128,'Melody in thirds','Start with G and B. Drop your thumb to E on beat four. Keep the two top notes together as they descend.',
-  vamp,thirds);
-two(160,'Thirds over G and D','Start on B and D, then take the inner voice down through A, G and F♯. Resolve B to A over the bass.',
-  releaseA,thirdsEnd);
-two(192,'Octave answer','Keep the octave loose. Move down G, F♯, E and D. Let the low note go before reaching up to B4.',
-  twoBass,
-  repeat(2,'G4+G5/3 E4+G4/2 F#4+F#5/2 G4 E4+E5/3 C4+E4/2 D4+D5 C4+C5 B4')+
-  ' D4+D5/3 G4+D5/3 C4+C5 B4 B3+B4 A3+A4/2 D4+A4/3 A4 B4 '+
-  'E4+E5/4 A4+E5/3 B4 E4+E5/4 E4+A4/2 C#5 B4');
-two(256,'High lead','Slide up a semitone from A♯ to B. Use the same pickup in the third bar. Keep E ringing under the last run.',
-  twoBass,
-  'A#5/.25 B5/4.75 A5/2 G5 G5/2 E5+G5/3 G5 F#5 G5 '+
-  'A#5/.25 B5/4.75 A5/2 G5 G5/3 E5+G5/2 D5 G5 A5 '+
-  'B5/5 A5 G5/2 G5 F#5/3 G5 A5 E5 F#5 E5/2 D5 E5/3 A5 B5 E5/3 B5 A5 E5/3','solo');
-
-const three=(beat,title,tip,l,r,voice='solo')=>phrase(3,title,761.12+beat*60/111.90,111.90,tip,l,r,voice);
-const pedal='E2!/.5 B2!/.5 E3!/.5 E2!/.5 B2!/.5 E3!/.5 E2! B2!/.5 E3!/.5 E2!/.5 B2!/.5 E3!/.5 B2!/.5 E2!';
-const eBass=repeat(4,pedal);
-const falling='B3+E4/3 E4! B3+E4/4 A3+D4/3 D4! A3+D4/4 G3+C4/3 C4! G3+C4/2 B3/2 B3+E4/3 B3! B3/4';
-const climbing='B3+E4/3 E4/2 C#4+F#4/2 F#4 D4+G4/4 E4+G4/2 C#4+F#4 D4+G4 '+
-  'E4+A4/3 A4 E4+G4/2 E4+A4/2 E4+B4/2 F#4+B4/2 E4+B4/4';
-const moving=groove('E2 E2 D2 D2 C2')+' C3/2 B2 A2 '+pedal;
-three(0,'E pedal','Group the low E, B and E as three, three, two. Change the right-hand fifths from E to D to C above them.',
-  eBass+' E2 B2',falling+' B3/2','strings');
-three(34,'Descending line','Hold the top E, then D, C and B. Play the short pickup to B with your thumb.',
-  eBass,'B3+E4/4 E4+B4/2 E4/2 D4+E4/3 D4+E4/2 A3+D4/3 C4+E4/4 C4/2 B3/2 B3+E4/3 B3/2 A#3/.5 B3/2.5','strings');
-three(66,'Rising line','Play E and F♯, then step up to G. Return briefly to F♯ before you reach A. Keep the E bass going.',
-  eBass,climbing,'strings');
-three(98,'Octave return','Play the D octave with fingers 1 and 5. Close your hand as you descend to C and B.',
-  eBass,'E4+B4/3 E4+G4/2 E4/3 D4+D5/3 E4+D5 D4+D5/4 C4+C5/3 E4+C5/2 F#4 B3+B4/2 E4+B4/4 A#4/.5 B4/3.5');
-three(130,'Moving bass','Move both hands down through E, D and C. Play B and A in the bass before returning to E.',
-  moving,'E4+B4/3 E4+G4 C5 B4 E4+B4/2 D4+A4/3 D4+D5 C#5 A4 D4+A4/2 C4+G4/3 C4+C5/2 G4 B3 A3 E4+B4/3 A4 G4 A4/.5 A#4/.5 B4/2');
-three(162,'Lead climb','Start on D5 and slide down to B. Keep the lower E pressed during the A♯ to B pickup.',
-  eBass,'D5/.5 C#5/.5 E4+B4 A#4/.5 A4/.5 G4+C5 G4+B4 E4 C#4+F#4/2 '+
-  'D4+G4/3 A4 A#4/.5 B4/.5 E4 F#4 G4 E4+A4+B4/2 A4 E4+A4 G4+B4/2 A4/2 E4+B4/2 F#4+B4/2 E4+A#4/.5 E4+B4/3.5');
-three(194,'High E','Keep E5 as a common tone while B moves down through A and G. Release before the last low B.',
-  moving,'E4+B4/2 B4+E5/2 G4+B4 B4+E5/3 D5+E5/3 F#4+E5 G4+E5/2 A4+E5/2 '+
-  'C5+E5/3 B4+E5 A#4+E5 A4+E5 B4+E5/2 E4+B4/3 A4+E5 G4+E5/2 E4+B4/2');
-const drive=n=>plucks([n,rise(n,7),rise(n,12),n,rise(n,7),rise(n,12),rise(n,7),rise(n,12)].join(' '));
-const walk=names=>names.split(' ').map(drive).join(' ');
-const descend=walk('E2 E2 D2 D2 C2 C2 B2 B2');
-const up=walk('F#2 G2 A2 B2');
-const finale=descend+' '+up;
-three(226,'Finale theme','Begin on E. Play the quick G, A, A♯, B, C figure into D5. Let the lower notes support the melody.',
-  descend,'E4+B4+E5/3 C5 G4/.5 A4/.25 A#4/.25 B4/.5 C5/.5 E4+A4 C5/.5 C#5/.5 '+
-  'D4+A4+D5/3 A4+D5 G4+B4 F#4+A4/2 G4+B4 '+
-  'E4+G4+B4 C5/.5 B4/.5 G4+B4 F#4+A4 A#4/.5 B4/.5 E4+G4 E4+C5 D#4+F#4 '+
-  'A4/.5 A#4/.5 F#4+B4/2 F#4+A4 E4+G4 F#4+G4 E4+G4 D#4+F#4','brass');
-three(258,'Ascending chords','Move up F♯, G, A, B. Play short chords between the longer downbeats. Start each bar with your left little finger.',
-  up,'C#4+F#4+A#4/2 F#4+C#5 E4+G4 D4+G4+B4/2 A4+C5 G4+B4 '+
-  'E4+A4+E5/2 A4+E5 G4+B4 F#4+B4+D#5 A4+C5 B4+D#5/2','brass');
-three(274,'High answer','B falls through A♯ to A. Repeat the short A♯ pickup into B, then jump from B5 to E6.',
-  finale,'B5/2.5 B5/.5 B5/2.5 A#5/2 A5/.5 D5+A5/3 C6/.5 B5/.5 A5/2 F#5/.5 A#5/.5 B5 '+
-  'B5/3 A5/1.5 B5/.5 E5+B5/1.5 A5/.5 E6 B5 E6/2 B5/3 A#5/.5 A5/.5 G5 '+
-  'F#5 B5 A5 G5 D5+G5/2 F#5 G5 E5+A5/2 E5 A5 F#5+B5 G5 B5/2');
-three(322,'Descending lead','Hold D while E sounds above it. Bring D6 down through C6 to B5, then answer on A5.',
-  finale,'E5+B5/3 E5/2 B5 E5+B5/2 D5+E5/3 E5+B5/2 D5 E5/2 '+
-  'D5/2 D6/2 C6/2 B5/2 B5/3 G5 A5/2 B5 D#5 D#5 D5 F#5 E5 G5+B5/2 A5 G5 '+
-  'F#5/3 A5 B5/2 A5/.5 B5/1.5');
-three(370,'Last chord run','Repeat the paired G and B figure from Part One. Hold the top B through the bass change.',
-  descend+' '+walk('F#2 G2 A2'),
-  'E4+G4+B4/1.5 E4+A4+C5!/1.5 F#4+A4 E4+G4+B4 E4+A4+C5 F#4+A4 G4+B4 '+
-  'D4+G4/2 D4+B4 C5 G4+B4 A4+C5 F#4+A4 G4+B4 '+
-  'C4+E4+G4 E4+C5 G4+A#4 F#4+A4 E4+G4+C5/2 C5 D#5 F#4+B4/2 A#4 B4 F#4+B4 E4+B4/2 D#5 '+
-  'C#4+F#4+A#4/2 F#4+C#5 E4+G4 D4+G4+B4 A4+C5 F#4+A4 E4+G4 E4+A4/2 A4+C#5/2','brass');
-three(414,'Final cadence','Keep the bass on B. Play the short pairs twice. Finish with E, G and B, then release G and let the fifth ring.',
-  repeat(5,drive('B2'))+' E2+B2/12',
-  'G4+B4 A4+C5 F#4+A4 G4+B4 E4+G4 F#4+B4 D#4+F#4 F#4+B4 '+
-  'G4+B4 A4+C5 F#4+A4 F#4+B4 E4+G4+B4/2 F#4+A4 F#4+B4 '+
-  'D#4+F#4+B4/2 E4+G4+B4/2 E4+B4/12','brass');
-
-// Each section can start at a new point in the recording. Within it, advance by
-// the duration of each phrase. A division of 3 puts triplets on an integer grid.
-function arrangement(bpm,division=1){
-  const sections=[];
-  let at=0;
-  function section(name,start=at,tempo=bpm){
-    at=start;
-    bpm=tempo;
-    sections.push({name,at,phrases:[]});
-  }
-  function play(title,tip,left,right,voice='solo'){
-    const ph=makePhrase(title,at,bpm,tip,left,right,voice,4,division);
-    sections.at(-1).phrases.push(ph);
-    at+=timeAt(ph,ph.length);
-  }
-  return {sections,section,play};
-}
-
-function oxygene4(){
-  const {sections,section,play}=arrangement(125.93,3);
-  const c=repeat(4,'C3/3 Bb2/2 C3!');
-  const d=repeat(4,'D3/3 C3/2 D3!');
-  const f=repeat(2,'F3/3 Eb3/2 C3 C3/2 F3 Eb3/2 C3!');
-  const themeBass=[c,c,d].join(' ');
-  const cycle=[c,d,f].join(' ');
-  const call='C5/5 G4 Eb4/2 G4/13 -/3';
-  const answer='Bb4/5 A4 G4/2 A4/13 -/3';
-  const tail=repeat(2,'A4/2 G4 F4/2 C4/6 -');
-  const tune=[call,call,answer].join(' ');
-  const chords=bars('Eb4+G4+C5 D4+G4+Bb4 C4+F4+A4',24);
-  const high='G5/12 G5/9 Eb5/3 Bb5/12 Bb5/9 G5/3 C6/12 C6/9 A5/3';
-  const pairs='Eb4+C5/5 G4 Eb4/2 Eb4+G4/13 -/3';
-  const duet=[pairs,pairs,'D4+Bb4/5 A4 G4/2 D4+A4/13 -/3',tail].join(' ');
-
-  section('Opening',15.51);
-  play('Swing pulse','Count three equal parts per beat. Bring the left hand back to C on the last part of beat two.',
-    repeat(5,'C3/3 Bb2/2 C3! C3/3 Bb2/2 G2!'),repeat(5,'C4/2 C5! C4/2 C5! C4/2 C5! G3+C4/3'),'bell');
-  play('Main theme','Start on C5. Play G just before beat three, then E♭ on the beat. Let the second G ring.',
-    themeBass,tune);
-  play('F major answer','Keep the same two calls. Finish with two quick descents from A through G and F to middle C.',
-    themeBass+' '+f,tune+' '+tail);
-  play('Paired notes','Play E♭ under the high C. Leave your thumb near D when the bass moves up.',
-    themeBass+' '+f,duet,'strings');
-  play('Last solo call','Keep the short G light. The two descents lead straight into the chords.',
-    themeBass+' '+f,tune+' '+tail);
-
-  section('Chords');
-  play('Three shapes','Hold each chord for two bars. Keep G down when the top note moves from C to B♭.',cycle,chords,'strings');
-  play('Upper line','Count eight beats over each bass pattern. Drop to E♭, G and A just before each change.',cycle,high,'solo');
-  play('High pairs','Keep the lower notes soft. Let the top line rise from G to B♭ to C.',
-    cycle,bars('C5+G5 D5+Bb5 F5+C6',24),'strings');
-
-  section('Return');
-  play('Theme return','Use the long G to prepare for the next leap to C5.',themeBass+' '+f,tune+' '+tail);
-  play('Lower harmony','Release the lower note of each pair before the quick turn.',themeBass+' '+f,duet,'strings');
-  play('Final answer','Start the first descent on A as the bass reaches F. Land on C just before beat three.',themeBass+' '+f,tune+' '+tail);
-
-  section('Coda');
-  play('Long chords','Keep the bass swinging while the right hand holds each shape.',cycle,chords,'pad');
-  play('High echo','Lift before each repeated high note so both attacks sound.',cycle,high);
-  play('Falling pairs','Follow the lower line from E♭ to D to C. Keep the fingers close to the keys.',
-    cycle,bars('Eb4+G4 D4+G4 C4+F4',24),'strings');
-  play('Last octave','Let the top note ring for two bars before moving the whole hand.',cycle,bars('C5+G5 D5+Bb5 F5+C6',24),'solo');
-  play('Soft return','Keep the same left hand. Bring the chord shapes down to the middle of the keyboard.',cycle,chords,'strings');
-  play('Fade','Play the last three chords softly. Release both hands at the end of the second F bar.',cycle,chords,'pad');
-  return sections;
-}
-
-function souvenirDeChine(){
-  const {sections,section,play}=arrangement(112.1);
-  const opening='C3 G2 C3 G2 C3 G2';
-  const approach='C3 Bb2 Ab2 Ab2 Bb2 Bb2';
-  const descent='C3 C3 Bb2 Bb2 Ab2 Ab2 Eb2 Eb2';
-  const cadence='F#2 F#2 Ab2 G2';
-  const pulse=roots=>roots.split(' ').map(n=>n+'/2 '+n+'/1.5 '+n+'!/.5').join(' ');
-  const fifths=roots=>roots.split(' ').map(n=>n+'/2 '+rise(n,7)+' '+n).join(' ');
-  const bells='D5+F5+Bb5/4 F5+G5+Bb5/4';
-  const theme='Eb4+G4/12 Eb4+F4/4 D4+F4/8 F4+Ab4/4 D4+G4/4';
-  const reply='C4+Eb4/8 Bb3+D4/8 D4+F4/4 D4+Ab4/4 D4+G4/4 C4+G4/4';
-  const turn='F#4+A4+C5/8 F4+Ab4+C5/4 D4+F4+B4/4';
-  const upper='Eb5+G5/12 Eb5+F5/4 D5+F5/8 F5+Ab5/4 Eb5+G5/3 D5+F5';
-  const highReply='C5+Eb5/8 Bb4+D5/8 Ab4+Bb4+D5/8 G4+Bb4+D5/4 G4+Bb4+C5/4';
-  const highTurn='A4+C5/8 Ab4+C5/4 G4+B4/4';
-  const finalReply='Eb5+G5+Bb5/8 D5+F5+A5/12 D5+F5+Bb5/8 F5+G5+C6/4';
-  const last='C5+G5+C6/8 Eb5+G5+C6/4 D5+G5+B5/4';
-
-  section('Opening',8.18);
-  play('Distant bells','Start softly. Keep F and B♭ in both chords. Change the third note from D to G.',
-    bars(opening),repeat(3,bells),'bell');
-  play('Main theme','Keep G on top for three bars. Lower it to F over A♭. The last two bars rise to A♭ and settle on G.',
-    bars(approach+' G2 G2'),theme,'strings');
-  play('Falling bass','Keep the right thumb near middle C. Play D against A♭ before resolving to G.',
-    bars('C3 Bb2 Bb2 Ab2 Ab2 Ab2 Eb2 Eb2'),reply,'strings');
-  play('First cadence','Hold the top C while A moves down to A♭. Let C fall to B over the last G.',
-    bars(cadence),turn,'pad');
-
-  section('High theme');
-  play('Upper duet','Move the melody up an octave. The bass climbs from B♭ to B natural under the A♭.',
-    pulse(approach+' B2 B2'),upper,'strings');
-  play('Long answer','Hold B♭ and D while the lower voice moves from A♭ to G. Slide D down to C in the last bar.',
-    pulse(descent),highReply,'strings');
-  play('Half steps','Move the bottom note of the pair from A to A♭ to G. Match the final B to G in the bass.',
-    pulse(cadence),highTurn,'pad');
-
-  section('Return');
-  play('Bell interlude','Count four bars of the opening chords. Use the last bar to prepare the lower register.',
-    bars('C3 G2 C3 G2'),repeat(2,bells),'bell');
-  play('Middle voice','Keep the bass steady on beats one and three. Add the short pickup just before each new bar.',
-    pulse(approach+' B2 B2'),theme,'strings');
-  play('Moving fifths','Play the fifth on beat three. Keep the top D in the right hand while the bass moves.',
-    fifths(descent),highReply,'strings');
-  play('Rising bass','Let F♯ rise to A♭. Move both hands down together in the last bar.',
-    bars(cadence),highTurn,'pad');
-
-  section('Finale');
-  play('Wide strings','Start high on E♭ and G. Save the last beat of the eighth bar for the short D and F.',
-    fifths(approach)+' B2/4 B2/4',upper,'strings');
-  play('High chords','Keep F in place while A rises to B♭. Stretch the top line up to C6.',
-    pulse(descent),finalReply,'strings');
-  play('Octave C','Reach the octave with thumb and little finger. Keep G in the middle as the outer notes change.',
-    bars(cadence),last,'pad');
-  play('Repeated answer','Return to the E♭ chord. Play the moving fifths underneath the sustained strings.',
-    fifths(descent),finalReply,'strings');
-  play('Final cadence','Land together on the low G and high B. Release the chord before the bells return.',
-    bars(cadence),last,'strings');
-  play('Bells return','Let the high notes fade over a low C. Keep the last chord light.',
-    bars('C3 G2 C3 G2 C3'),repeat(2,bells)+' F5+G5+Bb5/4','bell');
-  return sections;
-}
-
-function magneticFields2(){
-  const {sections,section,play}=arrangement(95.985,4);
-  const bass=n=>n+'/2 '+rise(n,12)+'! '+n+'/2 '+rise(n,12)+'! '+rise(n,7)+'/2';
-  const line=roots=>roots.split(' ').map(n=>repeat(2,bass(n))).join(' ');
-  const ripple=(a,b,c)=>repeat(2,[a,b,c,b,a,c+'/3'].join(' '));
-  const top=ripple('Eb5','F5','G5');
-  const middle=ripple('D5','Eb5','F5');
-  const lower=ripple('C5','D5','Eb5');
-  const runs=[top,middle,lower].join(' ');
-  const fall='Eb5/2 D5 C5/3 Bb4/8 Ab4/3 Bb4/3 Ab4 D5 G5/8 B4/2';
-  const hold='B4+D5+G5/14 B4+F5/8 B4+F5+Ab5/10 B4+F5+Ab5/14 -/2';
-  const bassA=line('C2 G2 Ab2')+' Ab2/3 Eb3/3 '+bass('Bb2')+' Bb2/2';
-  const bassB='Bb2/3 F3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2');
-  const bridgeBass=line('Eb2 Bb2 C2 Ab2 F2');
-  const bridge=[top,middle,repeat(3,lower)].join(' ');
-  const pickup='C5 D5 Eb5 D5 C5 D5/9 D5+G5/16 G5+B5/16 D5+G5/16 -/2';
-  const chords=line('C2 C2 G2 G2 Ab2 F2 G2 G2');
-  const wide='Eb5+G5+C6/32 B4+F5+Ab5/32 C5+Eb5+Ab5/16 C5+F5+Ab5/16 B4+D5+F5/32';
-  const close='C5+Eb5+G5/32 B4+D5+F5/32 Ab4+C5+Eb5/16 Ab4+C5+F5/16 G4+B4+D5/32';
-
-  section('Theme',5.02);
-  play('Octave pulse','Start on low C. Use your left thumb for the octave and play the short upper echoes lightly.',
-    line('C2 C2'),repeat(4,'-/2 G4! C5! - G4! C5!/2'),'bell');
-  play('Main theme','Play E♭, F, G, F, E♭, G. Hold the last G for three sixteenths. Move the same shape down twice.',
-    bassA,runs+' Eb5/2 D5 C5/3 Bb4/8 Ab4/2');
-  play('Long G','Come back to B♭ before dropping to G. Add B natural underneath the sustained line.',
-    bassB,'Ab4 Bb4/3 Ab4 D5 G5/8 B4/2 '+hold,'strings');
-  play('Theme repeat','Start each six-note group on beat one or three. Let the long B♭ carry across the bass change.',
-    bassA+' '+bassB,runs+' '+fall+' '+hold);
-
-  section('Bridge');
-  play('Shifting bass','Repeat the C, D, E♭ turn over three different bass notes. Keep the right hand in place.',
-    bridgeBass,bridge);
-  play('Climb to B','Break off the last turn on D. Stretch up to G and then B. Leave a short rest at the end.',
-    'F2/3 C3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2'),pickup,'brass');
-
-  section('Chords');
-  play('High chords','Hold the first two shapes for eight beats each. Move E♭ to F while C and A♭ stay in place.',
-    chords,wide,'strings');
-  play('Lower chords','Bring the whole line down. Keep A♭ and C in place as the top note rises to F.',
-    chords,close,'pad');
-
-  section('Reprise',115.04);
-  play('Theme return','Restart after the drum break. Give the short notes equal weight and let every sixth note ring.',
-    bassA+' '+bassB,runs+' '+fall+' '+hold);
-  play('Second pass','Listen for the direction change on the third note of each fast group.',
-    bassA+' '+bassB,runs+' '+fall+' '+hold);
-  play('Bridge return','Keep the sixteenth notes even under the bass change from E♭ to B♭.',
-    bridgeBass,bridge);
-  play('Brass pickup','Hold D after the short opening run. Play each higher pair as a single attack.',
-    'F2/3 C3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2'),pickup,'brass');
-  play('Sustained theme','Hold the high chords lightly while the left hand continues its octave pattern.',chords,wide,'strings');
-  play('Last full pass','Move down to G, B and D for the last two bars.',chords,close,'strings');
-  play('Cutoff','Count eight beats on each chord. Stop both hands before the sound effects.',
-    line('C2 C2 G2 G2'),'Eb5+G5+C6/32 B4+F5+Ab5/32','pad');
-  return sections;
-}
-
-function fourthRendezVous(){
-  const {sections,section,play}=arrangement(131.94);
-  const pump=roots=>roots.split(' ').map(n=>repeat(2,n+'! '+rise(n,12)+'!/.5 '+rise(n,7)+'!/.5')).join(' ');
-  const themeBass=pump('F2 F2 F2 C2 C2');
-  const theme='C4/1.5 F4/.5 A4/1.5 C4/.5 Bb4 A4/.5 C4/2 F4/.5 Bb4 A4/.5 C4/2 A4/2.5 G4/6';
-  const paired='C4/1.5 F4/.5 F4+A4/1.5 C4/.5 F4+Bb4 F4+A4/.5 C4/2 F4/.5 F4+Bb4 F4+A4/.5 C4/2 C4+A4/2.5 C4+G4/6';
-  const ending=pump('Bb2 Bb2 F2 F2');
-  const resolve='F4/7 C4 F4/8';
-  const steps='D4/2.5 E4/.5 F4 D4/2.5 E4/.5 F4 Bb4 A4 G4 F4 D4 E4/3 G4/2 C5/2';
-  const climb=pump('D2 Bb2 G2 A2 C2');
-  const suspended='F4+G4/2 F4+Bb4/2 Bb4+C5/6 A4+C5/2 F4+Bb4/2 D5 E5';
-  const refrainBass=pump('F2 F2 D2 D2 Bb1 Bb1 F2 F2');
-  const hook='F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5';
-  const refrain=repeat(3,hook)+' F4/8';
-  const big='C4+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 '+
-    'D4+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 '+
-    'Bb3+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 C4+F4/8';
-
-  section('Theme',4.34);
-  play('F pedal','Hold the first F. Add the right hand on beat three. Keep the repeated C notes short.',
-    'F2/4 '+pump('F2 F2'),'-/2 '+repeat(10,'C4!/.5 C4!/.5'),'bell');
-  play('Main theme','Start on middle C. Reach up to F just before beat three, then land on A. Count five bars.',
-    themeBass,theme,'brass');
-  play('Second call','Release the long G in time to start again on C. Use the same fingering on both calls.',
-    themeBass,theme,'brass');
-  play('B♭ answer','Keep F sounding over the bass change. Drop to C for one beat and come back to F.',
-    ending,resolve,'strings');
-  play('Paired theme','Play F under A and B♭. Use your thumb for the repeated returns to C.',
-    repeat(2,themeBass),repeat(2,paired),'brass');
-  play('High response','Add C above the long F. End on A and F together.',
-    ending,'F4+C5/7 C4 F4+C5/2 Eb5 C5 A4+F5/4','strings');
-
-  section('Bridge',60.72,131.36);
-  play('Theme pickup','Play the first call with one note at a time. Add the lower harmony on the second call.',
-    repeat(2,themeBass),theme+' '+paired,'brass');
-  play('D minor steps','Hold each opening D for two and a half beats. Play B♭, A, G and F on consecutive beats.',
-    climb,steps,'solo');
-  play('Suspension','Keep C in the bass. Move the lower note of the right hand down from B♭ to A.',
-    'C3/8 '+pump('C2 C2'),suspended,'strings');
-
-  section('Refrain');
-  play('Brass refrain','Hold F for five beats. Start the six eighth notes on beat two of the next bar.',
-    refrainBass,refrain,'brass');
-  play('Full refrain','Anchor the long F with a second note. Release the lower note for the short turn.',
-    refrainBass,big,'brass');
-
-  section('Finale');
-  play('Theme return','Keep the two five-bar calls separate. Let G ring for six beats at the end of each one.',
-    repeat(2,themeBass),repeat(2,theme),'solo');
-  play('Long F','Hold F over the B♭ bass. Return to the first shape on beat one of the third bar.',
-    ending,resolve,'strings');
-  play('Last two calls','Use the lower F to support each A. Finish on the open fifth C and G.',
-    repeat(2,themeBass),repeat(2,paired),'brass');
-  play('Bridge return','Play the repeated D figure twice. Keep your fingers close for the four descending steps.',
-    climb,steps,'solo');
-  play('Lead into F','Count the last D and E as beats three and four. Land on F at the next downbeat.',
-    'C3/8 '+pump('C2 C2'),suspended,'strings');
-  play('Refrain return','Hold F across the bar line. Fit G, A, B♭, A, G, A into three beats.',refrainBass,refrain,'brass');
-  play('Final pairs','Keep the right hand close to F as the lower notes change with the bass.',refrainBass,big,'brass');
-  play('Fade','Play two more turns. Hold the final F gently over B♭.',
-    pump('F2 F2 D2 D2 Bb1 Bb1'),repeat(2,hook)+' F4/8','brass');
-  return sections;
-}
-
-function equinoxe5(){
-  const {sections,section,play}=arrangement(162.44,2);
-  const beat=(n,count)=>repeat(count,n+'! '+rise(n,12)+'! '+n+'/2');
-  const bass=[beat('G2',3),beat('F2',8),beat('C2',5)].join(' ');
-  const echo='D5 C5/2 D5 C5/2 D5 C5/2 B4/3 A4/12 F4/8';
-  const reply='C5 B4/2 C5 B4/2 C5 B4/2 A4/3 G4/12 E4/8';
-  const theme=echo+' '+reply;
-  const doubles=echo+' C5 B4/2 C5 B4/2 C5 B4/2 A4/3 E4+G4/12 C4+E4/8';
-  const scaleBass=[beat('C2',4),beat('G2',6),beat('C2',4)].join(' ');
-  const scale='E4/3 F4/3 G4/3 A4/3 G4/3 B4/6 A4/3 G4/3 F4/6 G4/3 F4/3 E4/17';
-  const third='G5+Bb5/3 F5+A5/3 E5+G5/4 D5+F5/2 E5+G5/2';
-  const thirds=[third,'G5+Bb5/3 F5+A5/3 E5+G5/4 C5+E5/4',third,'G5+Bb5/3 F5+A5/3 E5+G5/8'].join(' ');
-  const climb='G5+Bb5/3 F5+A5/3 A5+C6/3 G5+Bb5/3 Bb5+D6/3 A5+C6/3';
-  const overF=climb+' F5+A5/6 '+climb+' F5+A5/3 E5+G5/3';
-  const overC=third+' G5+Bb5/3 F5+A5/3 E5+G5/8 C5+G5/4';
-  function solo(suffix=''){
-    play('High thirds'+suffix,'Start each pair together. The first B♭ returns two eighth notes before the end of bar two.',
-      beat('C2',14),thirds,'solo');
-    play('Thirds over F'+suffix,'Play six pairs for three eighth notes each. Reach B♭ and D6 on the fifth pair.',
-      beat('F2',12),overF,'strings');
-    play('Back to C'+suffix,'Begin with G and B♭. In the second descent, hold E and G for four beats before moving the thumb to C.',
-      beat('C2',8),overC,'solo');
-  }
-
-  section('Sequence',7.6);
-  play('G octaves','Alternate the two Gs with the left hand. Play D and G together above them.',
-    beat('G2',12),repeat(3,'G4+B4+D5/4 D4+G4/12'),'bell');
-  play('Rising signal','Keep the octave pulse going while the right hand moves from G to C♯ and D.',
-    beat('G2',16),repeat(4,'D4+G4/6 G4!/2')+' G4/4 C#5/4 D5/4 C#5/2 D5/2 G4+D5/16','solo');
-
-  section('Melody');
-  play('Main theme','Play short D, long C three times. Land on B, then A. Start the second set one step lower.',
-    bass,theme);
-  play('Echo in pairs','Keep the short notes light. Add E under G when the bass moves to C.',bass,doubles);
-  play('Climbing line','Count three eighth notes on each step from E to A. Reach B just before the bass changes to G.',
-    scaleBass,scale,'brass');
-  play('Theme answer','The left hand changes to F as the right hand lands on A. Aim for beat three of bar two.',bass,theme);
-  play('Seven bars','Count two bars on C, three on G and two more on C. Hold the last E across the bar line.',
-    scaleBass,scale,'solo');
-
-  section('High line');
-  solo();
-  play('Theme return','Reach back down to D5. Keep the second note of each pair twice as long as the first.',
-    bass,theme);
-  play('Paired return','Release each pair together before the lower C and E.',bass,doubles,'strings');
-  play('Rising answer','Let the top B ring for three beats. Come back down through A, G and F.',
-    scaleBass,scale,'brass');
-
-  section('Finale');
-  solo(' · repeat');
-  play('Last call','Repeat the D to C figure three times. Shift down one step after the long F.',bass,theme);
-  play('Last echo','Use the long A to prepare for C and B. Play the last notes in pairs.',bass,doubles,'strings');
-  play('Climb and repeat','Play the seven-bar line twice. Start the second climb on the same E that ended the first.',
-    repeat(2,scaleBass),repeat(2,scale),'brass');
-  play('C major fade','Keep the bass pulse quiet. Leave space between the high chords.',
-    beat('C2',20),repeat(5,'E4+G4+C5/12 -/4'),'pad');
-  return sections;
-}
-
-function equinoxe4(){
-  const {sections,section,play}=arrangement(113.75);
-  const pedal=repeat(2,'A2!/.75 E3!/.25 A3!/.5 E3!/.5');
-  const heldA=n=>repeat(n,pedal);
-  const call='A4+C5/3 G4+B4 A4+C5/3 B4+D5';
-  const low=call+' A4+C5/3 G4+B4 F4+A4/8';
-  const high=call+' A4+C5/3 B4+D5 C5+E5/8';
-  const turn=call+' A4+C5/4 A4+E5/4 A4+C5/4';
-  const lift='G4+Bb4+C#5/4 Bb4+C#5+E5/4';
-  const thirds=(a,b,c,d)=>[
-    a,a+'!/.5',b+'!/.5',c+'!/.5',a+'!/.75',a+'!/.75',
-    d+'!/.5',c+'!/.75',b+'!/.75',c+'!/.5',b+'!/.75',a+'!/.75'
-  ].join(' ');
-  const d=thirds('D5+F5','E5+G5','F5+A5','G5+Bb5');
-  const bb=thirds('Bb4+D5','C5+E5','D5+F5','E5+G5');
-  const g='G4+Bb4 G4+Bb4!/.5 A4+C5!/.5 Bb4+D5!/.5 G4+Bb4!/.75 G4+Bb4!/.75 '+
-    'G4+Bb4!/.5 G4+Bb4!/.75 A4+C5!/.75 Bb4+D5/2';
-  const lead=[d,bb,g].join(' ');
-  const upper=lead.replace(/[A-G]b?[45]/g,n=>rise(n,12));
-  const change='G4+Bb4/2 F4+A4/2 E4+G4/2 D4+F4/2 F4+A4/2 E4+G4/2 D4+F4/2 C#4+E4/6';
-  const themeBass=pulse('D2 D2 Bb2 Bb2 G2 G2');
-  const fullBass=themeBass+' '+heldA(5);
-  const main=lead+' '+change;
-  const shift=bars('C4+F4+Ab4 C#4+E4+G#4',12);
-
-  section('Pulse',16.89);
-  play('A minor pulse','Play low A, E and the upper A. Keep the pairs above it connected through beat four.',
-    heldA(5),low,'strings');
-  play('High response','Return to A and C. Let B and D lead up to the held C and E.',heldA(5),high,'strings');
-  play('Lower response','Keep the left thumb near A3. Drop the upper pair to F and A for two bars.',heldA(5),low,'pad');
-  play('Turn toward D','Hold the bass on A. Move C up to C♯ in the last two bars to lead into D minor.',
-    heldA(7),turn+' '+lift,'strings');
-
-  section('Thirds');
-  play('Main theme','Play each third as a single attack. Start with D and F, step up twice, then jump back.',
-    themeBass,lead,'brass');
-  play('Descending thirds','Walk the pairs down to D and F. The second descent ends a half step lower on C♯ and E.',
-    heldA(5),change,'strings');
-  play('High theme','Move the three short figures up one octave. Keep the bass in the same place.',themeBass,upper,'solo');
-  play('Answer over A','Bring your hand back to G4 and B♭4. Hold the last pair for six beats.',heldA(5),change,'strings');
-  play('Pulse return','Keep the little finger on C5 near the start of each call. Let the lower F and A ring.',
-    heldA(9),call+' A4+C5/3 G4+B4 F4+A4/4 '+high,'strings');
-  play('Second buildup','Carry the same low A through both lines. Add C♯ and B♭ for the last two bars.',
-    heldA(11),low+' '+call+' A4+C5/4 A4+E5/4 '+lift,'pad');
-  play('Thirds together','Play all three jumps and the falling answer without a break. Slow down for the last leap to B♭.',
-    fullBass,main,'brass');
-
-  section('Bridge');
-  play('F minor shift','Hold each shape for three bars. The top key stays the same when A♭ becomes G♯.',
-    pulse('F2 F2 F2 C#2 C#2 C#2'),shift,'strings');
-  play('Upper inversions','Keep the thumb on the same black key. Slide the top two fingers to the new chord together.',
-    pulse('F2 F2 F2 C#2 C#2 C#2'),bars('Ab4+C5+F5 G#4+C#5+E5',12),'pad');
-  play('B♭ to C','Listen for E and G in both shapes. Lift B♭ and move your top finger up to C.',
-    pulse('Bb2 Bb2 Bb2 C2 C2 C2'),bars('E4+G4+Bb4 E4+G4+C5',12),'strings');
-  play('A major','Play C♯ with the right thumb. Count three bars before D minor comes back.',
-    heldA(3),'C#4+E4+A4/12','brass');
-
-  section('Finale');
-  play('Thirds return','Start near the top of the keyboard. Move down to the middle register for the last five bars.',
-    fullBass,upper+' '+change,'solo');
-  play('Middle register','Play the short pairs one octave lower. Keep their rhythm the same.',fullBass,main,'brass');
-  play('Last full theme','Use the long final E to prepare for the repeated descents on the A pedal.',fullBass,main,'strings');
-  play('Repeated descent','Repeat the five-bar answer. Each time, let the last pair ring over the left hand.',
-    heldA(10),repeat(2,change),'solo');
-  play('A minor return','Move C♯ back to C natural. Keep A under the moving notes at the top.',
-    heldA(8),repeat(2,'A4+E5/4 A4+C5/2 A4+B4/2 A4+C5/4 A4+B4/2 A4+E5/2'),'strings');
-  play('Upper echoes','Keep A in place under C and B. Let the top line drift up to E and G.',
-    heldA(8),repeat(2,'A4+C5/2 A4+B4/2 A4+E5/4 C5+G5/2 B4+E5/2 A4+E5/4'),'pad');
-  play('Last pulse','Play the last A minor shapes softly. The pulse continues as the top notes fade.',
-    heldA(8),bars('A4+C5 A4+E5 A4+C5 E4+A4',8),'strings');
-  play('Open fifths','Keep the last E and A quiet. Release both notes together at the end.',
-    heldA(8),repeat(4,'E4+A4/8'),'pad');
-  return sections;
-}
-
-function oxygene2(){
-  const {sections,section,play}=arrangement(114.63,3);
-  const low=n=>n+'/3 '+n+'/3 '+rise(n,12)+'/3 '+n+'/3';
-  const g=low('G2'),d=low('D2');
-  const wave='G4 D5 G5 A5 Bb5/2 Bb5 A5 D5 G5 A5 Bb5 A5 G5 A5 G5 D5/2';
-  const turn='G5/2 A5/2 Bb5 C6 A5/2';
-  const pairs='D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/24';
-  const line='D5/3 G5/3 Bb5/6 C5/3 F5/3 A5/6 C5/3 Eb5/3 G5/12 Eb5/6';
-  const pickup='C6/2 Bb5/2 A5/2 '+repeat(6,turn)+' G5/2 A5/2 Bb5/2';
-  const duet='A5/6 Bb5/6 C6/6 Bb5/6 F5+A5/6 '+repeat(3,'Eb5+G5!/2')+' '+repeat(3,'F5+A5!/2')+' G5+Bb5!/2 G5+Bb5!/2 F5+A5/2';
-  const pedal=repeat(4,g);
-
-  section('Sequence',20.05);
-  play('First sequence','Reach from G4 to D5. Shift the hand up so the top B♭ is easy to reach.',
-    repeat(3,'G2/24'),repeat(4,wave),'bell');
-  play('Moving accents','The right hand repeats every six beats. Count four in the left hand and listen for the two Gs together.',
-    repeat(5,g),repeat(3,wave)+' G4/3 D5/3','bell');
-  play('Three chords','Leave G in the bass. Let the C minor chord ring twice as long as the first two chords.',
-    pedal,pairs,'strings');
-  play('Upper voice','Play D, G and B♭ separately. Follow the same rhythm for C, F and A.',pedal,line);
-  play('Shifting thirds','Bring the chord shapes down an octave. Watch the G at the bottom move up to A and back.',
-    repeat(2,pedal),repeat(2,'G4+Bb4+D5/12 A4+C5+F5/12 G4+C5+Eb5/24'),'strings');
-  play('Last chord changes','Leave the bass on G. Let the top line fall from B♭ to A and G.',pedal,pairs,'strings');
-  play('Long C minor','Hold the C minor shape for the last four bars. Play the bass an octave higher on beat three.',
-    repeat(6,g),'D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/48','pad');
-
-  section('Triplets',101.41,115.75);
-  play('Drum entrance','Count the G octaves under the long D. Reach up to C6 for the last two beats.',
-    repeat(3,g),'D5/30 C6/6','strings');
-  play('High turn','Start with three falling notes. In the turn, give B♭ and C one triplet count each and the others two.',
-    repeat(5,g),pickup,'bell');
-  play('Short answer','Move from A to B♭ to C. Play three short pairs on E♭ and G, then three on F and A.',
-    pedal,duet);
-  play('Chords over G','Start with D and G for one bar. Count eight beats on each C minor chord.',
-    g+' '+repeat(2,pedal),'D5+G5/12 '+repeat(2,pairs),'strings');
-  play('Melody over G','Break up the three chords. Give the high G four beats before dropping to E♭.',
-    repeat(2,pedal),repeat(2,line));
-  play('Bell return','Hold D for six beats. Reach up to C, then play the high turn again.',
-    repeat(7,g),'D5/18 C6/6 '+pickup,'bell');
-  play('High answer','Let each of the first four notes ring for two beats. Keep the pairs short in the last two bars.',
-    pedal,duet);
-  play('Answer repeat','Move both fingers up together for the change from E♭ and G to F and A.',pedal,duet,'strings');
-  play('Change of bass','Start with three beats on D and G. Move each chord just before the next bar. Prepare for D in the bass.',
-    repeat(2,pedal),'D5+G5/9 D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/24 D5+G5+Bb5/12 D5+F5+A5/12 D5+G5/15','strings');
-
-  const minor='A4 D5 F5 D5 F5 D5 A4 D5 F5 D5 F5 D5 A4 D5 F5 D5 F5 D5 A4/3 D5/3';
-  const riseG='D4/2 G4 A4 G4 Bb4 G4 Bb4 A4 Bb4 A4 G4';
-  const riseD='D4/2 G4 A4 G4 Bb4 G4 Bb4 G4 D5/3';
-  const answer=repeat(3,riseG)+' '+riseD;
-  const bass=repeat(2,d)+' '+pedal;
-
-  section('Dialogue',209.24);
-  play('D minor ripple','Use the thumb for A. Return to D between the two high Fs. Slow down to hear all three notes in each beat.',
-    repeat(4,d),repeat(2,minor),'bell');
-  play('G minor reply','Hold D for two counts of the first triplet. Move to G on the third count.',
-    repeat(5,g),answer+' A4/3 D5 C5 D5/7','bell');
-  play('Two and four','Play two bars over D and four over G. Start the second pattern on D4, below the first A.',
-    bass,minor+' '+answer,'bell');
-  play('High reply','Move the G minor chord up one note at a time. Hold the final two notes together.',
-    bass,minor+' D4 G4 Bb4 D5/3 Bb4/3 G4/3 D5/6 G4/6 G4+Bb4/12 Bb4+D5/12');
-  play('Triplet return','Land on G just before beat two. Keep the A and B♭ close together.',bass,minor+' '+answer,'bell');
-  play('Paired reply','Play D and F together over the low D. Let go of F before the leap to D4.',
-    bass,'A4+D5/6 D5+F5/6 A4+D5/6 D5+F5/6 '+answer,'strings');
-  play('Last full reply','Keep the pulse going while the right hand climbs to the last high D.',bass,minor+' '+answer,'bell');
-  play('Short reply','Play only three bars of the G figure. Listen for the earlier return to D.',
-    repeat(2,d)+' '+repeat(3,g),minor+' '+repeat(2,riseG)+' '+riseD,'bell');
-  play('Last ripple','Let the last two notes last a beat each.',repeat(2,d),minor,'bell');
-
-  const rocking='F4 G4 F4 G4 Bb4 G4 F4 G4 F4 G4 D5 G4';
-  const high='G5+Bb5/9 F5+A5/3 F5+C6/6 F5+A5/6 G5+Eb6/12 F5+D6/6 G5+Bb5/6';
-  section('Coda');
-  play('G pedal','Return to the G bass for the rest of the piece. Lift the thumb before each low D in the right hand.',
-    repeat(2,pedal),repeat(2,answer),'bell');
-  play('F and G','Rock between F and G with the first two fingers. Reach to B♭ and then D.',
-    repeat(2,pedal),repeat(8,rocking),'bell');
-  play('Lower turn','Play four bars of each pattern. Shift the hand left for the second group.',
-    repeat(2,pedal),repeat(4,rocking)+' '+answer,'bell');
-  play('Upper pairs','Start on G and B♭. Play the top line alone first, then add F or G underneath.',
-    repeat(2,pedal),repeat(2,high),'strings');
-  play('G minor echo','Keep the lower figure light. Let the two hands meet on beat three.',
-    repeat(2,pedal),repeat(2,answer),'bell');
-  play('Last high line','Use your little finger for E♭6. Release it before moving down a step to D.',
-    repeat(2,pedal),repeat(2,'Bb5/9 A5/3 C6/6 A5/6 Eb6/12 D6/6 Bb5/6'));
-  play('Fading pairs','Hold the lower notes softly as the high line fades. Keep counting through the last B♭.',
-    repeat(2,'G2/48'),repeat(2,high),'pad');
-  return sections;
-}
-
-function secondRendezVous(){
-  const {sections,section,play}=arrangement(136.18);
-  const rocking='Bb4 G4 Bb4 G4 Ab4 F4 Ab4 F4';
-  const chords='C4+G4+Bb4/4 C4+F4+Ab4/4';
-  const high='G4+Bb4+C5/4 F4+Ab4+C5/4';
-  const close='C#5 Bb4 C#5 Bb4 C5 Ab4 C5 Ab4 D5 B4 D5 B4 E5 C5 E5 C5';
-  const theme=[repeat(6,'C4/4')+' '+bars('E4 F4 F4 G4'),repeat(3,rocking)+' '+close];
-  const cBass=repeat(6,'C3/2 G3/2');
-  const lead=bars('E4+G4+Bb4 F4+A4+C5');
-  const steps=repeat(2,bars('C#4+E4+A4 D4+F4+A4'))+' '+repeat(2,bars('D4+F#4+A4 D4+G4+Bb4'));
-  const lift=bars('Eb4+F#4+B4 E4+G4+B4 D4+G4+B4');
-  const climb=[bars('A2 D3 A2 D3 D3 G2 D3 G2 F#2 G2 G2'),steps+' '+lift];
-  const bridge=[cBass+' '+bars('E3 F3 A2 F2 D3 Bb2'),
-    repeat(3,chords)+' '+lead+' '+bars('C#4+E4+A4 F4+A4 G4+Bb4 E4+G4')];
-
-  section('Prelude',.02);
-  play('Opening pairs','Hold middle C with the left hand. Rock from B♭ to G twice, then from A♭ to F twice.',
-    repeat(6,'C4/4'),repeat(3,rocking),'strings');
-  play('Lower fifth','Add the G below middle C. Keep the right hand even as the lower notes ring.',
-    repeat(3,'G3+C4/8'),repeat(3,rocking),'strings');
-  play('First cadence','Use the thumb for each lower note. Aim for E5 in the last bar.',
-    bars('E4 F4 F4 G4'),close,'strings');
-  play('Pairs and cadence','Keep C in the left hand for six bars. Move up to E as the right hand reaches C♯5 on beat one.',
-    ...theme,'strings');
-  play('Bass entrance','Move the left hand down an octave. Count two beats on C and two on G.',
-    cBass+' '+bars('E3 F3'),repeat(3,chords)+' '+lead,'brass');
-  play('Rising chords','Hold A on top as C♯ rises to D. Listen for the change from F to F♯ in the middle.',
-    ...climb,'brass');
-  play('Quiet return','Listen to the two falling thirds. Play them lightly before the pairs start to rise.',...theme,'strings');
-  play('High C','Keep C5 in the top of each shape until the bass moves up to E.',
-    cBass+' '+bars('E3 F3'),repeat(3,high)+' '+lead,'brass');
-  play('Second climb','Keep the wrist loose for the change from B♭ to B. Hold the last B for three bars.',...climb,'brass');
-  play('Turn to A','Leave space for the left hand to go from D to B♭. The next section starts a half step lower.',...bridge,'strings');
-
-  const call=bars('F4+Bb4+D5 E4+G4+C5 F4+A4+D5 F4+A4+D5');
-  const response=bars('E4+Bb4+E5 D4+A4+D5 C#4+G4+C#5 F4+Bb4+D5');
-  const answer=bars('C#4+E4+A4 E4+G4+A4 G4+Bb4 E4+G4 C#4+E4+A4 C#4+E4+A4');
-  const bass=bars('Bb2 C3 D3 A2 Bb2 C3 D3 D3');
-  const falling=bars('C#3 D3 E3 Bb2')+' '+repeat(6,'A2/4');
-  section('Choir');
-  play('Open fifth','Let the A major chord settle. Remove C♯ and leave A and E ringing.',
-    repeat(4,'A2/8'),'A3+C#4+E4/8 '+repeat(3,'A3+E4/8'),'pad');
-  play('Building tension','Keep A in the bass as the upper notes rise. Let go of both hands for the last bar.',
-    repeat(4,'A2/8'),'Bb3+E4/8 E4+G4+Bb4/8 G4+Bb4+C#5/8 A4+C#5+E5/4 -/4','strings');
-  play('Unaccompanied call','Share the chords between both hands. Follow the lower line up from A and back down.',
-    bars('A3 C#4 E4 G4 E4 C#4'),bars('C#4+A4 E4+C#5 G4+E5 Bb4+G5 G4+E5 E4+C#5'),'strings');
-  play('Choir theme','Move the top note down from D to C and back to D. Keep F and A over the moving bass.',
-    bass,repeat(2,call),'brass');
-  play('Falling octaves','Play E, D and C♯ in octaves. Once those feel comfortable, add the middle note of each shape.',
-    falling,response+' '+answer,'brass');
-  play('Choir repeat','Move the bass up one step per bar. Let the top D ring over the drop to A.',
-    bass,repeat(2,call),'strings');
-  play('Choir ending','Let the last six bars settle over A. Notice the C♯ returning under the last A.',
-    falling,response+' '+answer,'brass');
-  play('Prelude return','Play the opening pairs again. Keep the right hand light as it changes direction.',...theme,'strings');
-  play('Bass return','Listen for the change from A♭ to A in the last chord.',
-    cBass+' '+bars('E3 F3'),repeat(3,chords)+' '+lead,'brass');
-  play('Final climb','Watch the middle note rise from E through F and F♯ to G.',...climb,'strings');
-  play('Last turn','Start each pair of chords with the bass on C. Leave the hand near A after the B♭.',...bridge,'brass');
-  play('Low A','Hold each chord for two bars. Release C♯ for the second chord.',
-    'A2/8 A2/8','A3+C#4+E4/8 A3+E4/8','pad');
-
-  const harp='G5/.5 F#5 E5/.5 D5/.5 C5/.5 Bb4 G4/4 Eb5/.5 D5/.5 C5 Bb4/.5 Ab4/.5 F#4 Eb4/4';
-  const harpBass='C3/4 G3/4 Ab2/4 Eb3/4';
-  const reply='D5 C5 G5/2 G4+C5/4 C5 D5 Bb4/2 F4+Bb4/4 Bb4 C5 Ab4 F#4 Eb4+Ab4/4 Ab4 G4 Ab4 C5 E4+G4/4';
-  const replyBass=bars('C3 G3 Bb2 F3 Ab2 Eb3 C3 G3');
-  section('Laser harp',353.23,126.99);
-  play('Laser harp','Begin on G5. Give F♯ a full beat. Let the lower G ring for four beats before you jump up to E♭.',
-    repeat(2,harpBass),repeat(2,harp),'brass');
-  play('Second sweep','The lower run starts on E♭5. Keep the thumb free for the last E♭ an octave below.',
-    repeat(2,harpBass),repeat(2,harp),'brass');
-  play('Harp answer','Follow the bass down from C to B♭ and A♭. Prepare the high G before the first leap.',replyBass,reply);
-  play('Harp return','Touch the two black keys, F♯ and B♭, on the way down from G.',
-    repeat(2,harpBass),repeat(2,harp),'brass');
-  play('Full bass','Play the fifths together. Hold each one for eight beats as the right hand runs down.',
-    repeat(2,'C3+G3/8 Ab2+Eb3/8'),repeat(2,harp),'brass');
-  play('Second answer','Land on each pair of notes at the same time as the bass changes.',replyBass,reply);
-  play('Last sweeps','Play the two runs twice. Keep counting during the long G and E♭.',
-    repeat(2,harpBass),repeat(2,harp),'brass');
-  play('Harp echoes','Listen for the last low E♭. Move back up to G5 for each new call.',
-    repeat(3,harpBass),repeat(3,harp));
-
-  section('Finale',498.53,136.18);
-  play('High bells','Use the thumb on C5. Let the top C ring as the middle notes change.',
-    repeat(3,'C3/16'),repeat(3,'C5+F5+C6/8 C5+G5+C6/8'),'bell');
-  play('C pedal','Listen for the shift from C♯ to C over the low C. Keep the high C steady.',
-    repeat(3,'C3/12'),repeat(3,'C#5+F5+C6/4 C5+G5+C6/8'),'pad');
-  play('Prelude echo','Bring the right hand back to C♯5. Repeat the falling pairs from the first cadence.',
-    bars('E4 F4 F4 G4'),close,'strings');
-  play('Full chords','Keep the right thumb on C4. Play the two upper notes together over the bass.',
-    repeat(4,'C3/4 G3/4'),repeat(4,chords),'brass');
-  play('Top C','Keep the little finger on C5. Shift the other two notes down and back.',
-    repeat(4,'C3/4 G3/4'),repeat(4,high),'strings');
-  play('Opening rhythm','Let the two upper voices alternate again. Match the first and third beats to the bass.',
-    repeat(8,'C3/2 G3/2'),repeat(4,rocking),'brass');
-  play('Upper chords','Switch from the lower shapes to the upper pair of chords after four bars.',
-    repeat(8,'C3/2 G3/2'),repeat(2,chords)+' '+repeat(2,high),'strings');
-  play('Bright chords','Reach for C6. Move the lower note from G to F and back while holding the top C.',
-    repeat(4,'C3/4 G3/4'),repeat(4,'G5+C6/4 F5+C6/4'),'brass');
-  play('High cadence','Count four beats per chord. Listen for the half step between G and A♭.',
-    bars('C3 E3 F3 C3 E3 F3 C3 C3'),repeat(2,bars('C5+G5 C5+Ab5 C5+F5 C5+G5')),'strings');
-  play('Final C','Bring the last pair of chords down an octave. Hold the C major chord to the end.',
-    repeat(3,'C3/4 G3/4')+' C3/24',repeat(3,high)+' C4+E4+G4/24','pad');
-  return sections;
-}
-
-function magneticFields1(){
-  const {sections,section,play}=arrangement(131.75);
-  const drive=n=>repeat(2,n+'!/.75 '+rise(n,12)+'!/.75 '+rise(n,7)+'!/.5');
-  const runs=names=>names.split(' ').map(drive).join(' ');
-  const fBass=repeat(8,drive('F2'));
-  const move=runs('C#2 C#2 C#2 C#2 Bb2 Bb2 Bb2 Bb2');
-  const cBass=repeat(6,drive('C2'));
-  const f='F4+Ab4+C5 F4+Bb4+C#5 E4+G4+C5 F4+Ab4+C5';
-  const change='C#4+F4+Ab4 C#4+F#4+Bb4 C4+Eb4+Ab4 C#4+F4+Ab4 '+repeat(2,'D4+F4+Bb4 Eb4+G4+Bb4');
-  const c='C4+E4+G4 C4+F4+Ab4 C4+G4+Bb4 C4+F4+Ab4 C4+E4+G4 C4+E4+G4';
-  const broken=shapes=>shapes.split(' ').map(chord=>{
-    const [a,b,c]=chord.split('+');
-    return eighths([a,b,c,b,a,c,b,c].join(' '));
-  }).join(' ');
-  const bridge=runs('Ab2 Ab2 F2 F2 C#2 C#2');
-  const dark='Eb4+Ab4+B4 F4+Ab4+B4 C#4+F4+Bb4';
-  const bridgeEnd=repeat(2,drive('C2'));
-  const echoes='C5/3 C#5/3 C5/2 Bb4/2 G4/2 Ab4/4';
-
-  section('Sequence',0);
-  play('F sequence','Count four sixteenths per beat. Play F3 with the left hand. Fit the short E and F notes around it.',
-    repeat(4,'-/.5 F3!/.75 F3!/.75 F3!/.75 F3!/.75 F3!/.5'),
-    repeat(4,'F4/.5 -/.25 F4!/.25 E4!/.5 F4!/.25 E4!/.5 F4!/.25 E4!/.5 F4!/.25 E4!/.25 F4!/.5'),'bell');
-  play('F minor shapes','Move the top two fingers from A♭ and C up to B♭ and C♯. Keep F under both shapes.',
-    repeat(4,'F3/8'),repeat(2,bars(f)),'strings');
-  play('Change to B♭','Keep C♯ at the bottom for the first two chords. Move to B♭ in the bass after four bars.',
-    bars('C#3 C#3 Bb2 Bb2',8),bars(change),'strings');
-  play('Six bars on C','Keep C4 under the moving top notes. Hold E and G for the last two bars.',
-    repeat(3,'C3/8'),bars(c),'strings');
-  play('Octave pulse','Count the eighth notes in groups of three, three and two. Put the octave on the second group.',
-    fBass,repeat(2,bars(f)),'brass');
-  play('Walking chords','The bass changes after four bars. Move the two lower fingers together under B♭.',
-    move,bars(change),'brass');
-  play('Return to C','Walk up from E and G to G and B♭ and back down. Stay on C in the left hand.',cBass,bars(c),'brass');
-  play('Broken F minor','Start with the right hand alone. Go up the chord, come back down and skip to the top.',
-    fBass,repeat(2,broken(f)),'bell');
-  play('Broken chords','Keep the eighth notes steady while the bass accents move across them.',
-    move,broken(change),'bell');
-  play('C arpeggios','Bring the thumb back to C on beats one and three. Reach up to B♭ in the third bar.',
-    cBass,broken(c),'bell');
-  play('B natural','Keep A♭ and B in place as E♭ rises to F. Change the whole shape when the bass drops to C♯.',
-    bridge+' '+bridgeEnd,bars(dark,8)+' C4+E4+G4/8','strings');
-  play('Longer answer','Repeat the three shapes. Play the full six bars on C this time.',
-    bridge+' '+cBass,bars(dark,8)+' '+bars(c),'brass');
-  play('Upper line','Lean on C and C♯. Take the last three notes down to G and back up to A♭.',
-    fBass,repeat(2,echoes));
-  play('Upper answer','Start with A♭ and B♭. Repeat the last two notes as the bass stays on B♭.',
-    move,bars('Ab4 Bb4 Ab4 Ab4 F4 G4 F4 G4'));
-  play('Moving pairs','Play just the upper two notes of the C chords. Keep the left thumb ready for C3.',
-    cBass,bars('E4+G4 F4+Ab4 G4+Bb4 F4+Ab4 E4+G4 E4+G4'),'strings');
-  play('F minor return','Let the chords ring while the octave pulse continues underneath.',
-    fBass,repeat(2,bars(f)),'strings');
-  play('Black keys','Find F♯ between F and G. Keep the second shape together as you release it.',
-    move,bars(change),'brass');
-  play('Before the bridge','Play the C pattern in eighths once more. Step down to the black keys for the bridge.',
-    cBass,broken(c),'bell');
-  play('Bridge return','Hold each of the four shapes for two bars. Listen for B natural in the top line.',
-    bridge+' '+bridgeEnd,bars(dark,8)+' C4+E4+G4/8','brass');
-  play('Last bridge','Count eight beats per shape until the bass returns to C. Change chords every four beats from there.',
-    bridge+' '+cBass,bars(dark,8)+' '+bars(c),'strings');
-  play('Sequence return','Bring back the broken chords. Play the last note of each bar with the little finger.',
-    fBass,repeat(2,broken(f)),'bell');
-  play('Last F minor chords','Hold the four shapes as the bass repeats. End on the C above A♭.',
-    fBass,repeat(2,bars(f)),'strings');
-  play('F and G','Keep C5 above the two adjacent notes. Follow the repeated Fs with the left hand.',
-    fBass,repeat(4,'F4+C5/4 G4+C5/4'),'pad');
-  play('Open fifths','Move from C and G to G and D. Let the right hand move before the bass changes.',
-    fBass,repeat(2,'C4+G4/8 G4+D5/8'),'strings');
-  play('F pedal','Lighten the left hand. Keep G just above F in the right hand.',
-    repeat(6,drive('F2')),repeat(3,'D4+G4/4 F4+G4/4'),'bell');
-  play('Distant chords','Hold the F bass for two bars at a time. Let the last G and D ring together.',
-    repeat(4,'F2/8'),bars('F4+G4+C5 F4+A4+C5 F4+G4+C5 G4+D5',8),'pad');
-  play('Low G','Move the bass up a step. Leave the fifth open above it and bring in B on the last chord.',
-    repeat(4,'G2/8'),bars('D4+G4 G4+D5 D4+G4 G4+B4+D5',8),'pad');
-
-  const gLine='G4/4 D5/2 C5/2 B4/2 A4/2 B4/2 G4/2';
-  const dLine='A4/2 C5/2 D5/3 B4 A4/2 E5/2 D5/4';
-  const bbLine='Bb4/3 C5 D5/2 C5/2 A4/2 C#5/2';
-  section('Slow theme',501.47,48);
-  play('Long G','Give each note its full length. Reach up to D, then come down by step to A.',
-    'G2/8 D3/8',gLine,'strings');
-  play('Over D','Reach up to E5 in the third bar. Let the last D ring for a whole bar.',
-    'D2/8 A2/8',dLine);
-  play('B♭ and A','Hold B♭ for three counts. End over A with the black key just above C.',
-    'Bb2/8 A2/4',bbLine,'strings');
-  play('Slow theme return','Bring the melody back to G. Keep B and A connected as the bass changes.',
-    bars('G2 D3',8),gLine);
-  play('D theme return','Come down to B just before the change of bass. Start the third bar on A.',
-    bars('D2 A2',8),dLine);
-  play('Second ending','Leave space for C♯ at the end. The bass will fall to G.',
-    'Bb2/8 A2/4',bbLine,'strings');
-  play('High pairs','Keep G in the bass. Move the first pair down one step to D and F♯.',
-    repeat(2,'G2/8'),bars('E5+G5 D5+F#5 C5+E5 C5+E5'),'strings');
-  play('Resolving chords','Follow the bottom note down from B through A and G. Settle on E under the final G and B.',
-    repeat(3,'G2/8'),'B4+D5+F#5/5 A4+C5+E5/6 G4+B4+D5/4 F#4+A4/5 E4+G4+B4/4','pad');
-
-  const first='Bb4/2 C5 A4 F4/2 A4 G4 Eb4/2 G4/2 D4+G4/4';
-  const reply='F#4/2 D5/2 Eb5/2 C5/2 D5/2 Bb4/2 C5/2 A4/2 Bb4/2 G4/2 A4/2 F#4/2';
-  const g=repeat(8,drive('G2')),d=repeat(6,drive('D2'));
-  const chorus=runs('G2 G2 Eb2 Eb2 C2 C2 D2 D2');
-  const chords=bars('D4+G4+Bb4 Eb4+G4+Bb4 Eb4+G4+C5 D4+F#4+A4',8);
-  const high='D5/4 Bb4/3 A4 Eb5/4 Bb4/4 C5/3 Bb4 G4/2 C5/2 A4/4 D5/4';
-  section('G minor',701.49,139.51);
-  play('New pulse','Hold G and D over the first two bars. Let the little finger reach C in the next group.',
-    g,'G4+D5/8 '+first+' Bb4/2 C5 A4 F4/2 A4 G4','brass');
-  play('Descending answer','Hold E♭ and G before the bass drops to D. Play the next six pairs evenly.',
-    repeat(2,drive('G2'))+' '+d,'Eb4+G4/4 D4+G4/4 '+reply,'brass');
-  play('G minor theme','Count two beats on B♭. Play C and A on beats three and four. Drop to F on the next downbeat.',
-    g,repeat(2,first));
-  play('F♯ to D','Play F♯ with the thumb. Reach up to D5, then E♭5. Let the left hand keep the pulse.',d,reply);
-  play('Four chords','Keep G and B♭ in the first two shapes. Move B♭ up to C for the change to C minor.',
-    chorus,chords,'strings');
-  play('High theme','Sustain D for four counts. Leave the last beat of bar two for A before jumping up to E♭.',
-    chorus,high);
-  play('Theme repeat','Keep the repeated G octaves even. Let the right hand finish each line on a fifth.',
-    g,repeat(2,first),'brass');
-  play('D bass return','Play each note for two beats. Listen for the F♯ at both ends of the line.',d,reply);
-  play('Upper theme','Start on B♭ and step up to C. Bring E♭ down to D under the last G.',
-    g,repeat(2,first));
-  play('D answer','Bring the right hand down to F♯ before the bass returns to G.',d,reply);
-  play('Chords return','Change the right hand with the bass every two bars. Keep the top notes connected.',
-    chorus,chords,'brass');
-  play('Hold on D','Stay on D instead of going back to G. Repeat the high D above the octave pulse.',
-    chorus+' '+repeat(2,drive('D2')),high+' A4+D5/8','strings');
-
-  const descending=runs('G2 G2 F2 F2 Eb2 Eb2 D2 D2');
-  const finale='D5/3 A4/5 Bb4 A4 G4 F4 F4/4 G4 Bb4 A4 Bb4 C5/4 Bb4 A4 G4 A4 D5/4';
-  const last=bars('G4+Bb4+D5 F4+A4+C5 Eb4+G4+Bb4',8)+' D4+G4+A4/4 D4+F#4+A4/4';
-  section('Finale',883.83);
-  play('Last theme','Bring back the high B♭ over the low G. Finish each group of four bars with D and G.',
-    g,repeat(2,first),'brass');
-  play('Last answer','Finish on F♯. Lift the thumb before moving up to the next D.',d,reply);
-  play('Falling bass','Follow G, F, E♭ and D down with the left hand. In the last bar, lower G to F♯.',
-    descending,last,'strings');
-  play('Final melody','Hold the opening D for three beats. Start the long A on beat four. Count through the bar line.',
-    descending,finale);
-  play('Upper octave','Move the entire melody up an octave. Keep the left hand in the same place.',
-    descending,finale.replace(/[A-G]b?[45]/g,n=>rise(n,12)));
-  play('Chords and bass','Match the first three chord changes to the bass. Leave the low D in place for the last change.',
-    descending,last,'brass');
-  play('Melody repeat','Use the held F to prepare for the four short notes that lead up to C.',descending,finale);
-  play('Final arpeggios','Play the last two shapes over D. Keep the top A still as G moves down to F♯.',
-    descending,broken('G4+Bb4+D5 G4+Bb4+D5 F4+A4+C5 F4+A4+C5 Eb4+G4+Bb4 Eb4+G4+Bb4 D4+G4+A4 D4+F#4+A4'),'bell');
-  play('Last full melody','Let the last D ring for four beats. Listen for the return of low G.',
-    descending,finale,'brass');
-  play('Fading chords','Keep the chords soft as the octave pulse fades. Count two bars on each bass note.',
-    descending,last,'strings');
-  play('Distant echo','Hold each bass for eight beats. Bring the upper melody back for one last pass.',
-    bars('G2 F2 Eb2 D2',8),finale);
-  play('Release','Lift the right hand between chords and let the final D major chord fade away.',
-    bars('G2 F2 Eb2 D2',8),last,'pad');
-  return sections;
-}
-
-// Étude No. 16. Bar numbers follow the score in Allo Trope's video.
-// One unit is an eighth note. A tied note can extend into the next bar.
-function buildEtude(){
-  const score=[];
-  const rock=(bass,low,high)=>[
-    `${bass}/3 ${bass}/2 ${bass}/2`,
-    `${low} ${high} ${high} ${low} ${high} ${low} ${high}`
-  ];
-  const pattern=[
-    rock('D3','G3','Bb3'), rock('F3','G3','Bb3'), rock('Eb3','G3','Bb3'), rock('Eb3','G3','A3'),
-    rock('C3','F3','A3'), rock('D3','F3','A3'), rock('D#3','F#3','A3'), rock('D3','F#3','A3')
-  ];
-  function bar(number,left,...right){
-    const notes=[];
-    for(const line of left)if(readLine(notes,line,0)!==7)throw Error('Bass in bar '+number);
-    for(const line of right)if(line)readLine(notes,line,1);
-    score[number]=notes;
-  }
-  const turn='-/5 D5/.5 Eb5/.5 D5/.5 C#5/.5';
-  const natural='-/5 D5/.5 Eb5/.5 D5/.5 C5/.5';
-  const lowTurn='-/5 G2/.5 A2/.5 G2/.5 F#2/.5';
-  for(const i of [1,62]){
-    bar(i,  pattern[0]);
-    bar(i+1,pattern[0],lowTurn);
-    bar(i+2,pattern[0],'G2/10');
-    bar(i+3,pattern[0],'-/6 F#5+F#6');
-    bar(i+4,pattern[0],'G5+G6/10');
-    bar(i+5,pattern[0],lowTurn);
-    bar(i+6,pattern[0],'G2/10');
-    bar(i+7,pattern[0],'-/6 Eb5+Eb6');
-  }
-  for(const i of [9,70]){
-    bar(i,  pattern[0],'D5+D6/7');
-    bar(i+1,pattern[1]);
-    bar(i+2,pattern[2]);
-    bar(i+3,pattern[3],turn);
-    bar(i+4,pattern[4],'D5+D6/7');
-    bar(i+5,pattern[5]);
-    bar(i+6,pattern[6]);
-    bar(i+7,pattern[7],turn);
-    bar(i+8,pattern[7],natural);
-  }
-
-  // The lower voice answers the octaves on counts 4 and 6.
-  const thirds=[
-    '-/3 Eb4+G4/2 F4+A4/2', 'G4+Bb4/7',
-    '-/3 G4+Bb4/2 A4+C5/2', 'Bb4+D5/7',
-    '-/3 D4+F4/2 Eb4+G4/2', 'F4+A4/7',
-    '-/3 Bb3+D4/2 C4+E4/2', 'D4+F#4/7'
-  ];
-  const triads=[
-    '-/3 Eb4+G4+Bb4/2 F4+A4+C5/2', 'G4+Bb4+D5/7',
-    '-/3 G4+Bb4+D5/2 G4+Bb4+Eb5/2', 'A4+C5+F5/7',
-    '-/3 D4+F4+A4/2 Eb4+G4+Bb4/2', 'F4+A4+C5/7',
-    thirds[6],thirds[7]
-  ];
-  function variation(first,lower,upper,secondEnding){
-    lower.forEach((line,i)=>bar(first+i,pattern[i],line,upper[i]));
-    if(secondEnding)bar(first+8,pattern[7],lower[7],secondEnding);
-  }
-  variation(18,thirds,['Bb4+Bb5/7',null,null,null,null,null,null,natural],turn);
-  const high=['D5+D6/7','-/6 Eb5+Eb6','D5+D6/7','-/6 D5+D6','Eb5+Eb6/7','-/6 Eb5+Eb6'];
-  variation(27,thirds,[...high,'F5+F6/7',turn],'-/7');
-
-  // Più mosso. The right hand repeats each chord seven times.
-  function chords(number,left,right,octave,last=right){
-    const first=octave?octave+'!':left;
-    bar(number,[`${first}/3 ${left}/2 ${left}/2`],repeat(5,right)+' '+repeat(2,last));
-  }
-  chords(36,'G3+Bb3+D4','G4+Bb4+D5','G1+G2');
-  chords(37,'F3+Bb3+D4','F4+Bb4+D5');
-  chords(38,'Eb3+G3+Bb3','G4+Bb4+Eb5');
-  chords(39,'Eb3+A3+C4','A4+C5+Eb5');
-  chords(40,'C3+F3+A3','F4+A4+C5','F1+F2');
-  chords(41,'C3+F3+A3','F4+A4+D5');
-  chords(42,'F#3+A3+D4','F#4+A4+D#5','D1+D2');
-  chords(43,'F#3+A3+C4','F#4+A4+D5',undefined,'F#4+A4+C5');
-
-  variation(44,triads,[],turn);
-  variation(53,triads,[...high,'C5+C6/7',turn],'-/7');
-  variation(79,thirds,['Bb4+Bb5/7',null,'Bb4+Bb5/7','-/5 Bb4+Bb5/2',
-    'C5+C6/7','-/5 C5+C6/2','D5+D6/7',natural]);
-  const lowG=rock('G2','D3','G3');
-  for(const i of [87,91]){
-    bar(i,pattern[0],'Bb4+Bb5/14',thirds[0]);
-    bar(i+1,pattern[0],thirds[1]);
-    bar(i+2,lowG);
-  }
-  bar(90,lowG,natural);
-  bar(94,lowG);
-  bar(95,['G1+G2/7'],'D6+Bb6+D7/7');
-
-  // Seconds per eighth from the two ritardandos and the final fermata.
-  const slowing={
-    90:[.330,.340,.346,.360,.380,.390,.419],
-    93:[.334,.345,.357,.370,.397,.397,.430],
-    94:[.450,.482,.513,.547,.583,.635,.684],
-    95:Array(7).fill(5/7)
-  };
-  // Starting bar and relative level for each dynamic marking.
-  const dynamics=[[1,.74],[27,.84],[36,1],[44,.91],[62,.74],[89,.55],[93,.42]];
-  const sections=[];
-  let at=5.1;
-  function section(name){
-    sections.push({name,at,phrases:[]});
-  }
-  function passage(first,title,tip,last=first+3,count=4){
-    const numbers=Array.from({length:count},(_,i)=>i===count-1?last:first+i);
-    const bpm=first>=36&&first<=43?96:92;
-    const times=[0],notes=[];
-    numbers.forEach((number,i)=>{
-      for(const duration of slowing[number]||Array(7).fill(30/bpm))times.push(times.at(-1)+duration);
-      const level=dynamics.findLast(([start])=>start<=number)[1];
-      for(const n of score[number]){
-        notes.push({...n,start:i*7+n.start,end:i*7+n.end,level});
-      }
-    });
-    const resolved=resolveOverlaps(notes);
-    const range=last===first+count-1?`${first}–${last}`:`${first}–${last-2}, ${last}`;
-    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
-    at+=times.at(-1);
-  }
-  section('Opening');
-  passage(1,'Crossing hands','Play D3 on counts 1, 4 and 6. Cross your right hand over the left for the low G in bar 2.');
-  passage(5,'High G octave','Let the high Gs ring through the first three counts of bar 6. Move back down for G, A, G, F♯.');
-  passage(9,'D octaves','Play the high Ds together. Wait until count 6 of bar 12 for the four quick notes.');
-  passage(13,'First ending','Keep the upper A steady as the bass changes. End on C♯5 and return to bar 9.');
-  passage(9,'D octaves · repeat','Keep the left hand even. Change B♭3 to A3 in bar 12 without moving the low E♭.');
-  passage(13,'Second ending','Skip bar 16. Play C natural instead of C♯ at the end of bar 17.',17);
-
-  section('Variations');
-  passage(18,'B♭ and thirds','Catch the B♭ octave with the pedal. Move down to E♭ and G on count 4.');
-  passage(22,'Descending pairs','Play D and F, then E♭ and G. Keep the pairs together as you move down to B♭3 and D4.');
-  passage(18,'Thirds · repeat','Let the top notes sing. Play the left hand more softly when the thirds enter.');
-  passage(22,'Turn to D','Take the second ending in bar 26. Aim the last C♯ at the D octave that follows.',26);
-  passage(27,'Octaves and thirds','Use the pedal for the high Ds. Release your fingers to play the thirds underneath.');
-  passage(31,'Up to F','Move from E♭ octaves to F octaves. Land on B♭3 and D4 on count 4 of bar 33.');
-  passage(27,'Octaves · repeat','Place the high E♭ on count 7 of bar 28. Move down one key to D on the next downbeat.');
-  passage(31,'Quiet ending','Skip bar 34. Let D and F♯ ring for all seven counts of bar 35.',35);
-
-  section('Triads');
-  passage(36,'Repeated chords','Play seven light chords per bar. Move from low G octaves to the left-hand chord on count 4.');
-  passage(40,'Bass leaps','Prepare the low F and D octaves early. In bar 43 the top note drops from D to C on count 6.');
-  passage(36,'Chords · repeat','Group the seven chords in threes and twos. Let the left hand mark each group.');
-  passage(40,'Bass leaps · repeat','Keep F♯ and A still as the top note falls from D♯ to D to C. Ease back into the opening tempo.');
-  passage(44,'Tempo primo','Return to the rocking left hand. Bring in each right-hand triad after three counts.');
-  passage(48,'Triads to thirds','Move the three notes up together. Thin the chord to B♭ and D in bar 50.');
-  passage(44,'Triads · repeat','Keep the lower G and B♭ in place as the top D moves to E♭ in bar 46.');
-  passage(48,'High turn','Take bar 52 on this pass. Play the four quick notes above the ringing D and F♯.',52);
-  passage(53,'Octaves and triads','Catch the octave with the pedal before moving down to the triad on count 4.');
-  passage(57,'Down to C','Reach for C octaves in bar 59. Drop to the low pair on count 4.');
-  passage(53,'Octaves · repeat','Play the upper octave on count 7 of bars 54 and 56. Keep the left hand flowing.');
-  passage(57,'Back to G','Skip bar 60. Hold D and F♯ through bar 61 and let the left hand return alone.',61);
-
-  section('Reprise');
-  passage(62,'Low G returns','Play the opening pattern softly. Cross over for the low G on count 6 of bar 63.');
-  passage(66,'High G returns','Use the two counts after the high G to prepare the low turn in bar 67.');
-  passage(70,'D octaves','Let the high Ds fade. Play the four quick notes in bar 73 just above the left hand.');
-  passage(74,'First ending','Keep A3 steady as F3 rises to F♯3. End on C♯5 before repeating bar 70.');
-  passage(70,'D octaves · repeat','Listen for the change from B♭ to A over E♭. Keep all seven counts even.');
-  passage(74,'Second ending','Skip to bar 78. End the turn on C natural and land on B♭ octaves.',78);
-  passage(79,'B♭ echoes','Let the B♭ octaves ring in bars 79 and 81. Bring out the moving thirds below them.');
-  passage(83,'Rising octaves','Play the C octaves again on count 6 of bar 84. Move up to D in bar 85.');
-  passage(79,'B♭ echoes · repeat','Keep the bass quiet. Repeat the high B♭ on count 6 of bar 82.');
-  passage(83,'Last turn','Keep the left hand steady through the quick D, E♭, D, C at the end of bar 86.');
-  passage(87,'First slowdown','Let the high B♭ ring for two bars. Move the bass down to G2 and slow down in bar 90.');
-  passage(91,'Final chord','Resume the opening tempo. Slow down over bars 93 and 94. Let the final low Gs and high chord ring.',95,5);
-  return sections;
-}
-const etude16=buildEtude();
-
-const industrialHighlights=[
-  ['Main theme','Rising answer','Paired melody','Overture solo','Chromatic descent'],
-  ['Syncopated theme','Melody in pairs','Chromatic solo','Octave lead','Three-beat bridge'],
-  ['High arpeggio','Inner melody','Melody in thirds','Octave answer','High lead'],
-  ['E pedal','Lead climb','Finale theme','High answer','Final cadence']
-];
-function jarre(id,title,video,sections,options={}){
-  const isHighlights=options.phraseListMode==='highlights';
-  return {
-    origin:'builtin',
-    exportable:false,
-    artist:'Jean-Michel Jarre',
-    title,
-    english:options.english,
-    video,
-    sections,
-    theme:'jarre',
-    artwork:options.artwork||'art-'+id.replace(/-\d+$/,''),
-    defaultVoice:'solo',
-    spellings:options.spellings||'piano',
-    meterLabel:null,
-    beatGroups:null,
-    beatLabel:'Bar · Beat',
-    countUnit:'beat',
-    sourceLabel:'Original recording',
-    footerText:'Two-hand arrangement from the original audio · Effects and percussion omitted',
-    phraseListMode:options.phraseListMode||'arrangement',
-    themesLabel:isHighlights?'Main themes':'All phrases',
-    highlights:options.highlights||null,
-    delayedEntryHint:false,
-    keyRange:{mode:'adaptive',maxLow:36,mobileMaxLow:48},
-    keyLabels:'compact',
-    guideCopy:{
-      choose:{
-        lead:'Choose a section, then a phrase.',
-        beforeLink:' The times follow the ',
-        linkText:'original recording',
-        afterLink:isHighlights
-          ?'. Each phrase links to its approximate start. Choose Main themes for shortcuts to melodies and solos. Playback skips the sound effects at the start of Part One.'
-          :'. Each phrase links to its approximate start. Choose All phrases to jump to any passage. These arrangements skip some introductions, repeats and sound effects.'
-      },
-      meter:null,
-      sustain:'',
-      sound:'This practice version combines several synth parts. Chord shapes, octaves, rhythms and tempos are approximate. The browser synthesizes the sound. Use the recording links to hear the original layers.'
-    }
-  };
-}
-const pieces={
-  'etude-16':{
-    origin:'builtin',
-    exportable:false,
-    artist:'Philip Glass',
-    title:'Étude No. 16',
-    video:'_VWVC39ljOI',
-    sections:etude16,
-    theme:'glass',
-    artwork:'ribbon',
-    defaultVoice:'piano',
-    spellings:'piano',
-    meterLabel:'7/8',
-    beatGroups:[3,2,2],
-    beatLabel:'Bar · Count',
-    countUnit:'count',
-    sourceLabel:'Video score',
-    footerText:'Practice transcription from Allo Trope’s video score · Synthesized piano',
-    phraseListMode:'list',
-    themesLabel:'All phrases',
-    highlights:null,
-    delayedEntryHint:true,
-    keyRange:{mode:'fixed',low:24,high:98,mobileMaxLow:48,mobilePad:2},
-    keyLabels:'scaled',
-    guideCopy:{
-      choose:{
-        lead:'Choose a phrase.',
-        beforeLink:' Bar numbers follow ',
-        linkText:'Allo Trope’s video score',
-        afterLink:'. Playback follows the repeats and both endings. Use All phrases to jump to either pass.'
-      },
-      meter:{
-        lead:'Count 7/8 in three groups.',
-        body:' Count 1 2 3 · 4 5 · 6 7. The metronome accents 1, 4 and 6. The tempo is in quarter notes per minute. The last two phrases slow down as in the video.'
-      },
-      sustain:'Use the sustain pedal to carry high octaves while you move to the lower notes. ',
-      sound:'The browser synthesizes the piano. Dynamics, pedal and note releases are approximate. Each video link opens near the start of the selected phrase.'
-    }
-  },
-  'oxygene-2':jarre('oxygene-2','Oxygène 2','Pq9syWwgSEA',oxygene2()),
-  'oxygene-4':jarre('oxygene-4','Oxygène 4','KEZjFfk6fIQ',oxygene4()),
-  'equinoxe-4':jarre('equinoxe-4','Équinoxe 4','JqZs3i0QOr4',equinoxe4()),
-  'equinoxe-5':jarre('equinoxe-5','Équinoxe 5','7BtWhkk42wc',equinoxe5()),
-  'magnetic-fields-1':jarre('magnetic-fields-1','Magnetic Fields 1','ZdCCPVt-tOI',magneticFields1()),
-  'magnetic-fields-2':jarre('magnetic-fields-2','Magnetic Fields 2','6GplAHmMNoA',magneticFields2()),
-  'souvenir-de-chine':jarre('souvenir-de-chine','Souvenir de Chine','JLNS_xE_OyM',souvenirDeChine(),{english:'Souvenir of China'}),
-  'rendez-vous-2':jarre('rendez-vous-2','Second Rendez-Vous','-5LkP8Q8lH8',secondRendezVous()),
-  'rendez-vous-4':jarre('rendez-vous-4','Fourth Rendez-Vous','i6JajLLJUtU',fourthRendezVous()),
-  'industrial-revolution':jarre('industrial-revolution','Industrial Revolution','kM2a7q-uhhA',industrialRevolution,{
-    spellings:'sharps',
-    phraseListMode:'highlights',
-    highlights:industrialHighlights
-  })
-};
-
-const isBlack=m=>pitchClasses[((m%12)+12)%12].includes('#');
+// --- src/engine/timing.mjs ---
 function noteRange(notes){
   if(!notes?.length)return [48,72];
   const pitches=notes.map(n=>n.m);
@@ -2106,9 +875,26 @@ function groupStart(ph,beat){
   if(!ph.beatGroups)return false;
   return groupOffsets(ph.beatGroups).includes(count);
 }
-</script>
-<script id="score-io">
-'use strict';
+
+// Each section can start at a new point in the recording. Within it, advance by
+// the duration of each phrase. A division of 3 puts triplets on an integer grid.
+function arrangement(bpm,division=1){
+  const sections=[];
+  let at=0;
+  function section(name,start=at,tempo=bpm){
+    at=start;
+    bpm=tempo;
+    sections.push({name,at,phrases:[]});
+  }
+  function play(title,tip,left,right,voice='solo'){
+    const ph=makePhrase(title,at,bpm,tip,left,right,voice,4,division);
+    sections.at(-1).phrases.push(ph);
+    at+=timeAt(ph,ph.length);
+  }
+  return {sections,section,play};
+}
+
+// --- src/engine/score-io.mjs ---
 // Zero-upload client-side MIDI (.mid) and MusicXML (.musicxml/.mxl) import,
 // hand mapping, bar-based phrase chunking, IndexedDB storage, and authorized MIDI export.
 const SCORE_IO_LIMITS={
@@ -3155,9 +1941,8 @@ function createLocalScoreStore(idbFactory){
     }
   };
 }
-</script>
-<script id="midi-practice">
-'use strict';
+
+// --- src/engine/midi-practice.mjs ---
 const MIDI_STORAGE_KEY='keyboards.practice.v1';
 const VALID_PRACTICE_RATES=[0.25,0.5,0.75,0.9,1,1.25];
 const MIDI_BROWSER_MATRIX=[
@@ -3617,9 +2402,1581 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     }
   };
 }
-</script>
-<script>
-'use strict';
+
+// --- src/engine/synth.mjs ---
+// Web Audio synthesizer for piano, Jarre synth patches, and metronome clicks.
+
+function piano(ctx, m, h, start, duration, destination, level) {
+  const freq = 440 * 2 ** ((m - 69) / 12);
+  const volume = level * (h ? 0.118 : 0.092) * Math.min(1, Math.sqrt(700 / freq));
+  const decay = Math.min(2.8, 1.25 * Math.sqrt(330 / freq));
+  const release = ctx.createGain();
+  const lift = start + Math.max(0.05, duration - 0.02);
+  release.gain.setTargetAtTime(0, lift, 0.085);
+  release.connect(destination);
+  const partials = m < 48
+    ? [0.68, 0.72, 0.48, 0.23, 0.16, 0.08, 0.08, 0.055]
+    : [1, 0.42, 0.23, 0.12, 0.07, 0.05, 0.028];
+  function string(f, amp, life) {
+    if (f > Math.min(12000, ctx.sampleRate * 0.46)) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.value = f;
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(amp * volume, start + 0.005);
+    g.gain.setTargetAtTime(amp * volume * 0.53, start + 0.005, 0.065);
+    g.gain.setTargetAtTime(0, start + 0.12, life);
+    osc.connect(g).connect(release);
+    osc.start(start);
+    osc.stop(lift + 0.6);
+  }
+  partials.forEach((amp, i) => {
+    const k = i + 1;
+    string(freq * k * Math.sqrt(1 + 0.0002 * (k * k - 1)), amp, decay / (1 + i * 0.65));
+  });
+  if (m >= 40) string(freq * 1.0013, 0.29, decay * 0.93);
+}
+
+function tone(ctx, m, h, start, duration, destination, voice, accent = false, dynamics = 1) {
+  if (!ctx || !destination) return;
+  if (voice === 'piano') return piano(ctx, m, h, start, duration, destination, dynamics * (accent ? 1.12 : 1));
+  const bass = h === 0;
+  const bell = !bass && voice === 'bell';
+  const brass = !bass && voice === 'brass';
+  const solo = !bass && voice === 'solo';
+  const strings = !bass && (voice === 'strings' || voice === 'pad');
+  const freq = 440 * 2 ** ((m - 69) / 12);
+  const env = ctx.createGain();
+  const length = Math.max(0.045, duration - 0.014);
+  const attack = Math.min(length * 0.23, bass ? 0.009 : bell ? 0.005 : strings ? 0.066 : 0.018);
+  const level = (accent ? 1.09 : 0.92) * (bass ? 0.185 : bell ? 0.137 : solo ? 0.118 : 0.093) * Math.min(1, Math.sqrt(850 / freq));
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.linearRampToValueAtTime(level, start + attack);
+  const sustain = bell ? 0.28 : bass ? 0.64 : brass ? 0.61 : 0.84;
+  env.gain.setTargetAtTime(level * sustain, start + attack, bell ? 0.23 : 0.13);
+  env.gain.setTargetAtTime(0, start + length, strings ? 0.075 : bass ? 0.026 : 0.047);
+  env.connect(destination);
+  const layers = bass ? [['triangle', 1, 1], ['sine', 2, 0.27], ['sine', 0.5, 0.30]] :
+    bell ? [['sine', 1, 1], ['sine', 2.006, 0.29], ['sine', 3.01, 0.12], ['sine', 4.23, 0.08]] :
+    solo ? [['triangle', 1, 1], ['sawtooth', 1.003, 0.40], ['sine', 2, 0.23]] :
+    brass ? [['sawtooth', 0.997, 0.60], ['sawtooth', 1.004, 0.51], ['triangle', 1, 0.64]] :
+    [['sawtooth', 0.995, 0.43], ['triangle', 1, 1], ['sawtooth', 1.005, 0.46], ['sine', 2, 0.21]];
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 0.65;
+  filter.frequency.setValueAtTime(Math.min(9500, freq * (bass ? 9 : bell ? 7 : brass ? 8 : 5)), start);
+  filter.frequency.setTargetAtTime(Math.min(6200, freq * (bass ? 3.4 : brass ? 3 : solo ? 4 : 2.6)), start + attack, 0.17);
+  filter.connect(env);
+  let vibrato;
+  if (solo && length > 0.28) {
+    const lfo = ctx.createOscillator();
+    vibrato = ctx.createGain();
+    lfo.frequency.value = 5.3;
+    vibrato.gain.setValueAtTime(0, start + 0.14);
+    vibrato.gain.linearRampToValueAtTime(12, start + Math.min(length, 0.48));
+    lfo.connect(vibrato);
+    lfo.start(start);
+    lfo.stop(start + length + 0.35);
+  }
+  for (const [wave, ratio, amp] of layers) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.value = freq * ratio;
+    osc.type = wave;
+    g.gain.value = amp;
+    if (vibrato) vibrato.connect(osc.detune);
+    if (solo && length > 0.25) {
+      osc.detune.setValueAtTime(-24, start);
+      osc.detune.setTargetAtTime(0, start, 0.014);
+    }
+    osc.connect(g).connect(filter);
+    osc.start(start);
+    osc.stop(start + length + 0.36);
+  }
+}
+
+function tick(ctx, bus, at, downbeat, accent) {
+  if (!ctx || !bus) return;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.frequency.value = downbeat ? 1440 : accent ? 1150 : 960;
+  g.gain.setValueAtTime(downbeat || accent ? 0.11 : 0.065, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.055);
+  osc.connect(g).connect(bus);
+  osc.start(at);
+  osc.stop(at + 0.06);
+}
+
+function createAudioEngine({ getMuted = () => false, onUnavailable = () => {} } = {}) {
+  let ctx = null;
+  let master = null;
+  let bus = null;
+
+  const now = () => (ctx ? ctx.currentTime : performance.now() / 1000);
+
+  function unlock() {
+    if (!ctx) {
+      try {
+        ctx = new AudioContext();
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -14;
+        limiter.knee.value = 9;
+        limiter.ratio.value = 5;
+        master = ctx.createGain();
+        master.gain.value = getMuted() ? 0 : 0.8;
+        master.connect(limiter).connect(ctx.destination);
+      } catch {
+        onUnavailable();
+      }
+    }
+    if (ctx?.state === 'suspended') ctx.resume();
+  }
+
+  function silence() {
+    if (!bus) return;
+    const old = bus;
+    old.gain.setTargetAtTime(0, ctx.currentTime, 0.007);
+    setTimeout(() => old.disconnect(), 80);
+    bus = null;
+  }
+
+  function resetBus() {
+    silence();
+    if (ctx) {
+      bus = ctx.createGain();
+      bus.connect(master);
+    }
+  }
+
+  function setMuted(muted) {
+    if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.8, now(), 0.007);
+  }
+
+  function playNote(m, h, start, duration, voice, accent = false, dynamics = 1, toMaster = false) {
+    if (!ctx) return;
+    const dest = toMaster ? master : bus;
+    if (!dest) return;
+    tone(ctx, m, h, start, duration, dest, voice, accent, dynamics);
+  }
+
+  function playTick(at, downbeat, accent) {
+    tick(ctx, bus, at, downbeat, accent);
+  }
+
+  return {
+    now,
+    unlock,
+    silence,
+    resetBus,
+    setMuted,
+    playNote,
+    playTick,
+    isReady: () => Boolean(ctx),
+    hasBus: () => Boolean(ctx && bus)
+  };
+}
+
+// --- src/engine/piano-roll.mjs ---
+const pad2 = n => String(n).padStart(2, '0');
+
+function drawLandscapes({ fieldLines, stripes, distant, mills, near }) {
+  const lines = [];
+  for (let i = 1; i <= 25; i++) {
+    const t = i / 25, x = 85 - 269 * t * t;
+    for (const side of [-1, 1]) {
+      const y = 103 + side * 126 * t;
+      lines.push(`<path d="M420 103C${420 + x} ${y} ${622 - x} ${y} 622 103" opacity="${1 - 0.68 * t}"/>`);
+    }
+  }
+  fieldLines.innerHTML = lines.join('');
+  let seed = 375;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function rect(x, y, w, h, c) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; }
+  let stripesSvg = '';
+  for (let y = 62; y < 190; y += 7) stripesSvg += rect(438, y, 200, 0.25 + (y - 62) * 0.033, '#893828');
+  stripes.innerHTML = stripesSvg;
+  let sky = '';
+  for (let i = 0; i < 143; i++) {
+    const x = 210 + random() * 565, y = random() * 132;
+    if ((x - 539) ** 2 + (y - 117) ** 2 > 91 ** 2) sky += rect(x, y, 1 + random() * 1.5, 1, '#ffba7c88');
+  }
+  for (let i = 0; i < 38; i++) sky += rect(270 + random() * 440, 62 + random() * 92, 12 + random() * 65, 0.8, '#ffb7723f');
+  distant.innerHTML = sky;
+  function factories(base, ink) {
+    let svg = '';
+    for (let x = 254; x < 785;) {
+      const w = 8 + Math.floor(random() * 25), y = base - Math.floor(random() * 28);
+      svg += rect(x, y, w, 203 - y, ink);
+      if (random() > 0.41) svg += rect(x + 2, y - 6, w * 0.6, 6, ink);
+      if (random() > 0.54) svg += rect(x + 3, y - 16, 1, 16, ink);
+      if (random() > 0.65) svg += `<path d="M${x} ${y}l${w} -10v12h-${w}Z" fill="${ink}"/>`;
+      for (let j = 0; j < 3; j++) for (let i = 2; i < w - 2; i += 4) {
+        if (random() > 0.64) svg += rect(x + i, y + 3 + j * 5, 2, 1.5, random() < 0.2 ? '#ffb056' : '#99502e');
+      }
+      x += w;
+    }
+    return svg;
+  }
+  mills.innerHTML = factories(169, '#3d2521');
+  near.innerHTML = factories(182, '#18161a');
+}
+
+function drawRibbon(curvesEl) {
+  const paths = [];
+  for (let i = 0; i < 62; i++) {
+    const t = i / 61, arc = Math.sin(Math.PI * t);
+    const d = `M0 ${95 + 65 * t}
+      C110 ${220 - 182 * t} ${136 + 60 * t} ${-84 + 324 * t} ${251 + 30 * t} ${122 + 38 * t}
+      S${375 + 78 * t} ${190 - 308 * t} ${466 + 46 * t} ${80 + 86 * t}
+      S${630 - 40 * t} ${216 - 342 * t} 710 ${44 + 83 * t}`;
+    paths.push(`<path d="${d}" opacity="${0.94 - 0.34 * arc}"/>`);
+  }
+  curvesEl.innerHTML = paths.join('');
+}
+
+function drawPianoRoll(p, {
+  width,
+  height,
+  unit,
+  keys,
+  lookup,
+  track,
+  following,
+  preview,
+  rollNotes,
+  visibleNotes,
+  position,
+  lookahead,
+  rate,
+  piece,
+  leftHandEnabled,
+  color,
+  waitWaiting,
+  monoFont
+}) {
+  p.clearRect(0, 0, width, height);
+  for (const k of keys) {
+    if (k.dark) continue;
+    const edge = Math.round(k.x - unit / 2);
+    if (k.m % 12 === 0 || k.m % 12 === 5) {
+      p.fillStyle = '#ffffff05';
+      p.fillRect(edge, 0, unit, height);
+    }
+    p.fillStyle = k.m % 12 === 0 ? '#ffffff0e' : '#ffffff09';
+    p.fillRect(edge, 0, 1, height);
+  }
+  const ahead = track.times || lookahead === 4 ? lookahead * Math.min(1, rate) : lookahead;
+  const scale = height / ahead;
+  const yAt = t => height - (t - position) * scale;
+  for (let i = Math.ceil(position); i < position + ahead; i++) {
+    const inNext = i >= track.length;
+    const ph = inNext ? following : track;
+    const local = inNext ? i - track.length : i;
+    const meter = ph ? ph.meter : track.meter;
+    const bar = local % meter === 0;
+    const y = Math.round(yAt(i));
+    p.fillStyle = bar ? '#ffffff25' : ph && groupStart(ph, local) ? '#ffffff16' : '#ffffff0b';
+    p.fillRect(0, y, width, 1);
+    if (width > 480 && ph && (i < track.length || preview.length)) {
+      const index = Math.floor(local / meter);
+      p.font = '11px ' + monoFont;
+      p.textAlign = 'left';
+      p.fillStyle = bar ? '#c3c7cd' : '#80858e';
+      p.textBaseline = 'middle';
+      p.fillText(bar ? pad2(ph.numbers?.[index] ?? index + 1) : '·', 9, y - Math.min(10, scale / 2));
+    }
+  }
+  const shade = p.createLinearGradient(0, 0, 0, height);
+  shade.addColorStop(0, '#0b0c0e85');
+  shade.addColorStop(1, '#10131900');
+  p.fillStyle = shade;
+  p.fillRect(0, 0, width, height);
+  if (piece.delayedEntryHint && !leftHandEnabled) {
+    const hint = delayedEntryText(track, following, rollNotes, position, ahead, piece.countUnit || 'count');
+    if (hint) {
+      p.fillStyle = '#c1c3c9';
+      p.font = '13px Arial';
+      p.textAlign = 'center';
+      p.textBaseline = 'middle';
+      p.fillText(hint, width / 2, height / 2);
+    }
+  }
+  for (const n of rollNotes) {
+    if (n.end <= position || n.start > position + ahead) continue;
+    const { x, dark } = lookup.get(n.m);
+    const w = unit * (dark ? 0.62 : 0.87);
+    const y = yAt(n.end) + 1.5;
+    const end = yAt(n.start);
+    const h = Math.max(3, end - y - 1);
+    const lit = n.start <= position;
+    const c = color[n.hand];
+    const fill = p.createLinearGradient(0, Math.max(0, y), 0, Math.min(end, height));
+    fill.addColorStop(0, n.hand ? '#d96c37' : '#27a7a1');
+    fill.addColorStop(1, c);
+    p.beginPath();
+    p.roundRect(x - w / 2, y, w, h, Math.min(5, w * 0.19));
+    p.fillStyle = lit ? c : fill;
+    p.fill();
+    p.strokeStyle = lit ? '#fffc' : '#ffffff52';
+    p.lineWidth = 0.85;
+    p.stroke();
+    if (lit) {
+      const glow = p.createRadialGradient(x, height, 1, x, height, unit * 1.15);
+      glow.addColorStop(0, c + '77');
+      glow.addColorStop(1, c + '00');
+      p.fillStyle = glow;
+      p.fillRect(x - unit * 1.2, height - unit * 1.2, unit * 2.4, unit * 1.2);
+    }
+    const label = n.label;
+    const fs = Math.min(13, (w - 1.25) / (label.length * 0.58), h - 1.2);
+    if (fs >= 7.5 && end > 10 && height - y > 10) {
+      p.font = `bold ${fs}px monospace`;
+      p.textAlign = 'center';
+      p.textBaseline = 'middle';
+      p.fillStyle = n.hand ? '#421e0b' : '#09322d';
+      p.fillText(label, x, Math.min(height - fs / 2 - 3, end - Math.min(h / 2 + 1, 14)), w - 3);
+    }
+  }
+  for (const n of visibleNotes) {
+    if (n.start <= position && n.end > position) {
+      const k = lookup.get(n.m);
+      p.fillStyle = color[n.hand];
+      p.fillRect(k.x - k.w / 2, height - 3, k.w, 3);
+    }
+  }
+  if (waitWaiting) {
+    p.fillStyle = '#ff9655cc';
+    p.fillRect(0, height - 2, width, 2);
+  }
+}
+
+// --- src/scores/etude-16.mjs ---
+// Étude No. 16. Bar numbers follow the score in Allo Trope's video.
+// One unit is an eighth note. A tied note can extend into the next bar.
+function buildEtude(){
+  const score=[];
+  const rock=(bass,low,high)=>[
+    `${bass}/3 ${bass}/2 ${bass}/2`,
+    `${low} ${high} ${high} ${low} ${high} ${low} ${high}`
+  ];
+  const pattern=[
+    rock('D3','G3','Bb3'), rock('F3','G3','Bb3'), rock('Eb3','G3','Bb3'), rock('Eb3','G3','A3'),
+    rock('C3','F3','A3'), rock('D3','F3','A3'), rock('D#3','F#3','A3'), rock('D3','F#3','A3')
+  ];
+  function bar(number,left,...right){
+    const notes=[];
+    for(const line of left)if(readLine(notes,line,0)!==7)throw Error('Bass in bar '+number);
+    for(const line of right)if(line)readLine(notes,line,1);
+    score[number]=notes;
+  }
+  const turn='-/5 D5/.5 Eb5/.5 D5/.5 C#5/.5';
+  const natural='-/5 D5/.5 Eb5/.5 D5/.5 C5/.5';
+  const lowTurn='-/5 G2/.5 A2/.5 G2/.5 F#2/.5';
+  for(const i of [1,62]){
+    bar(i,  pattern[0]);
+    bar(i+1,pattern[0],lowTurn);
+    bar(i+2,pattern[0],'G2/10');
+    bar(i+3,pattern[0],'-/6 F#5+F#6');
+    bar(i+4,pattern[0],'G5+G6/10');
+    bar(i+5,pattern[0],lowTurn);
+    bar(i+6,pattern[0],'G2/10');
+    bar(i+7,pattern[0],'-/6 Eb5+Eb6');
+  }
+  for(const i of [9,70]){
+    bar(i,  pattern[0],'D5+D6/7');
+    bar(i+1,pattern[1]);
+    bar(i+2,pattern[2]);
+    bar(i+3,pattern[3],turn);
+    bar(i+4,pattern[4],'D5+D6/7');
+    bar(i+5,pattern[5]);
+    bar(i+6,pattern[6]);
+    bar(i+7,pattern[7],turn);
+    bar(i+8,pattern[7],natural);
+  }
+
+  // The lower voice answers the octaves on counts 4 and 6.
+  const thirds=[
+    '-/3 Eb4+G4/2 F4+A4/2', 'G4+Bb4/7',
+    '-/3 G4+Bb4/2 A4+C5/2', 'Bb4+D5/7',
+    '-/3 D4+F4/2 Eb4+G4/2', 'F4+A4/7',
+    '-/3 Bb3+D4/2 C4+E4/2', 'D4+F#4/7'
+  ];
+  const triads=[
+    '-/3 Eb4+G4+Bb4/2 F4+A4+C5/2', 'G4+Bb4+D5/7',
+    '-/3 G4+Bb4+D5/2 G4+Bb4+Eb5/2', 'A4+C5+F5/7',
+    '-/3 D4+F4+A4/2 Eb4+G4+Bb4/2', 'F4+A4+C5/7',
+    thirds[6],thirds[7]
+  ];
+  function variation(first,lower,upper,secondEnding){
+    lower.forEach((line,i)=>bar(first+i,pattern[i],line,upper[i]));
+    if(secondEnding)bar(first+8,pattern[7],lower[7],secondEnding);
+  }
+  variation(18,thirds,['Bb4+Bb5/7',null,null,null,null,null,null,natural],turn);
+  const high=['D5+D6/7','-/6 Eb5+Eb6','D5+D6/7','-/6 D5+D6','Eb5+Eb6/7','-/6 Eb5+Eb6'];
+  variation(27,thirds,[...high,'F5+F6/7',turn],'-/7');
+
+  // Più mosso. The right hand repeats each chord seven times.
+  function chords(number,left,right,octave,last=right){
+    const first=octave?octave+'!':left;
+    bar(number,[`${first}/3 ${left}/2 ${left}/2`],repeat(5,right)+' '+repeat(2,last));
+  }
+  chords(36,'G3+Bb3+D4','G4+Bb4+D5','G1+G2');
+  chords(37,'F3+Bb3+D4','F4+Bb4+D5');
+  chords(38,'Eb3+G3+Bb3','G4+Bb4+Eb5');
+  chords(39,'Eb3+A3+C4','A4+C5+Eb5');
+  chords(40,'C3+F3+A3','F4+A4+C5','F1+F2');
+  chords(41,'C3+F3+A3','F4+A4+D5');
+  chords(42,'F#3+A3+D4','F#4+A4+D#5','D1+D2');
+  chords(43,'F#3+A3+C4','F#4+A4+D5',undefined,'F#4+A4+C5');
+
+  variation(44,triads,[],turn);
+  variation(53,triads,[...high,'C5+C6/7',turn],'-/7');
+  variation(79,thirds,['Bb4+Bb5/7',null,'Bb4+Bb5/7','-/5 Bb4+Bb5/2',
+    'C5+C6/7','-/5 C5+C6/2','D5+D6/7',natural]);
+  const lowG=rock('G2','D3','G3');
+  for(const i of [87,91]){
+    bar(i,pattern[0],'Bb4+Bb5/14',thirds[0]);
+    bar(i+1,pattern[0],thirds[1]);
+    bar(i+2,lowG);
+  }
+  bar(90,lowG,natural);
+  bar(94,lowG);
+  bar(95,['G1+G2/7'],'D6+Bb6+D7/7');
+
+  // Seconds per eighth from the two ritardandos and the final fermata.
+  const slowing={
+    90:[.330,.340,.346,.360,.380,.390,.419],
+    93:[.334,.345,.357,.370,.397,.397,.430],
+    94:[.450,.482,.513,.547,.583,.635,.684],
+    95:Array(7).fill(5/7)
+  };
+  // Starting bar and relative level for each dynamic marking.
+  const dynamics=[[1,.74],[27,.84],[36,1],[44,.91],[62,.74],[89,.55],[93,.42]];
+  const sections=[];
+  let at=5.1;
+  function section(name){
+    sections.push({name,at,phrases:[]});
+  }
+  function passage(first,title,tip,last=first+3,count=4){
+    const numbers=Array.from({length:count},(_,i)=>i===count-1?last:first+i);
+    const bpm=first>=36&&first<=43?96:92;
+    const times=[0],notes=[];
+    numbers.forEach((number,i)=>{
+      for(const duration of slowing[number]||Array(7).fill(30/bpm))times.push(times.at(-1)+duration);
+      const level=dynamics.findLast(([start])=>start<=number)[1];
+      for(const n of score[number]){
+        notes.push({...n,start:i*7+n.start,end:i*7+n.end,level});
+      }
+    });
+    const resolved=resolveOverlaps(notes);
+    const range=last===first+count-1?`${first}–${last}`:`${first}–${last-2}, ${last}`;
+    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
+    at+=times.at(-1);
+  }
+  section('Opening');
+  passage(1,'Crossing hands','Play D3 on counts 1, 4 and 6. Cross your right hand over the left for the low G in bar 2.');
+  passage(5,'High G octave','Let the high Gs ring through the first three counts of bar 6. Move back down for G, A, G, F♯.');
+  passage(9,'D octaves','Play the high Ds together. Wait until count 6 of bar 12 for the four quick notes.');
+  passage(13,'First ending','Keep the upper A steady as the bass changes. End on C♯5 and return to bar 9.');
+  passage(9,'D octaves · repeat','Keep the left hand even. Change B♭3 to A3 in bar 12 without moving the low E♭.');
+  passage(13,'Second ending','Skip bar 16. Play C natural instead of C♯ at the end of bar 17.',17);
+
+  section('Variations');
+  passage(18,'B♭ and thirds','Catch the B♭ octave with the pedal. Move down to E♭ and G on count 4.');
+  passage(22,'Descending pairs','Play D and F, then E♭ and G. Keep the pairs together as you move down to B♭3 and D4.');
+  passage(18,'Thirds · repeat','Let the top notes sing. Play the left hand more softly when the thirds enter.');
+  passage(22,'Turn to D','Take the second ending in bar 26. Aim the last C♯ at the D octave that follows.',26);
+  passage(27,'Octaves and thirds','Use the pedal for the high Ds. Release your fingers to play the thirds underneath.');
+  passage(31,'Up to F','Move from E♭ octaves to F octaves. Land on B♭3 and D4 on count 4 of bar 33.');
+  passage(27,'Octaves · repeat','Place the high E♭ on count 7 of bar 28. Move down one key to D on the next downbeat.');
+  passage(31,'Quiet ending','Skip bar 34. Let D and F♯ ring for all seven counts of bar 35.',35);
+
+  section('Triads');
+  passage(36,'Repeated chords','Play seven light chords per bar. Move from low G octaves to the left-hand chord on count 4.');
+  passage(40,'Bass leaps','Prepare the low F and D octaves early. In bar 43 the top note drops from D to C on count 6.');
+  passage(36,'Chords · repeat','Group the seven chords in threes and twos. Let the left hand mark each group.');
+  passage(40,'Bass leaps · repeat','Keep F♯ and A still as the top note falls from D♯ to D to C. Ease back into the opening tempo.');
+  passage(44,'Tempo primo','Return to the rocking left hand. Bring in each right-hand triad after three counts.');
+  passage(48,'Triads to thirds','Move the three notes up together. Thin the chord to B♭ and D in bar 50.');
+  passage(44,'Triads · repeat','Keep the lower G and B♭ in place as the top D moves to E♭ in bar 46.');
+  passage(48,'High turn','Take bar 52 on this pass. Play the four quick notes above the ringing D and F♯.',52);
+  passage(53,'Octaves and triads','Catch the octave with the pedal before moving down to the triad on count 4.');
+  passage(57,'Down to C','Reach for C octaves in bar 59. Drop to the low pair on count 4.');
+  passage(53,'Octaves · repeat','Play the upper octave on count 7 of bars 54 and 56. Keep the left hand flowing.');
+  passage(57,'Back to G','Skip bar 60. Hold D and F♯ through bar 61 and let the left hand return alone.',61);
+
+  section('Reprise');
+  passage(62,'Low G returns','Play the opening pattern softly. Cross over for the low G on count 6 of bar 63.');
+  passage(66,'High G returns','Use the two counts after the high G to prepare the low turn in bar 67.');
+  passage(70,'D octaves','Let the high Ds fade. Play the four quick notes in bar 73 just above the left hand.');
+  passage(74,'First ending','Keep A3 steady as F3 rises to F♯3. End on C♯5 before repeating bar 70.');
+  passage(70,'D octaves · repeat','Listen for the change from B♭ to A over E♭. Keep all seven counts even.');
+  passage(74,'Second ending','Skip to bar 78. End the turn on C natural and land on B♭ octaves.',78);
+  passage(79,'B♭ echoes','Let the B♭ octaves ring in bars 79 and 81. Bring out the moving thirds below them.');
+  passage(83,'Rising octaves','Play the C octaves again on count 6 of bar 84. Move up to D in bar 85.');
+  passage(79,'B♭ echoes · repeat','Keep the bass quiet. Repeat the high B♭ on count 6 of bar 82.');
+  passage(83,'Last turn','Keep the left hand steady through the quick D, E♭, D, C at the end of bar 86.');
+  passage(87,'First slowdown','Let the high B♭ ring for two bars. Move the bass down to G2 and slow down in bar 90.');
+  passage(91,'Final chord','Resume the opening tempo. Slow down over bars 93 and 94. Let the final low Gs and high chord ring.',95,5);
+  return sections;
+}
+const etude16=buildEtude();
+
+// --- src/scores/industrial-revolution.mjs ---
+// Industrial Revolution. Positions are beats within a phrase. Source times are in seconds.
+const industrialRevolution = [
+  {name:"Overture", at:0, phrases:[]},
+  {name:"Part One", at:305, phrases:[]},
+  {name:"Part Two", at:619, phrases:[]},
+  {name:"Part Three", at:757, phrases:[]}
+];
+function phrase(chapter,title,at,bpm,tip,left,right,voice='pad',meter=4) {
+  industrialRevolution[chapter].phrases.push(makePhrase(title,at,bpm,tip,left,right,voice,meter));
+}
+const rootLine = names=>names.split(' ').map(n=>n+'/2 '+rise(n,7)+' '+rise(n,12)).join(' ');
+const overture=(bar,title,tip,l,r,voice)=>phrase(0,title,.49+bar*240/96.92,96.92,tip,l,r,voice);
+const mainBass='G#2 G#2 F#2 F#2 C#2 C#2 G#2 G#2';
+const machine=n=>n+'!/.5 '+rise(n,12)+'!/.5 '+n+'! -/.5 '+rise(n,12)+'!/.5 -/.5 '+n+'!/.5';
+const machineLine=names=>names.split(' ').map(machine).join(' ');
+const mainTune='D#4+G#4/8 C#4+F#4/8 C#4+F4/7 D#4 D#4/8';
+const first='G#2 F#2 C#2 G#2 G#2';
+const answer='G#2 F#2 C#2 G#2 G#2 G#2 F#2 C#2';
+const risePhrase='D#4+G#4/3 A#4 F#4+B4/2 C#5 B4 G#4+C#5/2 B4 C#5 G#4+D#5/4 '+
+  'D#4+G#4/3 A#4 F#4+B4/2 C#5 B4 G#4+C#5/2 B4 C#5 G#4+D#5/3 F5 C#5+F#5/4 C#5+F5/2 D#5 C#5 A#4+D#5/8';
+const firstTune='D#4+G#4/4 C#4+F#4/4 C#4+F4/3 D#4 D#4/8';
+const chordTurn='G#4+B4/2 A#4+C#5 B4+D#5 A#4+D#5/2 A#4+C#5/2 B4+D#5/2 C#5+E5 D#5+F#5 C#5+F#5/2 C#5+E5 A#4+D#5';
+const turnUp=chordTurn.slice(0,chordTurn.indexOf('C#5+E5 A#4'))+'C#5+G#5 C#5+A#5';
+const turnBass=machine('G#2')+' G2!/.5 D3!/.5 G3! F#2!/.5 C#3!/.5 F#3! '+machine('B2')+' '+machine('A#2');
+const highTurn='D#5+B5/4 C#5+A#5/4 F5+G#5/8';
+overture(0,'Opening pulse','Alternate G♯ octaves with the left hand. Play the three high notes just before and after beat three.',
+  repeat(4,'G#2!/.25 G#3!/.5 G#2!/.75 G#3!/.5 -/1.25 G#2!/.5 G#3!/.25'),
+  repeat(4,'G#4!/.5 -/.25 D#4!/.5 -/.25 C5!/.25 C#5!/.25 G#4/.75 -/.5 C4+D#4!/.5 -/.25'),'bell');
+overture(4,'Bass and fifths','Keep the upper fifths steady while the low notes alternate between octaves.',
+  machineLine('G#2 G#2 F#2 F#2 C#2 C#2'),'D#4+G#4/8 C#4+F#4/8 C#4+G#4/8');
+overture(10,'Main theme','Keep the top line connected from G♯ through F♯ and F to D♯. The bass moves in short octaves.',
+  machineLine(mainBass),mainTune,'strings');
+overture(18,'Short descent','Move the upper pair every four beats. Reach D♯ one beat before the bass returns to G♯.',machineLine(first),firstTune,'strings');
+overture(23,'Rising answer','Rock between B and C♯ before reaching D♯. Take the second climb up to F♯.',
+  machineLine(answer+' F#2 C#2 D#2 D#2'),risePhrase,'strings');
+overture(35,'Paired melody','Play the pairs together. Take the second ending up to G♯ and A♯ with C♯ underneath.',
+  repeat(2,turnBass),chordTurn+' '+turnUp,'strings');
+overture(43,'Long resolution','Reach B5 with your little finger. Step down through A♯ to G♯.',
+  machineLine('G#2 F#2 C#2 C#2 G#2 G#2'),highTurn+' D#5+G#5/4 -/4','strings');
+overture(49,'Theme reprise','Keep the short bass hits even through both statements of the rising phrase.',
+  machineLine(first+' '+answer+' F#2 C#2 D#2 D#2'),firstTune+' '+risePhrase,'strings');
+const overtureSolo=[
+  'D#4+A#4/1.5 D4/.25 C#4/.25 G#3! -',
+  'G#4/.5 B4/.5 D#5/.5 F#5/.5 G#5/.5 A#5/1.5',
+  'A#5/1.5 -/.5 B5 A#5/.5 G#5/.5',
+  'F#5/3.5 G#5/.5',
+  'F#5 E5/.5 D#5/.5 C#5 -',
+  'D#5/.5 F#5/.5 G#5/.5 B5/.5 C#6/.5 B5/.5 A#5/.5 G#5/.5',
+  'A#5/.5 G#5/.5 D#5! -/2',
+  'B5/2 F#5/2',
+  'C#6/2.5 B5/.5 A#5',
+  'B5/1.5 A#5/.5 G#5/.5 A#5/.5 G#5',
+  'G#5/.5 A#5/2.5 B5',
+  'B5/2 D#5/.5 E5/.5 D#5/.5 C#5/.5',
+  'C#6/1.5 B5/.5 A#5/.5 G#5/.5 A#5',
+  'A#5 B5/.5 G#5/.5 D#5/2',
+  'A#5 C#6/.5 D#5/.5 F#5/.5 A#5/.5 B5/.5 A#5/.5',
+  'G#5/.5 B5/.5 A#5/.5 G#5 B5/.5 A#5/.5 G#5/.5',
+  'G#5/.5 F#5/.5 D#5 C#6/1.5 B5/.5'
+];
+overture(66,'Overture solo','After the low slide, climb G♯, B, D♯, F♯, G♯, A♯. Shift your hand up after D♯.',
+  'D#2/4 '+repeat(2,turnBass),overtureSolo.slice(0,9).join(' '),'solo');
+overture(75,'Solo turnaround','Use your thumb on D♯5. Let your little finger lead the descending run from C♯6.',
+  turnBass+' '+pulse('G#2 F#2 C#2 C#2'),overtureSolo.slice(9).join(' '),'solo');
+overture(83,'Theme return','Emphasize the long top notes while the left hand plays the bell rhythm.',machineLine(mainBass),mainTune,'strings');
+const descent='E4+G#4 D#4+G4 D4+F#4 C#4+F4 C4+E4 B3+D#4 A#3+D4 A3+C#4 G#3+C4';
+overture(91,'Chromatic descent','Keep G♯ in the bass. Move both right-hand notes down one semitone every two bars.',
+  repeat(18,'G#2!/.5 D#3!/.5 G#2! -/.5 D#3!/.5 -/.5 G#2!/.5'), bars(descent,8),'strings');
+overture(109,'Closing descent','Start again on C and E. Finish on G♯ and C, then let the low G♯ fade.',
+  repeat(10,'G#2/2 D#3 G#2')+' G#2/8',bars(descent.split(' ').slice(4).join(' '),8)+' G#3+D#4/8');
+
+const one=(at,title,tip,l,r,voice='solo',bpm=139.82,meter=4)=>phrase(1,title,at,bpm,tip,l,r,voice,meter);
+one(341.2,'Gathering drone','Enter after the metallic sounds. Keep the fifth in your left hand as D and D♯ rub against each other.',
+  repeat(6,'G#2+D#3/8')+' G#2+D#3/4',
+  repeat(3,'A3+D4/4 G#3+D#4/2 A3+D4/2 A3+D4+F#4/4 G#3+C4/2 A3+D4/2')+' G#3+D#4/4','pad',94.35);
+one(374.3,'Changing chords','Move the first chord down one semitone. Keep the common notes under your fingers as the bass shifts.',
+  bars('G#2+D#3 G2+D3 D#2+A#2 F#2+C#3 F2+C3 C#2+G#2 E2+B2 D#2+A#2 B2+D#3 C#2+G#2 C2+G2 G#2+D#3 F2+C3'),
+  bars('G#3+C4+D#4 G3+B3+D4 G3+A#3+D#4 F#3+A#3+C#4 F3+A3+C4 F3+G#3+B3 E3+G#3+B3 G3+A#3+D#4 F#3+A3+B3 F3+G#3+B3 E3+A#3+C4 F#3+G#3+C4 F3+A3+C4'),'strings',94.35);
+one(407.38,'E drone','Settle on E and B. Let the right hand thin out before the fast figure begins.',
+  'G#2+D#3/3 E2+B2/6 E2+B2/6 E2/6','C4+D#4/3 G#3+D4/3 B3+E4/3 G#3+D4/3 B3+E4/3 E4/3 -/3','pad',94.35,3);
+// Three attacks per bar, grouped 3 + 3 + 2 eighth notes.
+const broken=n=>n+'!/1.5 '+rise(n,7)+'!/1.5 '+rise(n,12)+'!';
+const groove=names=>names.split(' ').map(broken).join(' ');
+const lowA='E2 E2 E2 E2 C2 C2 A2 A2 G2 G2';
+const hook='E4+G4+B4!/1.5 E4+A4+C5!/1.5 E4+B4! E4+G4+B4!/1.5 E4+F#4+A4!/1.5 E4+B4!';
+const reply='E4+G4+B4!/1.5 E4+A4+C5!/1.5 G4+B4! E4+G4+B4!/1.5 F#4+A4!/1.5 E4+B4!';
+const center='C4+F#4/1.5 C4+G4!/1.5 E4+G4! C4+F#4!/1.5 C4+G4!/1.5 E4+G4! '+
+  'C4+F#4!/1.5 E4+G4!/1.5 E4+A4! C4+F#4!/1.5 E4+A4!/1.5 C#4+A4!';
+const endA='D4+G4+B4!/1.5 D4+A4+C5!/1.5 G4+B4! D4+G4+B4!/1.5 F#4+A4!/1.5 D4+G4!';
+const refrain=[hook,reply,center,endA,endA].join(' ');
+const turns='G4+B4 A4+C5 F#4+A4 G4+B4/2.5 B4! C5/.5 A4 '+
+  'G4+B4 A4+C5 F#4+A4 G4+B4/2.5 B4! E4/1.5';
+const turnsB='F#4/1.5 G4/.5 E4 F#4/.5 G4/2 A4/.5 G4 A4 '+
+  'F#4/1.5 G4/.5 E4/1.5 F#4/.5 G4 A4/1.5 F#4/.5 G4/.5 A4/.5';
+const turnsC='G4+B4 A4+C5 F#4+A4 G4+B4/2 G4 F#4/.5 G4/.5 A4 '+
+  'G4+B4 A4+C5 F#4+A4 G4+B4/1.5 A4/.5 F#4/2 E5';
+const singing=[turns,turnsB,turnsC].join(' ');
+const oneAt=beat=>421.08+beat*60/139.82;
+one(oneAt(0),'Syncopated theme','Count eight eighth notes per bar. Accent 1, 4 and 7. Move G and B up to A and C on the second accent.',
+  groove(lowA+' G2 G2'),refrain,'brass');
+one(oneAt(48),'Melody in pairs','Play G–B, A–C, F♯–A, then land on G–B. The left hand keeps the uneven accents.',
+  groove(lowA+' B2 B2'),singing);
+one(oneAt(96),'Long lead','Sustain the high E between accents. Play the quick B and A pickup into the C chord.',
+  groove(lowA+' G2 B2'),
+  'G4+B4+E5/3 G4+E5/4 B4+E5 G4+B4+E5/4 B4+E5/2.5 B4 A4/.5 '+
+  'F#4+C5 G4+C5/3 F#4+C5 G4+C5/2.5 G4/.5 E4+A4/4 F#4+A4/3 D5 '+
+  'G4+D5/3 B4+D5 G4+D5/4 G4+D5/2 A4+D5/2 F#4+B4/3 A4');
+one(oneAt(144),'Chromatic solo','Start on B, A, F♯. Listen for the half-step from D♯ back to E. Slide down through D, C, A♯ and A.',
+  'B2/3 C3/4 G2/3 C3/4 A#2/4 F3/3 A#2/4 B2/4 F#3/3 B2/4',
+  'B4 A4 F#4/3 F#5/1.5 E5/1.5 D#5/3 E5/3.5 F#5/.5 F5/.5 D5/4 C5/1.5 A#4 A4/3.5 G4/.5 G5/3 F#5 A5/.5 G5/1.5 D#5/4');
+one(oneAt(180),'Solo answer','Hold D♯ over the bass change. Walk up A, B, C. Come back down through B, A and G.',
+  'C3/4 G2/3 C3/3 G2/4 D3/3 G3/4 D3/3 C3/4 G2/3 C3/4 B2/4 F#3/4 B2/5 -/2',
+  'D#5/4 A4/3 B4/2 C5/6 B4/4 A4 G4/2 D#5/6 E5/2 F#5/5 B4 F#4 B4 D#5/2 B4/2 F#4+B4/4 -/4');
+one(oneAt(230),'Theme reprise','Keep each attack short. This time carry the top B into the next chord.',
+  groove(lowA+' G2 G2'),[reply,hook,center,endA,endA].join(' '),'brass');
+one(oneAt(278),'Melody reprise','Use the longer notes to move your left hand. Repeat the paired figures above the bass.',
+  groove(lowA+' B2 B2'),singing);
+one(oneAt(326),'Octave lead','Reach up to E5. Play B to C just before the bass moves to C. Finish high on D.',
+  groove(lowA+' G2 G2'),
+  'E4+G4+B4 E4+E5/4 A4+E5 F#4+E5 E4+E5 G4+E5/3 B4+E5 E4+B4/2.5 B4/.5 C5 '+
+  'G4+C5/3 A#4/.5 C5/1.5 B4/2 A4 E4+A4/3 F#4+A4 E4+A4/2 G4 A4 '+
+  'G4+D5/4 B4+D5/3 F#4+D5 G4+D5/2 A4+D5/2 G4+D5/3 A4');
+one(oneAt(374),'B pedal','Play the same B with the left hand as the upper thirds pull from G and B to F♯ and A.',
+  repeat(6,broken('B2'))+' B2/3',
+  repeat(2,'G4+B4/1.5 F#4+A4/1.5 E4+G4 D#4+F#4/2 E4+G4/2')+' G4+B4/2 A4+C5/2 F#4+A4/2 E4+G4/2 F#4+A4/3','strings');
+one(593.37,'Three-beat bridge','Count in threes. Answer the sustained chord with shorter notes on G♯, then A and F♯.',
+  repeat(2,'E2/2 B2 D2/2 A2 C3/2 G2 B2/2 F#3')+' A2/2 E3 B2/2 F#3 -/2',
+  repeat(2,'E4+B4/1.5 G#4/.5 E4 G#4+B4 D4+G#4/2 E4+B4/1.5 C4+E4/.5 A4 F#4+B4/1.5 D#4+F#4/1.5')+
+  ' E4+A4+B4/1.5 C4+E4/.5 A4 F#4+B4/1.5 D#4+F#4/1.5 -/2','bell',74.93,3);
+
+// Part Two. The D pickup anticipates beat four by an eighth note.
+const twoAt=beat=>619.6+beat*60/139.84;
+const two=(beat,title,tip,l,r,voice='strings')=>phrase(2,title,twoAt(beat),139.84,tip,l,r,voice);
+const passD=n=>broken(n)+' '+n+'! '+rise(n,7)+'!/.5 '+rise(n,12)+'! D3!/.5 D2!';
+const vamp=passD('E2')+' '+passD('C2')+' '+passD('E2')+' '+groove('C2 C2');
+const releaseA=groove('G2 G2 D2 D2')+' '+repeat(2,'A2!/1.5 E3! A3!/.5 E3! A2!/.5 E3!/.5 A3! E3! A2!');
+const twoBass=vamp+' '+releaseA;
+const plucks=seq=>seq.split(' ').map(s=>s+'!/.5').join(' ');
+two(0,'Opening fifths','Strike the fifths on beats one, two-and and four. Move to D and A just ahead of the fourth beat in bar two.',
+  passD('E2')+' '+passD('C2'),
+  'E4+B4!/1.5 E4+B4! E5!/.5 E4+B4! E4+B4!/1.5 E4+B4! D4+A4/1.5 '+
+  'C4+G4!/1.5 C4+E4+G4!/1.5 E5! C4+G4!/1.5 E4+G4! D4+A4/1.5','brass');
+two(16,'High arpeggio','Keep your thumb on E5. Use fingers 2 and 4 for G and B. Stretch to C6 as the chord changes.',
+  passD('E2')+' '+groove('C2 C2'),
+  plucks('E5 B5 G5 G5 E6 B5 G5 B5 E5 G5 B5 G5 E5 A5 B5 G5 C6 E5 C6 E5 G5 C6 G5 E6 C6 G5 E5 G5 C6 C6 G5 E5'),'bell');
+two(32,'Arpeggio answer','Let the repeated D guide the first two bars. Change to A and E, then add C♯ above them.',
+  releaseA,plucks('D5 D6 G5 A5 D5 D6 G5 D5 C6 G5 D5 B5 G5 D6 D5 A5 F#5 A5 D6 A5 D6 E5 D5 D6 A5 F#5 A5 D6 E5 A5 F#5 D6')+
+  ' '+plucks('A5 E5 A5 E5 E6 B5 E5 A5 E5 A5 E5 B5 A5 E5 A5 E5 C#6 A5 E5 E5 A5 E6 B5 E5 A5 E5 A5 B5 E5 A5 E5 E6'),'bell');
+two(64,'Inner melody','Accent the G octave. Move through F♯ to E. Touch D and C before the bass changes to G.',
+  twoBass,
+  'G3+G4/3 E4+G4/2 F#3+F#4/2 F#4 G3+C4+G4 E4+G4/2 E4+B4/2 G4 F#3+F#4/2 '+
+  'G3+G4/3 E4+B4/2 F#4 D4+F#4/2 C4+G4 E4+G4/2 E4+B4/2 D4+A4 C4+G4 B3+G4 '+
+  'D4+A4/3 D4+G4/2 C4+G4 B3+D4/2 D4+F#4/2 D4+A4/3 E4+A4 G3+D4 A3+D4 '+
+  'B3+E4/2 C#4+E4/4 B3+E4/2 C#4+E4+A4/6 E4+A4/2');
+const thirds='G4+B4/3 E4+G4+B4/2 F#4+A4/2 E4+G4 E4+G4/3 C4+E4+G4/2 D4+G4 F#4+A4/2 '+
+ 'G4+B4/3 E4+G4+B4/2 F#4+A4/2 E4+G4 C4+E4+G4/3 E4+G4/2 D4+G4 C4+G4 A4';
+const thirdsEnd='B4+D5/3 G4+B4+D5/2 A4+C5 G4+B4/2 G4+A4 F#4+A4/3 D4+F#4+A4/2 G4 A4 '+
+ 'E4+A4+B4/3 E4+A4/3 E4+B4/2 E4+A4/3 D5 A4/2 C#5 A4';
+two(128,'Melody in thirds','Start with G and B. Drop your thumb to E on beat four. Keep the two top notes together as they descend.',
+  vamp,thirds);
+two(160,'Thirds over G and D','Start on B and D, then take the inner voice down through A, G and F♯. Resolve B to A over the bass.',
+  releaseA,thirdsEnd);
+two(192,'Octave answer','Keep the octave loose. Move down G, F♯, E and D. Let the low note go before reaching up to B4.',
+  twoBass,
+  repeat(2,'G4+G5/3 E4+G4/2 F#4+F#5/2 G4 E4+E5/3 C4+E4/2 D4+D5 C4+C5 B4')+
+  ' D4+D5/3 G4+D5/3 C4+C5 B4 B3+B4 A3+A4/2 D4+A4/3 A4 B4 '+
+  'E4+E5/4 A4+E5/3 B4 E4+E5/4 E4+A4/2 C#5 B4');
+two(256,'High lead','Slide up a semitone from A♯ to B. Use the same pickup in the third bar. Keep E ringing under the last run.',
+  twoBass,
+  'A#5/.25 B5/4.75 A5/2 G5 G5/2 E5+G5/3 G5 F#5 G5 '+
+  'A#5/.25 B5/4.75 A5/2 G5 G5/3 E5+G5/2 D5 G5 A5 '+
+  'B5/5 A5 G5/2 G5 F#5/3 G5 A5 E5 F#5 E5/2 D5 E5/3 A5 B5 E5/3 B5 A5 E5/3','solo');
+
+const three=(beat,title,tip,l,r,voice='solo')=>phrase(3,title,761.12+beat*60/111.90,111.90,tip,l,r,voice);
+const pedal='E2!/.5 B2!/.5 E3!/.5 E2!/.5 B2!/.5 E3!/.5 E2! B2!/.5 E3!/.5 E2!/.5 B2!/.5 E3!/.5 B2!/.5 E2!';
+const eBass=repeat(4,pedal);
+const falling='B3+E4/3 E4! B3+E4/4 A3+D4/3 D4! A3+D4/4 G3+C4/3 C4! G3+C4/2 B3/2 B3+E4/3 B3! B3/4';
+const climbing='B3+E4/3 E4/2 C#4+F#4/2 F#4 D4+G4/4 E4+G4/2 C#4+F#4 D4+G4 '+
+  'E4+A4/3 A4 E4+G4/2 E4+A4/2 E4+B4/2 F#4+B4/2 E4+B4/4';
+const moving=groove('E2 E2 D2 D2 C2')+' C3/2 B2 A2 '+pedal;
+three(0,'E pedal','Group the low E, B and E as three, three, two. Change the right-hand fifths from E to D to C above them.',
+  eBass+' E2 B2',falling+' B3/2','strings');
+three(34,'Descending line','Hold the top E, then D, C and B. Play the short pickup to B with your thumb.',
+  eBass,'B3+E4/4 E4+B4/2 E4/2 D4+E4/3 D4+E4/2 A3+D4/3 C4+E4/4 C4/2 B3/2 B3+E4/3 B3/2 A#3/.5 B3/2.5','strings');
+three(66,'Rising line','Play E and F♯, then step up to G. Return briefly to F♯ before you reach A. Keep the E bass going.',
+  eBass,climbing,'strings');
+three(98,'Octave return','Play the D octave with fingers 1 and 5. Close your hand as you descend to C and B.',
+  eBass,'E4+B4/3 E4+G4/2 E4/3 D4+D5/3 E4+D5 D4+D5/4 C4+C5/3 E4+C5/2 F#4 B3+B4/2 E4+B4/4 A#4/.5 B4/3.5');
+three(130,'Moving bass','Move both hands down through E, D and C. Play B and A in the bass before returning to E.',
+  moving,'E4+B4/3 E4+G4 C5 B4 E4+B4/2 D4+A4/3 D4+D5 C#5 A4 D4+A4/2 C4+G4/3 C4+C5/2 G4 B3 A3 E4+B4/3 A4 G4 A4/.5 A#4/.5 B4/2');
+three(162,'Lead climb','Start on D5 and slide down to B. Keep the lower E pressed during the A♯ to B pickup.',
+  eBass,'D5/.5 C#5/.5 E4+B4 A#4/.5 A4/.5 G4+C5 G4+B4 E4 C#4+F#4/2 '+
+  'D4+G4/3 A4 A#4/.5 B4/.5 E4 F#4 G4 E4+A4+B4/2 A4 E4+A4 G4+B4/2 A4/2 E4+B4/2 F#4+B4/2 E4+A#4/.5 E4+B4/3.5');
+three(194,'High E','Keep E5 as a common tone while B moves down through A and G. Release before the last low B.',
+  moving,'E4+B4/2 B4+E5/2 G4+B4 B4+E5/3 D5+E5/3 F#4+E5 G4+E5/2 A4+E5/2 '+
+  'C5+E5/3 B4+E5 A#4+E5 A4+E5 B4+E5/2 E4+B4/3 A4+E5 G4+E5/2 E4+B4/2');
+const drive=n=>plucks([n,rise(n,7),rise(n,12),n,rise(n,7),rise(n,12),rise(n,7),rise(n,12)].join(' '));
+const walk=names=>names.split(' ').map(drive).join(' ');
+const descend=walk('E2 E2 D2 D2 C2 C2 B2 B2');
+const up=walk('F#2 G2 A2 B2');
+const finale=descend+' '+up;
+three(226,'Finale theme','Begin on E. Play the quick G, A, A♯, B, C figure into D5. Let the lower notes support the melody.',
+  descend,'E4+B4+E5/3 C5 G4/.5 A4/.25 A#4/.25 B4/.5 C5/.5 E4+A4 C5/.5 C#5/.5 '+
+  'D4+A4+D5/3 A4+D5 G4+B4 F#4+A4/2 G4+B4 '+
+  'E4+G4+B4 C5/.5 B4/.5 G4+B4 F#4+A4 A#4/.5 B4/.5 E4+G4 E4+C5 D#4+F#4 '+
+  'A4/.5 A#4/.5 F#4+B4/2 F#4+A4 E4+G4 F#4+G4 E4+G4 D#4+F#4','brass');
+three(258,'Ascending chords','Move up F♯, G, A, B. Play short chords between the longer downbeats. Start each bar with your left little finger.',
+  up,'C#4+F#4+A#4/2 F#4+C#5 E4+G4 D4+G4+B4/2 A4+C5 G4+B4 '+
+  'E4+A4+E5/2 A4+E5 G4+B4 F#4+B4+D#5 A4+C5 B4+D#5/2','brass');
+three(274,'High answer','B falls through A♯ to A. Repeat the short A♯ pickup into B, then jump from B5 to E6.',
+  finale,'B5/2.5 B5/.5 B5/2.5 A#5/2 A5/.5 D5+A5/3 C6/.5 B5/.5 A5/2 F#5/.5 A#5/.5 B5 '+
+  'B5/3 A5/1.5 B5/.5 E5+B5/1.5 A5/.5 E6 B5 E6/2 B5/3 A#5/.5 A5/.5 G5 '+
+  'F#5 B5 A5 G5 D5+G5/2 F#5 G5 E5+A5/2 E5 A5 F#5+B5 G5 B5/2');
+three(322,'Descending lead','Hold D while E sounds above it. Bring D6 down through C6 to B5, then answer on A5.',
+  finale,'E5+B5/3 E5/2 B5 E5+B5/2 D5+E5/3 E5+B5/2 D5 E5/2 '+
+  'D5/2 D6/2 C6/2 B5/2 B5/3 G5 A5/2 B5 D#5 D#5 D5 F#5 E5 G5+B5/2 A5 G5 '+
+  'F#5/3 A5 B5/2 A5/.5 B5/1.5');
+three(370,'Last chord run','Repeat the paired G and B figure from Part One. Hold the top B through the bass change.',
+  descend+' '+walk('F#2 G2 A2'),
+  'E4+G4+B4/1.5 E4+A4+C5!/1.5 F#4+A4 E4+G4+B4 E4+A4+C5 F#4+A4 G4+B4 '+
+  'D4+G4/2 D4+B4 C5 G4+B4 A4+C5 F#4+A4 G4+B4 '+
+  'C4+E4+G4 E4+C5 G4+A#4 F#4+A4 E4+G4+C5/2 C5 D#5 F#4+B4/2 A#4 B4 F#4+B4 E4+B4/2 D#5 '+
+  'C#4+F#4+A#4/2 F#4+C#5 E4+G4 D4+G4+B4 A4+C5 F#4+A4 E4+G4 E4+A4/2 A4+C#5/2','brass');
+three(414,'Final cadence','Keep the bass on B. Play the short pairs twice. Finish with E, G and B, then release G and let the fifth ring.',
+  repeat(5,drive('B2'))+' E2+B2/12',
+  'G4+B4 A4+C5 F#4+A4 G4+B4 E4+G4 F#4+B4 D#4+F#4 F#4+B4 '+
+  'G4+B4 A4+C5 F#4+A4 F#4+B4 E4+G4+B4/2 F#4+A4 F#4+B4 '+
+  'D#4+F#4+B4/2 E4+G4+B4/2 E4+B4/12','brass');
+
+
+const industrialHighlights=[
+  ['Main theme','Rising answer','Paired melody','Overture solo','Chromatic descent'],
+  ['Syncopated theme','Melody in pairs','Chromatic solo','Octave lead','Three-beat bridge'],
+  ['High arpeggio','Inner melody','Melody in thirds','Octave answer','High lead'],
+  ['E pedal','Lead climb','Finale theme','High answer','Final cadence']
+];
+
+// --- src/scores/oxygene.mjs ---
+function oxygene2(){
+  const {sections,section,play}=arrangement(114.63,3);
+  const low=n=>n+'/3 '+n+'/3 '+rise(n,12)+'/3 '+n+'/3';
+  const g=low('G2'),d=low('D2');
+  const wave='G4 D5 G5 A5 Bb5/2 Bb5 A5 D5 G5 A5 Bb5 A5 G5 A5 G5 D5/2';
+  const turn='G5/2 A5/2 Bb5 C6 A5/2';
+  const pairs='D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/24';
+  const line='D5/3 G5/3 Bb5/6 C5/3 F5/3 A5/6 C5/3 Eb5/3 G5/12 Eb5/6';
+  const pickup='C6/2 Bb5/2 A5/2 '+repeat(6,turn)+' G5/2 A5/2 Bb5/2';
+  const duet='A5/6 Bb5/6 C6/6 Bb5/6 F5+A5/6 '+repeat(3,'Eb5+G5!/2')+' '+repeat(3,'F5+A5!/2')+' G5+Bb5!/2 G5+Bb5!/2 F5+A5/2';
+  const pedal=repeat(4,g);
+
+  section('Sequence',20.05);
+  play('First sequence','Reach from G4 to D5. Shift the hand up so the top B♭ is easy to reach.',
+    repeat(3,'G2/24'),repeat(4,wave),'bell');
+  play('Moving accents','The right hand repeats every six beats. Count four in the left hand and listen for the two Gs together.',
+    repeat(5,g),repeat(3,wave)+' G4/3 D5/3','bell');
+  play('Three chords','Leave G in the bass. Let the C minor chord ring twice as long as the first two chords.',
+    pedal,pairs,'strings');
+  play('Upper voice','Play D, G and B♭ separately. Follow the same rhythm for C, F and A.',pedal,line);
+  play('Shifting thirds','Bring the chord shapes down an octave. Watch the G at the bottom move up to A and back.',
+    repeat(2,pedal),repeat(2,'G4+Bb4+D5/12 A4+C5+F5/12 G4+C5+Eb5/24'),'strings');
+  play('Last chord changes','Leave the bass on G. Let the top line fall from B♭ to A and G.',pedal,pairs,'strings');
+  play('Long C minor','Hold the C minor shape for the last four bars. Play the bass an octave higher on beat three.',
+    repeat(6,g),'D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/48','pad');
+
+  section('Triplets',101.41,115.75);
+  play('Drum entrance','Count the G octaves under the long D. Reach up to C6 for the last two beats.',
+    repeat(3,g),'D5/30 C6/6','strings');
+  play('High turn','Start with three falling notes. In the turn, give B♭ and C one triplet count each and the others two.',
+    repeat(5,g),pickup,'bell');
+  play('Short answer','Move from A to B♭ to C. Play three short pairs on E♭ and G, then three on F and A.',
+    pedal,duet);
+  play('Chords over G','Start with D and G for one bar. Count eight beats on each C minor chord.',
+    g+' '+repeat(2,pedal),'D5+G5/12 '+repeat(2,pairs),'strings');
+  play('Melody over G','Break up the three chords. Give the high G four beats before dropping to E♭.',
+    repeat(2,pedal),repeat(2,line));
+  play('Bell return','Hold D for six beats. Reach up to C, then play the high turn again.',
+    repeat(7,g),'D5/18 C6/6 '+pickup,'bell');
+  play('High answer','Let each of the first four notes ring for two beats. Keep the pairs short in the last two bars.',
+    pedal,duet);
+  play('Answer repeat','Move both fingers up together for the change from E♭ and G to F and A.',pedal,duet,'strings');
+  play('Change of bass','Start with three beats on D and G. Move each chord just before the next bar. Prepare for D in the bass.',
+    repeat(2,pedal),'D5+G5/9 D5+G5+Bb5/12 C5+F5+A5/12 C5+Eb5+G5/24 D5+G5+Bb5/12 D5+F5+A5/12 D5+G5/15','strings');
+
+  const minor='A4 D5 F5 D5 F5 D5 A4 D5 F5 D5 F5 D5 A4 D5 F5 D5 F5 D5 A4/3 D5/3';
+  const riseG='D4/2 G4 A4 G4 Bb4 G4 Bb4 A4 Bb4 A4 G4';
+  const riseD='D4/2 G4 A4 G4 Bb4 G4 Bb4 G4 D5/3';
+  const answer=repeat(3,riseG)+' '+riseD;
+  const bass=repeat(2,d)+' '+pedal;
+
+  section('Dialogue',209.24);
+  play('D minor ripple','Use the thumb for A. Return to D between the two high Fs. Slow down to hear all three notes in each beat.',
+    repeat(4,d),repeat(2,minor),'bell');
+  play('G minor reply','Hold D for two counts of the first triplet. Move to G on the third count.',
+    repeat(5,g),answer+' A4/3 D5 C5 D5/7','bell');
+  play('Two and four','Play two bars over D and four over G. Start the second pattern on D4, below the first A.',
+    bass,minor+' '+answer,'bell');
+  play('High reply','Move the G minor chord up one note at a time. Hold the final two notes together.',
+    bass,minor+' D4 G4 Bb4 D5/3 Bb4/3 G4/3 D5/6 G4/6 G4+Bb4/12 Bb4+D5/12');
+  play('Triplet return','Land on G just before beat two. Keep the A and B♭ close together.',bass,minor+' '+answer,'bell');
+  play('Paired reply','Play D and F together over the low D. Let go of F before the leap to D4.',
+    bass,'A4+D5/6 D5+F5/6 A4+D5/6 D5+F5/6 '+answer,'strings');
+  play('Last full reply','Keep the pulse going while the right hand climbs to the last high D.',bass,minor+' '+answer,'bell');
+  play('Short reply','Play only three bars of the G figure. Listen for the earlier return to D.',
+    repeat(2,d)+' '+repeat(3,g),minor+' '+repeat(2,riseG)+' '+riseD,'bell');
+  play('Last ripple','Let the last two notes last a beat each.',repeat(2,d),minor,'bell');
+
+  const rocking='F4 G4 F4 G4 Bb4 G4 F4 G4 F4 G4 D5 G4';
+  const high='G5+Bb5/9 F5+A5/3 F5+C6/6 F5+A5/6 G5+Eb6/12 F5+D6/6 G5+Bb5/6';
+  section('Coda');
+  play('G pedal','Return to the G bass for the rest of the piece. Lift the thumb before each low D in the right hand.',
+    repeat(2,pedal),repeat(2,answer),'bell');
+  play('F and G','Rock between F and G with the first two fingers. Reach to B♭ and then D.',
+    repeat(2,pedal),repeat(8,rocking),'bell');
+  play('Lower turn','Play four bars of each pattern. Shift the hand left for the second group.',
+    repeat(2,pedal),repeat(4,rocking)+' '+answer,'bell');
+  play('Upper pairs','Start on G and B♭. Play the top line alone first, then add F or G underneath.',
+    repeat(2,pedal),repeat(2,high),'strings');
+  play('G minor echo','Keep the lower figure light. Let the two hands meet on beat three.',
+    repeat(2,pedal),repeat(2,answer),'bell');
+  play('Last high line','Use your little finger for E♭6. Release it before moving down a step to D.',
+    repeat(2,pedal),repeat(2,'Bb5/9 A5/3 C6/6 A5/6 Eb6/12 D6/6 Bb5/6'));
+  play('Fading pairs','Hold the lower notes softly as the high line fades. Keep counting through the last B♭.',
+    repeat(2,'G2/48'),repeat(2,high),'pad');
+  return sections;
+}
+
+function oxygene4(){
+  const {sections,section,play}=arrangement(125.93,3);
+  const c=repeat(4,'C3/3 Bb2/2 C3!');
+  const d=repeat(4,'D3/3 C3/2 D3!');
+  const f=repeat(2,'F3/3 Eb3/2 C3 C3/2 F3 Eb3/2 C3!');
+  const themeBass=[c,c,d].join(' ');
+  const cycle=[c,d,f].join(' ');
+  const call='C5/5 G4 Eb4/2 G4/13 -/3';
+  const answer='Bb4/5 A4 G4/2 A4/13 -/3';
+  const tail=repeat(2,'A4/2 G4 F4/2 C4/6 -');
+  const tune=[call,call,answer].join(' ');
+  const chords=bars('Eb4+G4+C5 D4+G4+Bb4 C4+F4+A4',24);
+  const high='G5/12 G5/9 Eb5/3 Bb5/12 Bb5/9 G5/3 C6/12 C6/9 A5/3';
+  const pairs='Eb4+C5/5 G4 Eb4/2 Eb4+G4/13 -/3';
+  const duet=[pairs,pairs,'D4+Bb4/5 A4 G4/2 D4+A4/13 -/3',tail].join(' ');
+
+  section('Opening',15.51);
+  play('Swing pulse','Count three equal parts per beat. Bring the left hand back to C on the last part of beat two.',
+    repeat(5,'C3/3 Bb2/2 C3! C3/3 Bb2/2 G2!'),repeat(5,'C4/2 C5! C4/2 C5! C4/2 C5! G3+C4/3'),'bell');
+  play('Main theme','Start on C5. Play G just before beat three, then E♭ on the beat. Let the second G ring.',
+    themeBass,tune);
+  play('F major answer','Keep the same two calls. Finish with two quick descents from A through G and F to middle C.',
+    themeBass+' '+f,tune+' '+tail);
+  play('Paired notes','Play E♭ under the high C. Leave your thumb near D when the bass moves up.',
+    themeBass+' '+f,duet,'strings');
+  play('Last solo call','Keep the short G light. The two descents lead straight into the chords.',
+    themeBass+' '+f,tune+' '+tail);
+
+  section('Chords');
+  play('Three shapes','Hold each chord for two bars. Keep G down when the top note moves from C to B♭.',cycle,chords,'strings');
+  play('Upper line','Count eight beats over each bass pattern. Drop to E♭, G and A just before each change.',cycle,high,'solo');
+  play('High pairs','Keep the lower notes soft. Let the top line rise from G to B♭ to C.',
+    cycle,bars('C5+G5 D5+Bb5 F5+C6',24),'strings');
+
+  section('Return');
+  play('Theme return','Use the long G to prepare for the next leap to C5.',themeBass+' '+f,tune+' '+tail);
+  play('Lower harmony','Release the lower note of each pair before the quick turn.',themeBass+' '+f,duet,'strings');
+  play('Final answer','Start the first descent on A as the bass reaches F. Land on C just before beat three.',themeBass+' '+f,tune+' '+tail);
+
+  section('Coda');
+  play('Long chords','Keep the bass swinging while the right hand holds each shape.',cycle,chords,'pad');
+  play('High echo','Lift before each repeated high note so both attacks sound.',cycle,high);
+  play('Falling pairs','Follow the lower line from E♭ to D to C. Keep the fingers close to the keys.',
+    cycle,bars('Eb4+G4 D4+G4 C4+F4',24),'strings');
+  play('Last octave','Let the top note ring for two bars before moving the whole hand.',cycle,bars('C5+G5 D5+Bb5 F5+C6',24),'solo');
+  play('Soft return','Keep the same left hand. Bring the chord shapes down to the middle of the keyboard.',cycle,chords,'strings');
+  play('Fade','Play the last three chords softly. Release both hands at the end of the second F bar.',cycle,chords,'pad');
+  return sections;
+}
+
+// --- src/scores/equinoxe.mjs ---
+function equinoxe4(){
+  const {sections,section,play}=arrangement(113.75);
+  const pedal=repeat(2,'A2!/.75 E3!/.25 A3!/.5 E3!/.5');
+  const heldA=n=>repeat(n,pedal);
+  const call='A4+C5/3 G4+B4 A4+C5/3 B4+D5';
+  const low=call+' A4+C5/3 G4+B4 F4+A4/8';
+  const high=call+' A4+C5/3 B4+D5 C5+E5/8';
+  const turn=call+' A4+C5/4 A4+E5/4 A4+C5/4';
+  const lift='G4+Bb4+C#5/4 Bb4+C#5+E5/4';
+  const thirds=(a,b,c,d)=>[
+    a,a+'!/.5',b+'!/.5',c+'!/.5',a+'!/.75',a+'!/.75',
+    d+'!/.5',c+'!/.75',b+'!/.75',c+'!/.5',b+'!/.75',a+'!/.75'
+  ].join(' ');
+  const d=thirds('D5+F5','E5+G5','F5+A5','G5+Bb5');
+  const bb=thirds('Bb4+D5','C5+E5','D5+F5','E5+G5');
+  const g='G4+Bb4 G4+Bb4!/.5 A4+C5!/.5 Bb4+D5!/.5 G4+Bb4!/.75 G4+Bb4!/.75 '+
+    'G4+Bb4!/.5 G4+Bb4!/.75 A4+C5!/.75 Bb4+D5/2';
+  const lead=[d,bb,g].join(' ');
+  const upper=lead.replace(/[A-G]b?[45]/g,n=>rise(n,12));
+  const change='G4+Bb4/2 F4+A4/2 E4+G4/2 D4+F4/2 F4+A4/2 E4+G4/2 D4+F4/2 C#4+E4/6';
+  const themeBass=pulse('D2 D2 Bb2 Bb2 G2 G2');
+  const fullBass=themeBass+' '+heldA(5);
+  const main=lead+' '+change;
+  const shift=bars('C4+F4+Ab4 C#4+E4+G#4',12);
+
+  section('Pulse',16.89);
+  play('A minor pulse','Play low A, E and the upper A. Keep the pairs above it connected through beat four.',
+    heldA(5),low,'strings');
+  play('High response','Return to A and C. Let B and D lead up to the held C and E.',heldA(5),high,'strings');
+  play('Lower response','Keep the left thumb near A3. Drop the upper pair to F and A for two bars.',heldA(5),low,'pad');
+  play('Turn toward D','Hold the bass on A. Move C up to C♯ in the last two bars to lead into D minor.',
+    heldA(7),turn+' '+lift,'strings');
+
+  section('Thirds');
+  play('Main theme','Play each third as a single attack. Start with D and F, step up twice, then jump back.',
+    themeBass,lead,'brass');
+  play('Descending thirds','Walk the pairs down to D and F. The second descent ends a half step lower on C♯ and E.',
+    heldA(5),change,'strings');
+  play('High theme','Move the three short figures up one octave. Keep the bass in the same place.',themeBass,upper,'solo');
+  play('Answer over A','Bring your hand back to G4 and B♭4. Hold the last pair for six beats.',heldA(5),change,'strings');
+  play('Pulse return','Keep the little finger on C5 near the start of each call. Let the lower F and A ring.',
+    heldA(9),call+' A4+C5/3 G4+B4 F4+A4/4 '+high,'strings');
+  play('Second buildup','Carry the same low A through both lines. Add C♯ and B♭ for the last two bars.',
+    heldA(11),low+' '+call+' A4+C5/4 A4+E5/4 '+lift,'pad');
+  play('Thirds together','Play all three jumps and the falling answer without a break. Slow down for the last leap to B♭.',
+    fullBass,main,'brass');
+
+  section('Bridge');
+  play('F minor shift','Hold each shape for three bars. The top key stays the same when A♭ becomes G♯.',
+    pulse('F2 F2 F2 C#2 C#2 C#2'),shift,'strings');
+  play('Upper inversions','Keep the thumb on the same black key. Slide the top two fingers to the new chord together.',
+    pulse('F2 F2 F2 C#2 C#2 C#2'),bars('Ab4+C5+F5 G#4+C#5+E5',12),'pad');
+  play('B♭ to C','Listen for E and G in both shapes. Lift B♭ and move your top finger up to C.',
+    pulse('Bb2 Bb2 Bb2 C2 C2 C2'),bars('E4+G4+Bb4 E4+G4+C5',12),'strings');
+  play('A major','Play C♯ with the right thumb. Count three bars before D minor comes back.',
+    heldA(3),'C#4+E4+A4/12','brass');
+
+  section('Finale');
+  play('Thirds return','Start near the top of the keyboard. Move down to the middle register for the last five bars.',
+    fullBass,upper+' '+change,'solo');
+  play('Middle register','Play the short pairs one octave lower. Keep their rhythm the same.',fullBass,main,'brass');
+  play('Last full theme','Use the long final E to prepare for the repeated descents on the A pedal.',fullBass,main,'strings');
+  play('Repeated descent','Repeat the five-bar answer. Each time, let the last pair ring over the left hand.',
+    heldA(10),repeat(2,change),'solo');
+  play('A minor return','Move C♯ back to C natural. Keep A under the moving notes at the top.',
+    heldA(8),repeat(2,'A4+E5/4 A4+C5/2 A4+B4/2 A4+C5/4 A4+B4/2 A4+E5/2'),'strings');
+  play('Upper echoes','Keep A in place under C and B. Let the top line drift up to E and G.',
+    heldA(8),repeat(2,'A4+C5/2 A4+B4/2 A4+E5/4 C5+G5/2 B4+E5/2 A4+E5/4'),'pad');
+  play('Last pulse','Play the last A minor shapes softly. The pulse continues as the top notes fade.',
+    heldA(8),bars('A4+C5 A4+E5 A4+C5 E4+A4',8),'strings');
+  play('Open fifths','Keep the last E and A quiet. Release both notes together at the end.',
+    heldA(8),repeat(4,'E4+A4/8'),'pad');
+  return sections;
+}
+
+function equinoxe5(){
+  const {sections,section,play}=arrangement(162.44,2);
+  const beat=(n,count)=>repeat(count,n+'! '+rise(n,12)+'! '+n+'/2');
+  const bass=[beat('G2',3),beat('F2',8),beat('C2',5)].join(' ');
+  const echo='D5 C5/2 D5 C5/2 D5 C5/2 B4/3 A4/12 F4/8';
+  const reply='C5 B4/2 C5 B4/2 C5 B4/2 A4/3 G4/12 E4/8';
+  const theme=echo+' '+reply;
+  const doubles=echo+' C5 B4/2 C5 B4/2 C5 B4/2 A4/3 E4+G4/12 C4+E4/8';
+  const scaleBass=[beat('C2',4),beat('G2',6),beat('C2',4)].join(' ');
+  const scale='E4/3 F4/3 G4/3 A4/3 G4/3 B4/6 A4/3 G4/3 F4/6 G4/3 F4/3 E4/17';
+  const third='G5+Bb5/3 F5+A5/3 E5+G5/4 D5+F5/2 E5+G5/2';
+  const thirds=[third,'G5+Bb5/3 F5+A5/3 E5+G5/4 C5+E5/4',third,'G5+Bb5/3 F5+A5/3 E5+G5/8'].join(' ');
+  const climb='G5+Bb5/3 F5+A5/3 A5+C6/3 G5+Bb5/3 Bb5+D6/3 A5+C6/3';
+  const overF=climb+' F5+A5/6 '+climb+' F5+A5/3 E5+G5/3';
+  const overC=third+' G5+Bb5/3 F5+A5/3 E5+G5/8 C5+G5/4';
+  function solo(suffix=''){
+    play('High thirds'+suffix,'Start each pair together. The first B♭ returns two eighth notes before the end of bar two.',
+      beat('C2',14),thirds,'solo');
+    play('Thirds over F'+suffix,'Play six pairs for three eighth notes each. Reach B♭ and D6 on the fifth pair.',
+      beat('F2',12),overF,'strings');
+    play('Back to C'+suffix,'Begin with G and B♭. In the second descent, hold E and G for four beats before moving the thumb to C.',
+      beat('C2',8),overC,'solo');
+  }
+
+  section('Sequence',7.6);
+  play('G octaves','Alternate the two Gs with the left hand. Play D and G together above them.',
+    beat('G2',12),repeat(3,'G4+B4+D5/4 D4+G4/12'),'bell');
+  play('Rising signal','Keep the octave pulse going while the right hand moves from G to C♯ and D.',
+    beat('G2',16),repeat(4,'D4+G4/6 G4!/2')+' G4/4 C#5/4 D5/4 C#5/2 D5/2 G4+D5/16','solo');
+
+  section('Melody');
+  play('Main theme','Play short D, long C three times. Land on B, then A. Start the second set one step lower.',
+    bass,theme);
+  play('Echo in pairs','Keep the short notes light. Add E under G when the bass moves to C.',bass,doubles);
+  play('Climbing line','Count three eighth notes on each step from E to A. Reach B just before the bass changes to G.',
+    scaleBass,scale,'brass');
+  play('Theme answer','The left hand changes to F as the right hand lands on A. Aim for beat three of bar two.',bass,theme);
+  play('Seven bars','Count two bars on C, three on G and two more on C. Hold the last E across the bar line.',
+    scaleBass,scale,'solo');
+
+  section('High line');
+  solo();
+  play('Theme return','Reach back down to D5. Keep the second note of each pair twice as long as the first.',
+    bass,theme);
+  play('Paired return','Release each pair together before the lower C and E.',bass,doubles,'strings');
+  play('Rising answer','Let the top B ring for three beats. Come back down through A, G and F.',
+    scaleBass,scale,'brass');
+
+  section('Finale');
+  solo(' · repeat');
+  play('Last call','Repeat the D to C figure three times. Shift down one step after the long F.',bass,theme);
+  play('Last echo','Use the long A to prepare for C and B. Play the last notes in pairs.',bass,doubles,'strings');
+  play('Climb and repeat','Play the seven-bar line twice. Start the second climb on the same E that ended the first.',
+    repeat(2,scaleBass),repeat(2,scale),'brass');
+  play('C major fade','Keep the bass pulse quiet. Leave space between the high chords.',
+    beat('C2',20),repeat(5,'E4+G4+C5/12 -/4'),'pad');
+  return sections;
+}
+
+// --- src/scores/magnetic-fields.mjs ---
+function magneticFields1(){
+  const {sections,section,play}=arrangement(131.75);
+  const drive=n=>repeat(2,n+'!/.75 '+rise(n,12)+'!/.75 '+rise(n,7)+'!/.5');
+  const runs=names=>names.split(' ').map(drive).join(' ');
+  const fBass=repeat(8,drive('F2'));
+  const move=runs('C#2 C#2 C#2 C#2 Bb2 Bb2 Bb2 Bb2');
+  const cBass=repeat(6,drive('C2'));
+  const f='F4+Ab4+C5 F4+Bb4+C#5 E4+G4+C5 F4+Ab4+C5';
+  const change='C#4+F4+Ab4 C#4+F#4+Bb4 C4+Eb4+Ab4 C#4+F4+Ab4 '+repeat(2,'D4+F4+Bb4 Eb4+G4+Bb4');
+  const c='C4+E4+G4 C4+F4+Ab4 C4+G4+Bb4 C4+F4+Ab4 C4+E4+G4 C4+E4+G4';
+  const broken=shapes=>shapes.split(' ').map(chord=>{
+    const [a,b,c]=chord.split('+');
+    return eighths([a,b,c,b,a,c,b,c].join(' '));
+  }).join(' ');
+  const bridge=runs('Ab2 Ab2 F2 F2 C#2 C#2');
+  const dark='Eb4+Ab4+B4 F4+Ab4+B4 C#4+F4+Bb4';
+  const bridgeEnd=repeat(2,drive('C2'));
+  const echoes='C5/3 C#5/3 C5/2 Bb4/2 G4/2 Ab4/4';
+
+  section('Sequence',0);
+  play('F sequence','Count four sixteenths per beat. Play F3 with the left hand. Fit the short E and F notes around it.',
+    repeat(4,'-/.5 F3!/.75 F3!/.75 F3!/.75 F3!/.75 F3!/.5'),
+    repeat(4,'F4/.5 -/.25 F4!/.25 E4!/.5 F4!/.25 E4!/.5 F4!/.25 E4!/.5 F4!/.25 E4!/.25 F4!/.5'),'bell');
+  play('F minor shapes','Move the top two fingers from A♭ and C up to B♭ and C♯. Keep F under both shapes.',
+    repeat(4,'F3/8'),repeat(2,bars(f)),'strings');
+  play('Change to B♭','Keep C♯ at the bottom for the first two chords. Move to B♭ in the bass after four bars.',
+    bars('C#3 C#3 Bb2 Bb2',8),bars(change),'strings');
+  play('Six bars on C','Keep C4 under the moving top notes. Hold E and G for the last two bars.',
+    repeat(3,'C3/8'),bars(c),'strings');
+  play('Octave pulse','Count the eighth notes in groups of three, three and two. Put the octave on the second group.',
+    fBass,repeat(2,bars(f)),'brass');
+  play('Walking chords','The bass changes after four bars. Move the two lower fingers together under B♭.',
+    move,bars(change),'brass');
+  play('Return to C','Walk up from E and G to G and B♭ and back down. Stay on C in the left hand.',cBass,bars(c),'brass');
+  play('Broken F minor','Start with the right hand alone. Go up the chord, come back down and skip to the top.',
+    fBass,repeat(2,broken(f)),'bell');
+  play('Broken chords','Keep the eighth notes steady while the bass accents move across them.',
+    move,broken(change),'bell');
+  play('C arpeggios','Bring the thumb back to C on beats one and three. Reach up to B♭ in the third bar.',
+    cBass,broken(c),'bell');
+  play('B natural','Keep A♭ and B in place as E♭ rises to F. Change the whole shape when the bass drops to C♯.',
+    bridge+' '+bridgeEnd,bars(dark,8)+' C4+E4+G4/8','strings');
+  play('Longer answer','Repeat the three shapes. Play the full six bars on C this time.',
+    bridge+' '+cBass,bars(dark,8)+' '+bars(c),'brass');
+  play('Upper line','Lean on C and C♯. Take the last three notes down to G and back up to A♭.',
+    fBass,repeat(2,echoes));
+  play('Upper answer','Start with A♭ and B♭. Repeat the last two notes as the bass stays on B♭.',
+    move,bars('Ab4 Bb4 Ab4 Ab4 F4 G4 F4 G4'));
+  play('Moving pairs','Play just the upper two notes of the C chords. Keep the left thumb ready for C3.',
+    cBass,bars('E4+G4 F4+Ab4 G4+Bb4 F4+Ab4 E4+G4 E4+G4'),'strings');
+  play('F minor return','Let the chords ring while the octave pulse continues underneath.',
+    fBass,repeat(2,bars(f)),'strings');
+  play('Black keys','Find F♯ between F and G. Keep the second shape together as you release it.',
+    move,bars(change),'brass');
+  play('Before the bridge','Play the C pattern in eighths once more. Step down to the black keys for the bridge.',
+    cBass,broken(c),'bell');
+  play('Bridge return','Hold each of the four shapes for two bars. Listen for B natural in the top line.',
+    bridge+' '+bridgeEnd,bars(dark,8)+' C4+E4+G4/8','brass');
+  play('Last bridge','Count eight beats per shape until the bass returns to C. Change chords every four beats from there.',
+    bridge+' '+cBass,bars(dark,8)+' '+bars(c),'strings');
+  play('Sequence return','Bring back the broken chords. Play the last note of each bar with the little finger.',
+    fBass,repeat(2,broken(f)),'bell');
+  play('Last F minor chords','Hold the four shapes as the bass repeats. End on the C above A♭.',
+    fBass,repeat(2,bars(f)),'strings');
+  play('F and G','Keep C5 above the two adjacent notes. Follow the repeated Fs with the left hand.',
+    fBass,repeat(4,'F4+C5/4 G4+C5/4'),'pad');
+  play('Open fifths','Move from C and G to G and D. Let the right hand move before the bass changes.',
+    fBass,repeat(2,'C4+G4/8 G4+D5/8'),'strings');
+  play('F pedal','Lighten the left hand. Keep G just above F in the right hand.',
+    repeat(6,drive('F2')),repeat(3,'D4+G4/4 F4+G4/4'),'bell');
+  play('Distant chords','Hold the F bass for two bars at a time. Let the last G and D ring together.',
+    repeat(4,'F2/8'),bars('F4+G4+C5 F4+A4+C5 F4+G4+C5 G4+D5',8),'pad');
+  play('Low G','Move the bass up a step. Leave the fifth open above it and bring in B on the last chord.',
+    repeat(4,'G2/8'),bars('D4+G4 G4+D5 D4+G4 G4+B4+D5',8),'pad');
+
+  const gLine='G4/4 D5/2 C5/2 B4/2 A4/2 B4/2 G4/2';
+  const dLine='A4/2 C5/2 D5/3 B4 A4/2 E5/2 D5/4';
+  const bbLine='Bb4/3 C5 D5/2 C5/2 A4/2 C#5/2';
+  section('Slow theme',501.47,48);
+  play('Long G','Give each note its full length. Reach up to D, then come down by step to A.',
+    'G2/8 D3/8',gLine,'strings');
+  play('Over D','Reach up to E5 in the third bar. Let the last D ring for a whole bar.',
+    'D2/8 A2/8',dLine);
+  play('B♭ and A','Hold B♭ for three counts. End over A with the black key just above C.',
+    'Bb2/8 A2/4',bbLine,'strings');
+  play('Slow theme return','Bring the melody back to G. Keep B and A connected as the bass changes.',
+    bars('G2 D3',8),gLine);
+  play('D theme return','Come down to B just before the change of bass. Start the third bar on A.',
+    bars('D2 A2',8),dLine);
+  play('Second ending','Leave space for C♯ at the end. The bass will fall to G.',
+    'Bb2/8 A2/4',bbLine,'strings');
+  play('High pairs','Keep G in the bass. Move the first pair down one step to D and F♯.',
+    repeat(2,'G2/8'),bars('E5+G5 D5+F#5 C5+E5 C5+E5'),'strings');
+  play('Resolving chords','Follow the bottom note down from B through A and G. Settle on E under the final G and B.',
+    repeat(3,'G2/8'),'B4+D5+F#5/5 A4+C5+E5/6 G4+B4+D5/4 F#4+A4/5 E4+G4+B4/4','pad');
+
+  const first='Bb4/2 C5 A4 F4/2 A4 G4 Eb4/2 G4/2 D4+G4/4';
+  const reply='F#4/2 D5/2 Eb5/2 C5/2 D5/2 Bb4/2 C5/2 A4/2 Bb4/2 G4/2 A4/2 F#4/2';
+  const g=repeat(8,drive('G2')),d=repeat(6,drive('D2'));
+  const chorus=runs('G2 G2 Eb2 Eb2 C2 C2 D2 D2');
+  const chords=bars('D4+G4+Bb4 Eb4+G4+Bb4 Eb4+G4+C5 D4+F#4+A4',8);
+  const high='D5/4 Bb4/3 A4 Eb5/4 Bb4/4 C5/3 Bb4 G4/2 C5/2 A4/4 D5/4';
+  section('G minor',701.49,139.51);
+  play('New pulse','Hold G and D over the first two bars. Let the little finger reach C in the next group.',
+    g,'G4+D5/8 '+first+' Bb4/2 C5 A4 F4/2 A4 G4','brass');
+  play('Descending answer','Hold E♭ and G before the bass drops to D. Play the next six pairs evenly.',
+    repeat(2,drive('G2'))+' '+d,'Eb4+G4/4 D4+G4/4 '+reply,'brass');
+  play('G minor theme','Count two beats on B♭. Play C and A on beats three and four. Drop to F on the next downbeat.',
+    g,repeat(2,first));
+  play('F♯ to D','Play F♯ with the thumb. Reach up to D5, then E♭5. Let the left hand keep the pulse.',d,reply);
+  play('Four chords','Keep G and B♭ in the first two shapes. Move B♭ up to C for the change to C minor.',
+    chorus,chords,'strings');
+  play('High theme','Sustain D for four counts. Leave the last beat of bar two for A before jumping up to E♭.',
+    chorus,high);
+  play('Theme repeat','Keep the repeated G octaves even. Let the right hand finish each line on a fifth.',
+    g,repeat(2,first),'brass');
+  play('D bass return','Play each note for two beats. Listen for the F♯ at both ends of the line.',d,reply);
+  play('Upper theme','Start on B♭ and step up to C. Bring E♭ down to D under the last G.',
+    g,repeat(2,first));
+  play('D answer','Bring the right hand down to F♯ before the bass returns to G.',d,reply);
+  play('Chords return','Change the right hand with the bass every two bars. Keep the top notes connected.',
+    chorus,chords,'brass');
+  play('Hold on D','Stay on D instead of going back to G. Repeat the high D above the octave pulse.',
+    chorus+' '+repeat(2,drive('D2')),high+' A4+D5/8','strings');
+
+  const descending=runs('G2 G2 F2 F2 Eb2 Eb2 D2 D2');
+  const finale='D5/3 A4/5 Bb4 A4 G4 F4 F4/4 G4 Bb4 A4 Bb4 C5/4 Bb4 A4 G4 A4 D5/4';
+  const last=bars('G4+Bb4+D5 F4+A4+C5 Eb4+G4+Bb4',8)+' D4+G4+A4/4 D4+F#4+A4/4';
+  section('Finale',883.83);
+  play('Last theme','Bring back the high B♭ over the low G. Finish each group of four bars with D and G.',
+    g,repeat(2,first),'brass');
+  play('Last answer','Finish on F♯. Lift the thumb before moving up to the next D.',d,reply);
+  play('Falling bass','Follow G, F, E♭ and D down with the left hand. In the last bar, lower G to F♯.',
+    descending,last,'strings');
+  play('Final melody','Hold the opening D for three beats. Start the long A on beat four. Count through the bar line.',
+    descending,finale);
+  play('Upper octave','Move the entire melody up an octave. Keep the left hand in the same place.',
+    descending,finale.replace(/[A-G]b?[45]/g,n=>rise(n,12)));
+  play('Chords and bass','Match the first three chord changes to the bass. Leave the low D in place for the last change.',
+    descending,last,'brass');
+  play('Melody repeat','Use the held F to prepare for the four short notes that lead up to C.',descending,finale);
+  play('Final arpeggios','Play the last two shapes over D. Keep the top A still as G moves down to F♯.',
+    descending,broken('G4+Bb4+D5 G4+Bb4+D5 F4+A4+C5 F4+A4+C5 Eb4+G4+Bb4 Eb4+G4+Bb4 D4+G4+A4 D4+F#4+A4'),'bell');
+  play('Last full melody','Let the last D ring for four beats. Listen for the return of low G.',
+    descending,finale,'brass');
+  play('Fading chords','Keep the chords soft as the octave pulse fades. Count two bars on each bass note.',
+    descending,last,'strings');
+  play('Distant echo','Hold each bass for eight beats. Bring the upper melody back for one last pass.',
+    bars('G2 F2 Eb2 D2',8),finale);
+  play('Release','Lift the right hand between chords and let the final D major chord fade away.',
+    bars('G2 F2 Eb2 D2',8),last,'pad');
+  return sections;
+}
+
+
+function magneticFields2(){
+  const {sections,section,play}=arrangement(95.985,4);
+  const bass=n=>n+'/2 '+rise(n,12)+'! '+n+'/2 '+rise(n,12)+'! '+rise(n,7)+'/2';
+  const line=roots=>roots.split(' ').map(n=>repeat(2,bass(n))).join(' ');
+  const ripple=(a,b,c)=>repeat(2,[a,b,c,b,a,c+'/3'].join(' '));
+  const top=ripple('Eb5','F5','G5');
+  const middle=ripple('D5','Eb5','F5');
+  const lower=ripple('C5','D5','Eb5');
+  const runs=[top,middle,lower].join(' ');
+  const fall='Eb5/2 D5 C5/3 Bb4/8 Ab4/3 Bb4/3 Ab4 D5 G5/8 B4/2';
+  const hold='B4+D5+G5/14 B4+F5/8 B4+F5+Ab5/10 B4+F5+Ab5/14 -/2';
+  const bassA=line('C2 G2 Ab2')+' Ab2/3 Eb3/3 '+bass('Bb2')+' Bb2/2';
+  const bassB='Bb2/3 F3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2');
+  const bridgeBass=line('Eb2 Bb2 C2 Ab2 F2');
+  const bridge=[top,middle,repeat(3,lower)].join(' ');
+  const pickup='C5 D5 Eb5 D5 C5 D5/9 D5+G5/16 G5+B5/16 D5+G5/16 -/2';
+  const chords=line('C2 C2 G2 G2 Ab2 F2 G2 G2');
+  const wide='Eb5+G5+C6/32 B4+F5+Ab5/32 C5+Eb5+Ab5/16 C5+F5+Ab5/16 B4+D5+F5/32';
+  const close='C5+Eb5+G5/32 B4+D5+F5/32 Ab4+C5+Eb5/16 Ab4+C5+F5/16 G4+B4+D5/32';
+
+  section('Theme',5.02);
+  play('Octave pulse','Start on low C. Use your left thumb for the octave and play the short upper echoes lightly.',
+    line('C2 C2'),repeat(4,'-/2 G4! C5! - G4! C5!/2'),'bell');
+  play('Main theme','Play E♭, F, G, F, E♭, G. Hold the last G for three sixteenths. Move the same shape down twice.',
+    bassA,runs+' Eb5/2 D5 C5/3 Bb4/8 Ab4/2');
+  play('Long G','Come back to B♭ before dropping to G. Add B natural underneath the sustained line.',
+    bassB,'Ab4 Bb4/3 Ab4 D5 G5/8 B4/2 '+hold,'strings');
+  play('Theme repeat','Start each six-note group on beat one or three. Let the long B♭ carry across the bass change.',
+    bassA+' '+bassB,runs+' '+fall+' '+hold);
+
+  section('Bridge');
+  play('Shifting bass','Repeat the C, D, E♭ turn over three different bass notes. Keep the right hand in place.',
+    bridgeBass,bridge);
+  play('Climb to B','Break off the last turn on D. Stretch up to G and then B. Leave a short rest at the end.',
+    'F2/3 C3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2'),pickup,'brass');
+
+  section('Chords');
+  play('High chords','Hold the first two shapes for eight beats each. Move E♭ to F while C and A♭ stay in place.',
+    chords,wide,'strings');
+  play('Lower chords','Bring the whole line down. Keep A♭ and C in place as the top note rises to F.',
+    chords,close,'pad');
+
+  section('Reprise',115.04);
+  play('Theme return','Restart after the drum break. Give the short notes equal weight and let every sixth note ring.',
+    bassA+' '+bassB,runs+' '+fall+' '+hold);
+  play('Second pass','Listen for the direction change on the third note of each fast group.',
+    bassA+' '+bassB,runs+' '+fall+' '+hold);
+  play('Bridge return','Keep the sixteenth notes even under the bass change from E♭ to B♭.',
+    bridgeBass,bridge);
+  play('Brass pickup','Hold D after the short opening run. Play each higher pair as a single attack.',
+    'F2/3 C3/3 G2/2 '+bass('G2')+' '+line('G2 G2 G2'),pickup,'brass');
+  play('Sustained theme','Hold the high chords lightly while the left hand continues its octave pattern.',chords,wide,'strings');
+  play('Last full pass','Move down to G, B and D for the last two bars.',chords,close,'strings');
+  play('Cutoff','Count eight beats on each chord. Stop both hands before the sound effects.',
+    line('C2 C2 G2 G2'),'Eb5+G5+C6/32 B4+F5+Ab5/32','pad');
+  return sections;
+}
+
+// --- src/scores/souvenir-de-chine.mjs ---
+function souvenirDeChine(){
+  const {sections,section,play}=arrangement(112.1);
+  const opening='C3 G2 C3 G2 C3 G2';
+  const approach='C3 Bb2 Ab2 Ab2 Bb2 Bb2';
+  const descent='C3 C3 Bb2 Bb2 Ab2 Ab2 Eb2 Eb2';
+  const cadence='F#2 F#2 Ab2 G2';
+  const pulse=roots=>roots.split(' ').map(n=>n+'/2 '+n+'/1.5 '+n+'!/.5').join(' ');
+  const fifths=roots=>roots.split(' ').map(n=>n+'/2 '+rise(n,7)+' '+n).join(' ');
+  const bells='D5+F5+Bb5/4 F5+G5+Bb5/4';
+  const theme='Eb4+G4/12 Eb4+F4/4 D4+F4/8 F4+Ab4/4 D4+G4/4';
+  const reply='C4+Eb4/8 Bb3+D4/8 D4+F4/4 D4+Ab4/4 D4+G4/4 C4+G4/4';
+  const turn='F#4+A4+C5/8 F4+Ab4+C5/4 D4+F4+B4/4';
+  const upper='Eb5+G5/12 Eb5+F5/4 D5+F5/8 F5+Ab5/4 Eb5+G5/3 D5+F5';
+  const highReply='C5+Eb5/8 Bb4+D5/8 Ab4+Bb4+D5/8 G4+Bb4+D5/4 G4+Bb4+C5/4';
+  const highTurn='A4+C5/8 Ab4+C5/4 G4+B4/4';
+  const finalReply='Eb5+G5+Bb5/8 D5+F5+A5/12 D5+F5+Bb5/8 F5+G5+C6/4';
+  const last='C5+G5+C6/8 Eb5+G5+C6/4 D5+G5+B5/4';
+
+  section('Opening',8.18);
+  play('Distant bells','Start softly. Keep F and B♭ in both chords. Change the third note from D to G.',
+    bars(opening),repeat(3,bells),'bell');
+  play('Main theme','Keep G on top for three bars. Lower it to F over A♭. The last two bars rise to A♭ and settle on G.',
+    bars(approach+' G2 G2'),theme,'strings');
+  play('Falling bass','Keep the right thumb near middle C. Play D against A♭ before resolving to G.',
+    bars('C3 Bb2 Bb2 Ab2 Ab2 Ab2 Eb2 Eb2'),reply,'strings');
+  play('First cadence','Hold the top C while A moves down to A♭. Let C fall to B over the last G.',
+    bars(cadence),turn,'pad');
+
+  section('High theme');
+  play('Upper duet','Move the melody up an octave. The bass climbs from B♭ to B natural under the A♭.',
+    pulse(approach+' B2 B2'),upper,'strings');
+  play('Long answer','Hold B♭ and D while the lower voice moves from A♭ to G. Slide D down to C in the last bar.',
+    pulse(descent),highReply,'strings');
+  play('Half steps','Move the bottom note of the pair from A to A♭ to G. Match the final B to G in the bass.',
+    pulse(cadence),highTurn,'pad');
+
+  section('Return');
+  play('Bell interlude','Count four bars of the opening chords. Use the last bar to prepare the lower register.',
+    bars('C3 G2 C3 G2'),repeat(2,bells),'bell');
+  play('Middle voice','Keep the bass steady on beats one and three. Add the short pickup just before each new bar.',
+    pulse(approach+' B2 B2'),theme,'strings');
+  play('Moving fifths','Play the fifth on beat three. Keep the top D in the right hand while the bass moves.',
+    fifths(descent),highReply,'strings');
+  play('Rising bass','Let F♯ rise to A♭. Move both hands down together in the last bar.',
+    bars(cadence),highTurn,'pad');
+
+  section('Finale');
+  play('Wide strings','Start high on E♭ and G. Save the last beat of the eighth bar for the short D and F.',
+    fifths(approach)+' B2/4 B2/4',upper,'strings');
+  play('High chords','Keep F in place while A rises to B♭. Stretch the top line up to C6.',
+    pulse(descent),finalReply,'strings');
+  play('Octave C','Reach the octave with thumb and little finger. Keep G in the middle as the outer notes change.',
+    bars(cadence),last,'pad');
+  play('Repeated answer','Return to the E♭ chord. Play the moving fifths underneath the sustained strings.',
+    fifths(descent),finalReply,'strings');
+  play('Final cadence','Land together on the low G and high B. Release the chord before the bells return.',
+    bars(cadence),last,'strings');
+  play('Bells return','Let the high notes fade over a low C. Keep the last chord light.',
+    bars('C3 G2 C3 G2 C3'),repeat(2,bells)+' F5+G5+Bb5/4','bell');
+  return sections;
+}
+
+// --- src/scores/rendez-vous.mjs ---
+function secondRendezVous(){
+  const {sections,section,play}=arrangement(136.18);
+  const rocking='Bb4 G4 Bb4 G4 Ab4 F4 Ab4 F4';
+  const chords='C4+G4+Bb4/4 C4+F4+Ab4/4';
+  const high='G4+Bb4+C5/4 F4+Ab4+C5/4';
+  const close='C#5 Bb4 C#5 Bb4 C5 Ab4 C5 Ab4 D5 B4 D5 B4 E5 C5 E5 C5';
+  const theme=[repeat(6,'C4/4')+' '+bars('E4 F4 F4 G4'),repeat(3,rocking)+' '+close];
+  const cBass=repeat(6,'C3/2 G3/2');
+  const lead=bars('E4+G4+Bb4 F4+A4+C5');
+  const steps=repeat(2,bars('C#4+E4+A4 D4+F4+A4'))+' '+repeat(2,bars('D4+F#4+A4 D4+G4+Bb4'));
+  const lift=bars('Eb4+F#4+B4 E4+G4+B4 D4+G4+B4');
+  const climb=[bars('A2 D3 A2 D3 D3 G2 D3 G2 F#2 G2 G2'),steps+' '+lift];
+  const bridge=[cBass+' '+bars('E3 F3 A2 F2 D3 Bb2'),
+    repeat(3,chords)+' '+lead+' '+bars('C#4+E4+A4 F4+A4 G4+Bb4 E4+G4')];
+
+  section('Prelude',.02);
+  play('Opening pairs','Hold middle C with the left hand. Rock from B♭ to G twice, then from A♭ to F twice.',
+    repeat(6,'C4/4'),repeat(3,rocking),'strings');
+  play('Lower fifth','Add the G below middle C. Keep the right hand even as the lower notes ring.',
+    repeat(3,'G3+C4/8'),repeat(3,rocking),'strings');
+  play('First cadence','Use the thumb for each lower note. Aim for E5 in the last bar.',
+    bars('E4 F4 F4 G4'),close,'strings');
+  play('Pairs and cadence','Keep C in the left hand for six bars. Move up to E as the right hand reaches C♯5 on beat one.',
+    ...theme,'strings');
+  play('Bass entrance','Move the left hand down an octave. Count two beats on C and two on G.',
+    cBass+' '+bars('E3 F3'),repeat(3,chords)+' '+lead,'brass');
+  play('Rising chords','Hold A on top as C♯ rises to D. Listen for the change from F to F♯ in the middle.',
+    ...climb,'brass');
+  play('Quiet return','Listen to the two falling thirds. Play them lightly before the pairs start to rise.',...theme,'strings');
+  play('High C','Keep C5 in the top of each shape until the bass moves up to E.',
+    cBass+' '+bars('E3 F3'),repeat(3,high)+' '+lead,'brass');
+  play('Second climb','Keep the wrist loose for the change from B♭ to B. Hold the last B for three bars.',...climb,'brass');
+  play('Turn to A','Leave space for the left hand to go from D to B♭. The next section starts a half step lower.',...bridge,'strings');
+
+  const call=bars('F4+Bb4+D5 E4+G4+C5 F4+A4+D5 F4+A4+D5');
+  const response=bars('E4+Bb4+E5 D4+A4+D5 C#4+G4+C#5 F4+Bb4+D5');
+  const answer=bars('C#4+E4+A4 E4+G4+A4 G4+Bb4 E4+G4 C#4+E4+A4 C#4+E4+A4');
+  const bass=bars('Bb2 C3 D3 A2 Bb2 C3 D3 D3');
+  const falling=bars('C#3 D3 E3 Bb2')+' '+repeat(6,'A2/4');
+  section('Choir');
+  play('Open fifth','Let the A major chord settle. Remove C♯ and leave A and E ringing.',
+    repeat(4,'A2/8'),'A3+C#4+E4/8 '+repeat(3,'A3+E4/8'),'pad');
+  play('Building tension','Keep A in the bass as the upper notes rise. Let go of both hands for the last bar.',
+    repeat(4,'A2/8'),'Bb3+E4/8 E4+G4+Bb4/8 G4+Bb4+C#5/8 A4+C#5+E5/4 -/4','strings');
+  play('Unaccompanied call','Share the chords between both hands. Follow the lower line up from A and back down.',
+    bars('A3 C#4 E4 G4 E4 C#4'),bars('C#4+A4 E4+C#5 G4+E5 Bb4+G5 G4+E5 E4+C#5'),'strings');
+  play('Choir theme','Move the top note down from D to C and back to D. Keep F and A over the moving bass.',
+    bass,repeat(2,call),'brass');
+  play('Falling octaves','Play E, D and C♯ in octaves. Once those feel comfortable, add the middle note of each shape.',
+    falling,response+' '+answer,'brass');
+  play('Choir repeat','Move the bass up one step per bar. Let the top D ring over the drop to A.',
+    bass,repeat(2,call),'strings');
+  play('Choir ending','Let the last six bars settle over A. Notice the C♯ returning under the last A.',
+    falling,response+' '+answer,'brass');
+  play('Prelude return','Play the opening pairs again. Keep the right hand light as it changes direction.',...theme,'strings');
+  play('Bass return','Listen for the change from A♭ to A in the last chord.',
+    cBass+' '+bars('E3 F3'),repeat(3,chords)+' '+lead,'brass');
+  play('Final climb','Watch the middle note rise from E through F and F♯ to G.',...climb,'strings');
+  play('Last turn','Start each pair of chords with the bass on C. Leave the hand near A after the B♭.',...bridge,'brass');
+  play('Low A','Hold each chord for two bars. Release C♯ for the second chord.',
+    'A2/8 A2/8','A3+C#4+E4/8 A3+E4/8','pad');
+
+  const harp='G5/.5 F#5 E5/.5 D5/.5 C5/.5 Bb4 G4/4 Eb5/.5 D5/.5 C5 Bb4/.5 Ab4/.5 F#4 Eb4/4';
+  const harpBass='C3/4 G3/4 Ab2/4 Eb3/4';
+  const reply='D5 C5 G5/2 G4+C5/4 C5 D5 Bb4/2 F4+Bb4/4 Bb4 C5 Ab4 F#4 Eb4+Ab4/4 Ab4 G4 Ab4 C5 E4+G4/4';
+  const replyBass=bars('C3 G3 Bb2 F3 Ab2 Eb3 C3 G3');
+  section('Laser harp',353.23,126.99);
+  play('Laser harp','Begin on G5. Give F♯ a full beat. Let the lower G ring for four beats before you jump up to E♭.',
+    repeat(2,harpBass),repeat(2,harp),'brass');
+  play('Second sweep','The lower run starts on E♭5. Keep the thumb free for the last E♭ an octave below.',
+    repeat(2,harpBass),repeat(2,harp),'brass');
+  play('Harp answer','Follow the bass down from C to B♭ and A♭. Prepare the high G before the first leap.',replyBass,reply);
+  play('Harp return','Touch the two black keys, F♯ and B♭, on the way down from G.',
+    repeat(2,harpBass),repeat(2,harp),'brass');
+  play('Full bass','Play the fifths together. Hold each one for eight beats as the right hand runs down.',
+    repeat(2,'C3+G3/8 Ab2+Eb3/8'),repeat(2,harp),'brass');
+  play('Second answer','Land on each pair of notes at the same time as the bass changes.',replyBass,reply);
+  play('Last sweeps','Play the two runs twice. Keep counting during the long G and E♭.',
+    repeat(2,harpBass),repeat(2,harp),'brass');
+  play('Harp echoes','Listen for the last low E♭. Move back up to G5 for each new call.',
+    repeat(3,harpBass),repeat(3,harp));
+
+  section('Finale',498.53,136.18);
+  play('High bells','Use the thumb on C5. Let the top C ring as the middle notes change.',
+    repeat(3,'C3/16'),repeat(3,'C5+F5+C6/8 C5+G5+C6/8'),'bell');
+  play('C pedal','Listen for the shift from C♯ to C over the low C. Keep the high C steady.',
+    repeat(3,'C3/12'),repeat(3,'C#5+F5+C6/4 C5+G5+C6/8'),'pad');
+  play('Prelude echo','Bring the right hand back to C♯5. Repeat the falling pairs from the first cadence.',
+    bars('E4 F4 F4 G4'),close,'strings');
+  play('Full chords','Keep the right thumb on C4. Play the two upper notes together over the bass.',
+    repeat(4,'C3/4 G3/4'),repeat(4,chords),'brass');
+  play('Top C','Keep the little finger on C5. Shift the other two notes down and back.',
+    repeat(4,'C3/4 G3/4'),repeat(4,high),'strings');
+  play('Opening rhythm','Let the two upper voices alternate again. Match the first and third beats to the bass.',
+    repeat(8,'C3/2 G3/2'),repeat(4,rocking),'brass');
+  play('Upper chords','Switch from the lower shapes to the upper pair of chords after four bars.',
+    repeat(8,'C3/2 G3/2'),repeat(2,chords)+' '+repeat(2,high),'strings');
+  play('Bright chords','Reach for C6. Move the lower note from G to F and back while holding the top C.',
+    repeat(4,'C3/4 G3/4'),repeat(4,'G5+C6/4 F5+C6/4'),'brass');
+  play('High cadence','Count four beats per chord. Listen for the half step between G and A♭.',
+    bars('C3 E3 F3 C3 E3 F3 C3 C3'),repeat(2,bars('C5+G5 C5+Ab5 C5+F5 C5+G5')),'strings');
+  play('Final C','Bring the last pair of chords down an octave. Hold the C major chord to the end.',
+    repeat(3,'C3/4 G3/4')+' C3/24',repeat(3,high)+' C4+E4+G4/24','pad');
+  return sections;
+}
+
+function fourthRendezVous(){
+  const {sections,section,play}=arrangement(131.94);
+  const pump=roots=>roots.split(' ').map(n=>repeat(2,n+'! '+rise(n,12)+'!/.5 '+rise(n,7)+'!/.5')).join(' ');
+  const themeBass=pump('F2 F2 F2 C2 C2');
+  const theme='C4/1.5 F4/.5 A4/1.5 C4/.5 Bb4 A4/.5 C4/2 F4/.5 Bb4 A4/.5 C4/2 A4/2.5 G4/6';
+  const paired='C4/1.5 F4/.5 F4+A4/1.5 C4/.5 F4+Bb4 F4+A4/.5 C4/2 F4/.5 F4+Bb4 F4+A4/.5 C4/2 C4+A4/2.5 C4+G4/6';
+  const ending=pump('Bb2 Bb2 F2 F2');
+  const resolve='F4/7 C4 F4/8';
+  const steps='D4/2.5 E4/.5 F4 D4/2.5 E4/.5 F4 Bb4 A4 G4 F4 D4 E4/3 G4/2 C5/2';
+  const climb=pump('D2 Bb2 G2 A2 C2');
+  const suspended='F4+G4/2 F4+Bb4/2 Bb4+C5/6 A4+C5/2 F4+Bb4/2 D5 E5';
+  const refrainBass=pump('F2 F2 D2 D2 Bb1 Bb1 F2 F2');
+  const hook='F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5';
+  const refrain=repeat(3,hook)+' F4/8';
+  const big='C4+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 '+
+    'D4+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 '+
+    'Bb3+F4/5 G4/.5 A4/.5 Bb4/.5 A4/.5 G4/.5 A4/.5 C4+F4/8';
+
+  section('Theme',4.34);
+  play('F pedal','Hold the first F. Add the right hand on beat three. Keep the repeated C notes short.',
+    'F2/4 '+pump('F2 F2'),'-/2 '+repeat(10,'C4!/.5 C4!/.5'),'bell');
+  play('Main theme','Start on middle C. Reach up to F just before beat three, then land on A. Count five bars.',
+    themeBass,theme,'brass');
+  play('Second call','Release the long G in time to start again on C. Use the same fingering on both calls.',
+    themeBass,theme,'brass');
+  play('B♭ answer','Keep F sounding over the bass change. Drop to C for one beat and come back to F.',
+    ending,resolve,'strings');
+  play('Paired theme','Play F under A and B♭. Use your thumb for the repeated returns to C.',
+    repeat(2,themeBass),repeat(2,paired),'brass');
+  play('High response','Add C above the long F. End on A and F together.',
+    ending,'F4+C5/7 C4 F4+C5/2 Eb5 C5 A4+F5/4','strings');
+
+  section('Bridge',60.72,131.36);
+  play('Theme pickup','Play the first call with one note at a time. Add the lower harmony on the second call.',
+    repeat(2,themeBass),theme+' '+paired,'brass');
+  play('D minor steps','Hold each opening D for two and a half beats. Play B♭, A, G and F on consecutive beats.',
+    climb,steps,'solo');
+  play('Suspension','Keep C in the bass. Move the lower note of the right hand down from B♭ to A.',
+    'C3/8 '+pump('C2 C2'),suspended,'strings');
+
+  section('Refrain');
+  play('Brass refrain','Hold F for five beats. Start the six eighth notes on beat two of the next bar.',
+    refrainBass,refrain,'brass');
+  play('Full refrain','Anchor the long F with a second note. Release the lower note for the short turn.',
+    refrainBass,big,'brass');
+
+  section('Finale');
+  play('Theme return','Keep the two five-bar calls separate. Let G ring for six beats at the end of each one.',
+    repeat(2,themeBass),repeat(2,theme),'solo');
+  play('Long F','Hold F over the B♭ bass. Return to the first shape on beat one of the third bar.',
+    ending,resolve,'strings');
+  play('Last two calls','Use the lower F to support each A. Finish on the open fifth C and G.',
+    repeat(2,themeBass),repeat(2,paired),'brass');
+  play('Bridge return','Play the repeated D figure twice. Keep your fingers close for the four descending steps.',
+    climb,steps,'solo');
+  play('Lead into F','Count the last D and E as beats three and four. Land on F at the next downbeat.',
+    'C3/8 '+pump('C2 C2'),suspended,'strings');
+  play('Refrain return','Hold F across the bar line. Fit G, A, B♭, A, G, A into three beats.',refrainBass,refrain,'brass');
+  play('Final pairs','Keep the right hand close to F as the lower notes change with the bass.',refrainBass,big,'brass');
+  play('Fade','Play two more turns. Hold the final F gently over B♭.',
+    pump('F2 F2 D2 D2 Bb1 Bb1'),repeat(2,hook)+' F4/8','brass');
+  return sections;
+}
+
+// --- src/scores/index.mjs ---
+function jarre(id,title,video,sections,options={}){
+  const isHighlights=options.phraseListMode==='highlights';
+  return {
+    origin:'builtin',
+    exportable:false,
+    artist:'Jean-Michel Jarre',
+    title,
+    english:options.english,
+    video,
+    sections,
+    theme:'jarre',
+    artwork:options.artwork||'art-'+id.replace(/-\d+$/,''),
+    defaultVoice:'solo',
+    spellings:options.spellings||'piano',
+    meterLabel:null,
+    beatGroups:null,
+    beatLabel:'Bar · Beat',
+    countUnit:'beat',
+    sourceLabel:'Original recording',
+    footerText:'Two-hand arrangement from the original audio · Effects and percussion omitted',
+    phraseListMode:options.phraseListMode||'arrangement',
+    themesLabel:isHighlights?'Main themes':'All phrases',
+    highlights:options.highlights||null,
+    delayedEntryHint:false,
+    keyRange:{mode:'adaptive',maxLow:36,mobileMaxLow:48},
+    keyLabels:'compact',
+    guideCopy:{
+      choose:{
+        lead:'Choose a section, then a phrase.',
+        beforeLink:' The times follow the ',
+        linkText:'original recording',
+        afterLink:isHighlights
+          ?'. Each phrase links to its approximate start. Choose Main themes for shortcuts to melodies and solos. Playback skips the sound effects at the start of Part One.'
+          :'. Each phrase links to its approximate start. Choose All phrases to jump to any passage. These arrangements skip some introductions, repeats and sound effects.'
+      },
+      meter:null,
+      sustain:'',
+      sound:'This practice version combines several synth parts. Chord shapes, octaves, rhythms and tempos are approximate. The browser synthesizes the sound. Use the recording links to hear the original layers.'
+    }
+  };
+}
+const pieces={
+  'etude-16':{
+    origin:'builtin',
+    exportable:false,
+    artist:'Philip Glass',
+    title:'Étude No. 16',
+    video:'_VWVC39ljOI',
+    sections:etude16,
+    theme:'glass',
+    artwork:'ribbon',
+    defaultVoice:'piano',
+    spellings:'piano',
+    meterLabel:'7/8',
+    beatGroups:[3,2,2],
+    beatLabel:'Bar · Count',
+    countUnit:'count',
+    sourceLabel:'Video score',
+    footerText:'Practice transcription from Allo Trope’s video score · Synthesized piano',
+    phraseListMode:'list',
+    themesLabel:'All phrases',
+    highlights:null,
+    delayedEntryHint:true,
+    keyRange:{mode:'fixed',low:24,high:98,mobileMaxLow:48,mobilePad:2},
+    keyLabels:'scaled',
+    guideCopy:{
+      choose:{
+        lead:'Choose a phrase.',
+        beforeLink:' Bar numbers follow ',
+        linkText:'Allo Trope’s video score',
+        afterLink:'. Playback follows the repeats and both endings. Use All phrases to jump to either pass.'
+      },
+      meter:{
+        lead:'Count 7/8 in three groups.',
+        body:' Count 1 2 3 · 4 5 · 6 7. The metronome accents 1, 4 and 6. The tempo is in quarter notes per minute. The last two phrases slow down as in the video.'
+      },
+      sustain:'Use the sustain pedal to carry high octaves while you move to the lower notes. ',
+      sound:'The browser synthesizes the piano. Dynamics, pedal and note releases are approximate. Each video link opens near the start of the selected phrase.'
+    }
+  },
+  'oxygene-2':jarre('oxygene-2','Oxygène 2','Pq9syWwgSEA',oxygene2()),
+  'oxygene-4':jarre('oxygene-4','Oxygène 4','KEZjFfk6fIQ',oxygene4()),
+  'equinoxe-4':jarre('equinoxe-4','Équinoxe 4','JqZs3i0QOr4',equinoxe4()),
+  'equinoxe-5':jarre('equinoxe-5','Équinoxe 5','7BtWhkk42wc',equinoxe5()),
+  'magnetic-fields-1':jarre('magnetic-fields-1','Magnetic Fields 1','ZdCCPVt-tOI',magneticFields1()),
+  'magnetic-fields-2':jarre('magnetic-fields-2','Magnetic Fields 2','6GplAHmMNoA',magneticFields2()),
+  'souvenir-de-chine':jarre('souvenir-de-chine','Souvenir de Chine','JLNS_xE_OyM',souvenirDeChine(),{english:'Souvenir of China'}),
+  'rendez-vous-2':jarre('rendez-vous-2','Second Rendez-Vous','-5LkP8Q8lH8',secondRendezVous()),
+  'rendez-vous-4':jarre('rendez-vous-4','Fourth Rendez-Vous','i6JajLLJUtU',fourthRendezVous()),
+  'industrial-revolution':jarre('industrial-revolution','Industrial Revolution','kM2a7q-uhhA',industrialRevolution,{
+    spellings:'sharps',
+    phraseListMode:'highlights',
+    highlights:industrialHighlights
+  })
+};
+
+// --- src/ui/app.mjs ---
 const $ = id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 function time(s){
@@ -3690,60 +4047,7 @@ const getPressed = id=>$(id).getAttribute('aria-pressed')==='true';
 const toggle = id=>$(id).setAttribute('aria-pressed', !getPressed(id));
 const enabled=h=>getPressed(h?'right':'left');
 const setIcon=(id,name)=>$(id).querySelector('use').setAttribute('href','#'+name);
-function drawLandscapes(){
-  const lines=[];
-  for(let i=1;i<=25;i++){
-    const t=i/25,x=85-269*t*t;
-    for(const side of [-1,1]){
-      const y=103+side*126*t;
-      lines.push(`<path d="M420 103C${420+x} ${y} ${622-x} ${y} 622 103" opacity="${1-.68*t}"/>`);
-    }
-  }
-  $('fieldLines').innerHTML=lines.join('');
-  let seed=375;
-  const random=()=> (seed = (seed*16807)%2147483647)/2147483647;
-  function rect(x,y,w,h,c){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;}
-  let stripes='';
-  for(let y=62;y<190;y+=7)stripes+=rect(438,y,200,.25+(y-62)*.033,'#893828');
-  $('stripes').innerHTML=stripes;
-  let sky='';
-  for(let i=0;i<143;i++){
-    const x=210+random()*565, y=random()*132;
-    if((x-539)**2+(y-117)**2>91**2) sky+=rect(x,y,1+random()*1.5,1,'#ffba7c88');
-  }
-  for(let i=0;i<38;i++)sky+=rect(270+random()*440,62+random()*92,12+random()*65,.8,'#ffb7723f');
-  $('distant').innerHTML=sky;
-  function factories(base,ink){
-    let svg='';
-    for(let x=254;x<785;){
-      const w=8+Math.floor(random()*25),y=base-Math.floor(random()*28);
-      svg+=rect(x,y,w,203-y,ink);
-      if(random()>.41)svg+=rect(x+2,y-6,w*.6,6,ink);
-      if(random()>.54)svg+=rect(x+3,y-16,1,16,ink);
-      if(random()>.65)svg+=`<path d="M${x} ${y}l${w} -10v12h-${w}Z" fill="${ink}"/>`;
-      for(let j=0;j<3;j++)for(let i=2;i<w-2;i+=4){
-        if(random()>.64)svg+=rect(x+i,y+3+j*5,2,1.5,random()<.2?'#ffb056':'#99502e');
-      }
-      x+=w;
-    }
-    return svg;
-  }
-  $('mills').innerHTML=factories(169,'#3d2521');
-  $('near').innerHTML=factories(182,'#18161a');
-}
-function drawRibbon(){
-  const paths=[];
-  for(let i=0;i<62;i++){
-    const t=i/61,arc=Math.sin(Math.PI*t);
-    const d=`M0 ${95+65*t}
-      C110 ${220-182*t} ${136+60*t} ${-84+324*t} ${251+30*t} ${122+38*t}
-      S${375+78*t} ${190-308*t} ${466+46*t} ${80+86*t}
-      S${630-40*t} ${216-342*t} 710 ${44+83*t}`;
-    paths.push(`<path d="${d}" opacity="${.94-.34*arc}"/>`);
-  }
-  $('curves').innerHTML=paths.join('');
-}
-drawRibbon();
+drawRibbon($("curves"));
 const shapes=[[7,13,20,10,5,15,9],[5,11,16,7,20,14,7],[8,16,10,20,13,6,12],[6,13,9,16,21,14,7]];
 function sectionButton(c,i){
   const b=document.createElement('button');
@@ -3752,122 +4056,15 @@ function sectionButton(c,i){
   return b;
 }
 let chapter=0,part=0,track,position=0,playing=false,rate=1;
-let ctx,master,bus,clock,queued,frame;
+let clock,queued,frame;
+const audio=createAudioEngine({
+  getMuted:()=>getPressed("mute"),
+  onUnavailable:()=>{$("message").textContent="Audio is unavailable in this browser. You can still follow the keyboard.";}
+});
+const now=()=>audio.now();
+const unlock=()=>audio.unlock();
+const silence=()=>audio.silence();
 const duration=ph=>timeAt(ph,ph.length)/rate;
-const now = ()=>ctx?ctx.currentTime:performance.now()/1000;
-function unlock(){
-  if(!ctx){
-    try{
-      ctx=new AudioContext();
-      const limiter=ctx.createDynamicsCompressor();
-      limiter.threshold.value=-14;
-      limiter.knee.value=9;
-      limiter.ratio.value=5;
-      master=ctx.createGain();
-      master.gain.value=getPressed('mute')?0:.8;
-      master.connect(limiter).connect(ctx.destination);
-    }catch{
-      $('message').textContent='Audio is unavailable in this browser. You can still follow the keyboard.';
-    }
-  }
-  if(ctx?.state==='suspended')ctx.resume();
-}
-function silence(){
-  if(!bus)return;
-  const old=bus;
-  old.gain.setTargetAtTime(0,ctx.currentTime,.007);
-  setTimeout(()=>old.disconnect(),80);
-  bus=null;
-}
-// A short hammer attack and slightly stretched overtones. High partials fade first.
-function piano(m,h,start,duration,destination,level){
-  const freq=440*2**((m-69)/12);
-  const volume=level*(h ? .118 : .092)*Math.min(1,Math.sqrt(700/freq));
-  const decay=Math.min(2.8,1.25*Math.sqrt(330/freq));
-  const release=ctx.createGain();
-  const lift=start+Math.max(.05,duration-.02);
-  release.gain.setTargetAtTime(0,lift,.085);
-  release.connect(destination);
-  const partials=m<48?[.68,.72,.48,.23,.16,.08,.08,.055]:[1,.42,.23,.12,.07,.05,.028];
-  function string(f,amp,life){
-    if(f>Math.min(12000,ctx.sampleRate*.46))return;
-    const osc=ctx.createOscillator(),g=ctx.createGain();
-    osc.frequency.value=f;
-    g.gain.setValueAtTime(0,start);
-    g.gain.linearRampToValueAtTime(amp*volume,start+.005);
-    g.gain.setTargetAtTime(amp*volume*.53,start+.005,.065);
-    g.gain.setTargetAtTime(0,start+.12,life);
-    osc.connect(g).connect(release);
-    osc.start(start);osc.stop(lift+.6);
-  }
-  partials.forEach((amp,i)=>{
-    const k=i+1;
-    string(freq*k*Math.sqrt(1+.0002*(k*k-1)),amp,decay/(1+i*.65));
-  });
-  if(m>=40)string(freq*1.0013,.29,decay*.93);
-}
-function tone(m,h,start,duration,destination,voice,accent=false,dynamics=1){
-  if(!ctx||!destination)return;
-  if(voice==='piano')return piano(m,h,start,duration,destination,dynamics*(accent?1.12:1));
-  const bass=h===0;
-  const bell=!bass && voice==='bell';
-  const brass=!bass && voice==='brass';
-  const solo=!bass && voice==='solo';
-  const strings=!bass && (voice==='strings'||voice==='pad');
-  const freq=440*2**((m-69)/12);
-  const env=ctx.createGain();
-  const length=Math.max(.045,duration-.014);
-  const attack=Math.min(length*.23,bass ? .009 : bell ? .005 : strings ? .066 : .018);
-  const level=(accent ? 1.09 : .92)*(bass ? .185 : bell ? .137 : solo ? .118 : .093)*Math.min(1,Math.sqrt(850/freq));
-  env.gain.setValueAtTime(.0001,start);
-  env.gain.linearRampToValueAtTime(level,start+attack);
-  const sustain=bell ? .28 : bass ? .64 : brass ? .61 : .84;
-  env.gain.setTargetAtTime(level*sustain,start+attack,bell ? .23 : .13);
-  env.gain.setTargetAtTime(0,start+length,strings ? .075 : bass ? .026 : .047);
-  env.connect(destination);
-  const layers=bass ? [['triangle',1,1],['sine',2,.27],['sine',.5,.30]] :
-    bell ? [['sine',1,1],['sine',2.006,.29],['sine',3.01,.12],['sine',4.23,.08]] :
-    solo ? [['triangle',1,1],['sawtooth',1.003,.40],['sine',2,.23]] :
-    brass ? [['sawtooth',.997,.60],['sawtooth',1.004,.51],['triangle',1,.64]] :
-    [['sawtooth',.995,.43],['triangle',1,1],['sawtooth',1.005,.46],['sine',2,.21]];
-  const filter=ctx.createBiquadFilter();
-  filter.type='lowpass';
-  filter.Q.value=.65;
-  filter.frequency.setValueAtTime(Math.min(9500,freq*(bass ? 9 : bell ? 7 : brass ? 8 : 5)),start);
-  filter.frequency.setTargetAtTime(Math.min(6200,freq*(bass ? 3.4 : brass ? 3 : solo ? 4 : 2.6)),start+attack,.17);
-  filter.connect(env);
-  let vibrato;
-  if(solo && length>.28){
-    const lfo=ctx.createOscillator();
-    vibrato=ctx.createGain();
-    lfo.frequency.value=5.3;
-    vibrato.gain.setValueAtTime(0,start+.14);
-    vibrato.gain.linearRampToValueAtTime(12,start+Math.min(length,.48));
-    lfo.connect(vibrato);
-    lfo.start(start);lfo.stop(start+length+.35);
-  }
-  for(const [wave,ratio,amp] of layers){
-    const osc=ctx.createOscillator(),g=ctx.createGain();
-    osc.frequency.value=freq*ratio;
-    osc.type=wave;
-    g.gain.value=amp;
-    if(vibrato)vibrato.connect(osc.detune);
-    if(solo&&length>.25){
-      osc.detune.setValueAtTime(-24,start);
-      osc.detune.setTargetAtTime(0,start,.014);
-    }
-    osc.connect(g).connect(filter);
-    osc.start(start);osc.stop(start+length+.36);
-  }
-}
-function tick(at,downbeat,accent){
-  const osc=ctx.createOscillator(),g=ctx.createGain();
-  osc.frequency.value=downbeat?1440:accent?1150:960;
-  g.gain.setValueAtTime(downbeat||accent ? .11 : .065,at);
-  g.gain.exponentialRampToValueAtTime(.0001,at+.055);
-  osc.connect(g).connect(bus);
-  osc.start(at);osc.stop(at+.06);
-}
 function schedulePhrase(ph,state,horizon){
   if(waitCtrl.enabled&&waitCtrl.waiting)return;
   const at=b=>state.anchor+timeAt(ph,b)/rate;
@@ -3875,16 +4072,16 @@ function schedulePhrase(ph,state,horizon){
     const n=ph.notes[state.cursor],start=at(n.start);
     if(start>horizon)break;
     const onset=Math.max(start,now()),end=at(n.end);
-    if(!waitCtrl.enabled&&enabled(n.hand)&&end>onset+.003)tone(n.m,n.hand,onset,end-onset,bus,ph.voice,groupStart(ph,n.start),n.level);
+    if(!waitCtrl.enabled&&enabled(n.hand)&&end>onset+.003)audio.playNote(n.m,n.hand,onset,end-onset,ph.voice,groupStart(ph,n.start),n.level,false);
     state.cursor++;
   }
   while(state.nextClick<ph.length && at(state.nextClick)<=horizon){
     const beat=state.nextClick++,t=at(beat);
-    if(getPressed('metronome')&&t>=now()-.015)tick(Math.max(now(),t),beat%ph.meter===0,groupStart(ph,beat));
+    if(getPressed('metronome')&&t>=now()-.015)audio.playTick(Math.max(now(),t),beat%ph.meter===0,groupStart(ph,beat));
   }
 }
 function schedule(){
-  if(!ctx||!bus)return;
+  if(!audio.hasBus())return;
   const horizon=now()+.105;
   schedulePhrase(track,clock,horizon);
   // Schedule across the boundary so a slow animation frame cannot delay the downbeat.
@@ -3895,8 +4092,7 @@ function schedule(){
   }
 }
 function startClock(){
-  silence();
-  if(ctx){bus=ctx.createGain();bus.connect(master);}
+  audio.resetBus();
   clock={anchor:now()-timeAt(track,position)/rate,cursor:0,nextClick:Math.ceil(position)};
   queued=null;
   schedule();
@@ -3943,7 +4139,7 @@ function audition(m,id){
   if(held.get(id)===m)return;
   unlock();
   held.set(id,m);
-  if(ctx)tone(m,m<57?0:1,now(),.53,master,track?.voice||piece.defaultVoice||'solo');
+  audio.playNote(m,m<57?0:1,now(),.53,track?.voice||piece.defaultVoice||'solo',false,1,true);
   handleWaitNoteOn(m);
   render();
   setTimeout(()=>{if(held.get(id)===m){held.delete(id);waitCtrl.onNoteOff(m);render();}},420);
@@ -3967,84 +4163,12 @@ function fit(){
   makeKeys();render();
 }
 function draw(){
-  const p=pen;
-  p.clearRect(0,0,width,height);
-  for(const k of keys){
-    if(k.dark)continue;
-    const edge=Math.round(k.x-unit/2);
-    if(k.m%12===0||k.m%12===5){
-      p.fillStyle='#ffffff05';p.fillRect(edge,0,unit,height);
-    }
-    p.fillStyle=k.m%12===0?'#ffffff0e':'#ffffff09';
-    p.fillRect(edge,0,1,height);
-  }
-  const ahead=track.times||lookahead===4?lookahead*Math.min(1,rate):lookahead;
-  const scale=height/ahead;
-  const yAt=t=>height-(t-position)*scale;
-  const mono=getComputedStyle(document.documentElement).getPropertyValue('--mono');
-  for(let i=Math.ceil(position);i<position+ahead;i++){
-    const inNext=i>=track.length;
-    const ph=inNext?following:track;
-    const local=inNext?i-track.length:i;
-    const meter=ph?ph.meter:track.meter;
-    const bar=local%meter===0;
-    const y=Math.round(yAt(i));
-    p.fillStyle=bar?'#ffffff25':ph&&groupStart(ph,local)?'#ffffff16':'#ffffff0b';p.fillRect(0,y,width,1);
-    if(width>480&&ph&&(i<track.length||preview.length)){
-      const index=Math.floor(local/meter);
-      p.font='11px '+mono;
-      p.textAlign='left';p.fillStyle=bar?'#c3c7cd':'#80858e';p.textBaseline='middle';
-      p.fillText(bar?pad(ph.numbers?.[index]??index+1):'·',9,y-Math.min(10,scale/2));
-    }
-  }
-  const shade=p.createLinearGradient(0,0,0,height);
-  shade.addColorStop(0,'#0b0c0e85');shade.addColorStop(1,'#10131900');
-  p.fillStyle=shade;p.fillRect(0,0,width,height);
-  if(piece.delayedEntryHint&&!enabled(0)){
-    const hint=delayedEntryText(track,following,rollNotes,position,ahead,piece.countUnit||'count');
-    if(hint){
-      p.fillStyle='#c1c3c9';p.font='13px Arial';p.textAlign='center';p.textBaseline='middle';
-      p.fillText(hint,width/2,height/2);
-    }
-  }
-  for(const n of rollNotes){
-    if(n.end<=position||n.start>position+ahead)continue;
-    const {x,dark}=lookup.get(n.m);
-    const w=unit*(dark ? .62 : .87);
-    const y=yAt(n.end)+1.5;
-    const end=yAt(n.start);
-    const h=Math.max(3,end-y-1);
-    const lit=n.start<=position;
-    const c=color[n.hand];
-    const fill=p.createLinearGradient(0,Math.max(0,y),0,Math.min(end,height));
-    fill.addColorStop(0,n.hand?'#d96c37':'#27a7a1');fill.addColorStop(1,c);
-    p.beginPath();
-    p.roundRect(x-w/2,y,w,h,Math.min(5,w*.19));
-    p.fillStyle=lit?c:fill;
-    p.fill();
-    p.strokeStyle=lit?'#fffc':'#ffffff52';p.lineWidth=.85;p.stroke();
-    if(lit){
-      const glow=p.createRadialGradient(x,height,1,x,height,unit*1.15);
-      glow.addColorStop(0,c+'77');glow.addColorStop(1,c+'00');
-      p.fillStyle=glow;p.fillRect(x-unit*1.2,height-unit*1.2,unit*2.4,unit*1.2);
-    }
-    const label=n.label;
-    const fs=Math.min(13,(w-1.25)/(label.length*.58),h-1.2);
-    if(fs>=7.5&&end>10&&height-y>10){
-      p.font=`bold ${fs}px monospace`;p.textAlign='center';p.textBaseline='middle';p.fillStyle=n.hand?'#421e0b':'#09322d';
-      p.fillText(label,x,Math.min(height-fs/2-3,end-Math.min(h/2+1,14)),w-3);
-    }
-  }
-  for(const n of visibleNotes){
-    if(n.start<=position&&n.end>position){
-      const k=lookup.get(n.m);
-      p.fillStyle=color[n.hand];p.fillRect(k.x-k.w/2,height-3,k.w,3);
-    }
-  }
-  if(waitCtrl.enabled&&waitCtrl.waiting){
-    p.fillStyle='#ff9655cc';
-    p.fillRect(0,height-2,width,2);
-  }
+  drawPianoRoll(pen,{
+    width,height,unit,keys,lookup,track,following,preview,rollNotes,visibleNotes,
+    position,lookahead,rate,piece,leftHandEnabled:enabled(0),color,
+    waitWaiting:waitCtrl.enabled&&waitCtrl.waiting,
+    monoFont:getComputedStyle(document.documentElement).getPropertyValue("--mono")
+  });
 }
 function render(){
   if(!track||!width)return;
@@ -4201,10 +4325,10 @@ function handleMidiData(data){
   if(res.event.type==='noteon'){
     if(midiMonitor&&!getPressed('mute')){
       unlock();
-      if(ctx){
-        const vel=Math.max(.35,res.event.velocity/127);
-        const dur=midiState.sustainDown?1.8:.6;
-        tone(res.event.midi,res.event.midi<57?0:1,now(),dur,master,track?.voice||piece.defaultVoice||'piano',false,vel);
+      if(audio.isReady()){
+        const vel=Math.max(0.3,Math.min(1.1,(res.event.velocity||90)/100));
+        const dur=midiState.sustainDown?1.4:0.55;
+        audio.playNote(res.event.midi,res.event.midi<57?0:1,now(),dur,track?.voice||piece.defaultVoice||'piano',false,vel,true);
       }
     }
     handleWaitNoteOn(res.event.midi);
@@ -4396,12 +4520,12 @@ function step(direction){
     dest=direction>0?stops[0]:stops.at(-1);
   }
   seek(dest);
-  if(ctx){
-    bus=ctx.createGain();bus.connect(master);
+  if(audio.isReady()){
+    audio.resetBus();
     for(const n of visibleNotes){
       if(n.start!==dest)continue;
       const remaining=(timeAt(track,n.end)-timeAt(track,dest))/rate;
-      tone(n.m,n.hand,now(),Math.min(.72,remaining),bus,track.voice);
+      audio.playNote(n.m,n.hand,now(),Math.min(.72,remaining),track.voice,false,1,false);
     }
   }
 }
@@ -4435,7 +4559,7 @@ $('mute').onclick=()=>{
   toggle('mute');const muted=getPressed('mute');
   $('mute').title=muted?'Unmute':'Mute';
   setIcon('mute',muted?'muted':'speaker');
-  if(ctx)master.gain.setTargetAtTime(muted?0:.8,now(),.007);
+  audio.setMuted(muted);
 };
 $('speed').onchange=e=>{
   rate=Number(e.target.value);speedLabel();
@@ -4610,7 +4734,7 @@ function loadPiece(savedPos){
   const glass=piece.theme==='glass';
   document.body.classList.toggle('glass',glass);
   if(!glass){
-    if(!$('stripes').hasChildNodes())drawLandscapes();
+    if(!$('stripes').hasChildNodes())drawLandscapes({fieldLines:$("fieldLines"),stripes:$("stripes"),distant:$("distant"),mills:$("mills"),near:$("near")});
     $('artwork').setAttribute('href','#'+piece.artwork);
   }
   document.title=piece.title+' • Interactive keyboard';
@@ -4869,7 +4993,7 @@ localStore.list().then(saved=>{
   if(Object.hasOwn(pieces,targetId)&&piece?.id!==targetId)loadPiece(!hash);
 }).catch(()=>{});
 new ResizeObserver(fit).observe(roll);
-
+})();
 </script>
 </body>
 </html>

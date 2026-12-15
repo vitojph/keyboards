@@ -78,6 +78,16 @@ Choose **Import** in the header to practice your own `.mid`, `.musicxml`, `.xml`
 - **Hand mapping & phrase chunking:** Assign left and right hands automatically from MusicXML staves, multi-track MIDI registers, a custom pitch split point (default `C4`), or explicit track/staff selection, and slice scores into 2-, 4-, 8-, or 16-bar practice phrases.
 - **Authorized MIDI export:** Choose **Export MIDI** to download a Standard MIDI File (`.mid`) with separate Right Hand and Left Hand tracks for your locally imported scores (or any piece with verified export rights). MIDI export is disabled for the built-in copyrighted arrangements.
 
+## Development & offline build
+
+Source code lives in modular ES modules under `src/`:
+
+- `src/scores/`: built-in pieces (`etude-16.mjs`, `industrial-revolution.mjs`, `oxygene.mjs`, `equinoxe.mjs`, `magnetic-fields.mjs`, `souvenir-de-chine.mjs`, `rendez-vous.mjs`, `index.mjs`)
+- `src/engine/`: score DSL (`dsl.mjs`), timing & key range (`timing.mjs`), Web Audio synthesis (`synth.mjs`), Canvas piano roll (`piano-roll.mjs`), local MIDI/MusicXML import & export (`score-io.mjs`), and Web MIDI / Wait Mode / practice store (`midi-practice.mjs`)
+- `src/ui/app.mjs`, `src/styles/app.css`, `src/template.html`: UI controller, stylesheet, and standalone HTML shell
+
+Run `npm run build` (`node scripts/build.mjs`) to bundle `src/` into the zero-dependency offline `index.html`, and `npm run build:check` to verify byte-for-byte bundle parity.
+
 ## Score checks
 
-Run `npm test` (or `node --test tests/scores.test.mjs tests/score-io.test.mjs tests/midi-practice.test.mjs`) to check the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, authorized MIDI export, Web MIDI input, Wait Mode, CC64 sustain tracking, localStorage practice state, and browser guidance. The tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.
+Run `npm test` to run the ES-module test suite covering the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, authorized MIDI export, Web MIDI input, Wait Mode, CC64 sustain tracking, localStorage practice state, browser guidance, and standalone bundle parity. The build script and tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.

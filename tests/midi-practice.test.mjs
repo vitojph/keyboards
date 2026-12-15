@@ -1,34 +1,17 @@
 import { strict as assert } from 'node:assert'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { runInNewContext } from 'node:vm'
-
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
-const scoresMatch = html.match(/<script id="scores">([\s\S]*?)<\/script>/)
-const midiMatch = html.match(/<script id="midi-practice">([\s\S]*?)<\/script>/)
-assert.ok(scoresMatch, 'index.html must contain <script id="scores">')
-assert.ok(midiMatch, 'index.html must contain <script id="midi-practice">')
-
-const env = runInNewContext(
-  scoresMatch[1] + '\n' + midiMatch[1] + '\n' +
-  '({ pieces, MIDI_STORAGE_KEY, VALID_PRACTICE_RATES, MIDI_BROWSER_MATRIX, ' +
-  'isMidiSecureContext, getMidiEnvironmentStatus, parseMidiMessage, ' +
-  'createMidiInputState, createWaitController, createMidiManager, createPracticeStore })',
-  {}
-)
-
-const {
-  pieces,
-  MIDI_STORAGE_KEY,
+import {
   MIDI_BROWSER_MATRIX,
-  isMidiSecureContext,
-  getMidiEnvironmentStatus,
-  parseMidiMessage,
+  MIDI_STORAGE_KEY,
   createMidiInputState,
-  createWaitController,
   createMidiManager,
-  createPracticeStore
-} = env
+  createPracticeStore,
+  createWaitController,
+  getMidiEnvironmentStatus,
+  isMidiSecureContext,
+  parseMidiMessage
+} from '../src/engine/midi-practice.mjs'
+import { pieces } from '../src/scores/index.mjs'
 
 const plain = value => structuredClone(value)
 
