@@ -49,6 +49,14 @@ Play a note when it reaches the keyboard. Bright keys show new notes. Dimmer key
 | L      | Loop the phrase                            |
 | M      | Toggle the metronome                       |
 
+## Local MIDI & MusicXML import
+
+Choose **Import** in the header to practice your own `.mid`, `.musicxml`, `.xml`, or `.mxl` scores privately in the browser:
+
+- **Zero uploads:** Files are parsed client-side and stored only in your browser's `IndexedDB` (`Local library`). Nothing is ever sent to a server or committed to Git.
+- **Hand mapping & phrase chunking:** Assign left and right hands automatically from MusicXML staves, multi-track MIDI registers, a custom pitch split point (default `C4`), or explicit track/staff selection, and slice scores into 2-, 4-, 8-, or 16-bar practice phrases.
+- **Authorized MIDI export:** Choose **Export MIDI** to download a Standard MIDI File (`.mid`) with separate Right Hand and Left Hand tracks for your locally imported scores (or any piece with verified export rights). MIDI export is disabled for the built-in copyrighted arrangements.
+
 ## Score checks
 
-Run `npm test` (or `node tests/scores.test.mjs`) to check the themes, recording times, bar order, hand assignments, metadata and note ranges. The tests use only Node.js built-in modules. Run `npm run serve` to serve the page locally over `127.0.0.1`.
+Run `npm test` (or `node --test tests/scores.test.mjs tests/score-io.test.mjs`) to check the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, and authorized MIDI export. The tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.
