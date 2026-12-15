@@ -1,3 +1,4 @@
+import { enrichPiecePracticeData } from "../engine/practice-ergonomics.mjs";
 import { etude16 } from "./etude-16.mjs";
 import { industrialRevolution, industrialHighlights } from "./industrial-revolution.mjs";
 import { oxygene2, oxygene4 } from "./oxygene.mjs";
@@ -101,5 +102,9 @@ const pieces={
     highlights:industrialHighlights
   })
 };
+
+for (const entry of Object.values(pieces)) {
+  enrichPiecePracticeData(entry);
+}
 
 export { etude16, industrialRevolution, industrialHighlights, jarre, pieces };

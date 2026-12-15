@@ -172,6 +172,7 @@
     <div class="phraseRow">
       <div class="phraseTitle">
         <span class="index" id="index"></span>
+        <span class="dynamicBadge" id="dynamicBadge" title="Phrase dynamic marking" hidden></span>
         <span class="milestoneBadge" id="milestoneBadge" hidden></span>
         <label class="field"><span id="title"></span><svg class="ico"><use href="#chev"/></svg><select id="phrases" aria-label="Choose a phrase"></select></label>
       </div>
@@ -200,9 +201,35 @@
         </select>
       </label></div>
       <div class="sound">
-        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="CC64 sustain pedal status" hidden>Pedal</span>
+        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="Sustain pedal status (score or CC64)" hidden>Pedal</span>
         <button class="tool" id="metronome" title="Metronome (M)" aria-label="Metronome" aria-pressed="false"><svg class="ico"><use href="#click"/></svg></button>
         <button class="tool" id="mute" title="Mute" aria-label="Mute" aria-pressed="false"><svg class="ico"><use href="#speaker"/></svg></button>
+      </div>
+    </div>
+    <div class="practiceBar" role="toolbar" aria-label="Practice ergonomics">
+      <div class="practiceGroup">
+        <button type="button" class="practicePill" id="countIn" aria-pressed="false" title="1-bar count-in before Play (C)">Count-in</button>
+        <div class="abGroup" role="group" aria-label="A–B bar loop">
+          <span class="abLabel">A–B</span>
+          <select id="loopStart" class="abSelect" aria-label="Loop start bar A" title="Loop start bar (A)"></select>
+          <span class="abDash" aria-hidden="true">–</span>
+          <select id="loopEnd" class="abSelect" aria-label="Loop end bar B" title="Loop end bar (B)"></select>
+          <button type="button" class="abClear" id="clearAB" title="Reset A–B loop to full phrase" hidden>Reset</button>
+        </div>
+        <div class="rampGroup" role="group" aria-label="Progressive tempo ramp">
+          <button type="button" class="practicePill" id="tempoRamp" aria-pressed="false" title="Increase speed by +5% after each clean loop">Ramp +5%</button>
+          <select id="rampTarget" class="abSelect" aria-label="Tempo ramp target speed" title="Tempo ramp target speed">
+            <option value="0.75">→ 0.75×</option>
+            <option value="0.9">→ 0.9×</option>
+            <option value="1" selected>→ 1×</option>
+            <option value="1.25">→ 1.25×</option>
+          </select>
+        </div>
+      </div>
+      <div class="practiceGroup">
+        <button type="button" class="practicePill" id="showFingering" aria-pressed="true" title="Show suggested finger numbers (1–5) on notes">Fingering</button>
+        <button type="button" class="practicePill" id="showChords" aria-pressed="true" title="Show chord symbols above the piano roll">Chords</button>
+        <button type="button" class="practicePill" id="pedalSound" aria-pressed="true" title="Model sustain pedal damper resonance during playback">Pedal sound</button>
       </div>
     </div>
     <div class="caption">
@@ -211,7 +238,7 @@
     </div>
   </section>
   <section class="readout" aria-label="Current position and notes">
-    <div><span id="beatLabel">Bar · Beat</span><b id="beat"></b></div>
+    <div><span id="beatLabel">Bar · Beat</span><b id="beat"></b><span class="chordPill" id="chordReadout" hidden></span></div>
     <div class="left"><span>Left hand</span><b id="lh"></b></div>
     <div class="right"><span>Right hand</span><b id="rh"></b></div>
   </section>
@@ -239,6 +266,7 @@
   <p><strong>Practice one hand.</strong> Tap a hand to turn it off. Choose 0.5× speed and turn on the loop to repeat a phrase. With the loop off, playback continues through the piece. Tap any piano key to hear it.</p>
   <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. W toggles Wait Mode. Home restarts the phrase.</p>
   <p><strong>MIDI keyboard &amp; Wait Mode.</strong> Open <strong>MIDI</strong> to connect a USB or Bluetooth keyboard, highlight live keys, and view CC64 sustain feedback. Press <strong>W</strong> for Wait Mode to pause until you play each chord; practice state and milestones save locally. Web MIDI works in Chrome, Edge, and Firefox (108+) over HTTPS or localhost; Safari/iOS needs a CoreMIDI extension or Web MIDI browser.</p>
+  <p><strong>Practice tools.</strong> Turn on <strong>Count-in</strong> (<strong>C</strong>) for a 1-bar click before playing. Pick <strong>A–B</strong> bars to loop part of a long phrase (or press <strong>[</strong> and <strong>]</strong>). Enable <strong>Ramp +5%</strong> with Loop to raise speed automatically after each clean pass. Toggle <strong>Fingering</strong> (1–5), <strong>Chords</strong>, and <strong>Pedal sound</strong> in the practice bar.</p>
   <p id="guideSound"></p>
 </dialog>
 <dialog id="importDialog" aria-labelledby="importTitle">

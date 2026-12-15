@@ -101,6 +101,8 @@ function buildEtude(){
   };
   // Starting bar and relative level for each dynamic marking.
   const dynamics=[[1,.74],[27,.84],[36,1],[44,.91],[62,.74],[89,.55],[93,.42]];
+  // Explicit sustain pedal bars (in printed bar numbers) where the damper holds high octaves or ringing harmonies.
+  const pedalBars=new Set([5,18,19,27,28,29,30,53,54,55,56,57,59,79,81,87,88,91,92,95]);
   const sections=[];
   let at=5.1;
   function section(name){
@@ -109,17 +111,20 @@ function buildEtude(){
   function passage(first,title,tip,last=first+3,count=4){
     const numbers=Array.from({length:count},(_,i)=>i===count-1?last:first+i);
     const bpm=first>=36&&first<=43?96:92;
-    const times=[0],notes=[];
+    const times=[0],notes=[],pedals=[];
     numbers.forEach((number,i)=>{
       for(const duration of slowing[number]||Array(7).fill(30/bpm))times.push(times.at(-1)+duration);
       const level=dynamics.findLast(([start])=>start<=number)[1];
       for(const n of score[number]){
         notes.push({...n,start:i*7+n.start,end:i*7+n.end,level});
       }
+      if(pedalBars.has(number)){
+        pedals.push({start:i*7,end:(i+1)*7});
+      }
     });
     const resolved=resolveOverlaps(notes);
     const range=last===first+count-1?`${first}–${last}`:`${first}–${last-2}, ${last}`;
-    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
+    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,pedals,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
     at+=times.at(-1);
   }
   section('Opening');

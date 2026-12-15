@@ -45,10 +45,22 @@ Play a note when it reaches the keyboard. Bright keys show new notes. Dimmer key
 | ------ | ------------------------------------------ |
 | Space  | Play or pause                              |
 | ← or → | Step to the previous or next note or chord |
-| Home   | Restart the phrase                         |
+| Home   | Restart the phrase (or bar A)              |
 | L      | Loop the phrase                            |
 | M      | Toggle the metronome                       |
 | W      | Toggle Wait Mode                           |
+| C      | Toggle 1-bar count-in                      |
+| [ or ] | Set A–B loop start or end to current bar   |
+
+## Practice ergonomics
+
+The practice bar below the transport adds piano-focused practice tools for both Philip Glass and Jean-Michel Jarre pieces:
+
+- **1-bar count-in (`C`):** Plays one full bar of accented clicks (including 7/8 `3 + 2 + 2` grouping in _Étude No. 16_) with an on-roll countdown before playback starts.
+- **Custom A–B bar loops (`[` / `]`):** Select start bar **A** and end bar **B** to loop a difficult slice inside long phrases, with amber loop markers on the piano roll and seek bar.
+- **Progressive tempo ramp:** Turn on **Ramp +5%** with Loop to step playback speed up by `+5%` after each clean loop until reaching your chosen target (`0.75×`, `0.9×`, `1×`, or `1.25×`).
+- **Sustain pedal lane & damper sound:** Passages with sustain pedal markings display a dedicated sky-blue `Ped` lane on the piano roll and model damper sustain in the Web Audio synthesizer (toggleable with **Pedal sound**).
+- **Fingering, dynamics & chord overlays:** Toggle suggested finger numbers (`1`–`5`) on notes and readout (**Fingering**), view per-phrase dynamic markings (`pp`–`ff`) that shape synth volume and brightness, and display harmonic chord symbols above the roll and in the readout (**Chords**).
 
 ## MIDI keyboard, Wait Mode & saved progress
 
@@ -83,7 +95,7 @@ Choose **Import** in the header to practice your own `.mid`, `.musicxml`, `.xml`
 Source code lives in modular ES modules under `src/`:
 
 - `src/scores/`: built-in pieces (`etude-16.mjs`, `industrial-revolution.mjs`, `oxygene.mjs`, `equinoxe.mjs`, `magnetic-fields.mjs`, `souvenir-de-chine.mjs`, `rendez-vous.mjs`, `index.mjs`)
-- `src/engine/`: score DSL (`dsl.mjs`), timing & key range (`timing.mjs`), Web Audio synthesis (`synth.mjs`), Canvas piano roll (`piano-roll.mjs`), local MIDI/MusicXML import & export (`score-io.mjs`), and Web MIDI / Wait Mode / practice store (`midi-practice.mjs`)
+- `src/engine/`: score DSL (`dsl.mjs`), timing & key range (`timing.mjs`), Web Audio synthesis (`synth.mjs`), Canvas piano roll (`piano-roll.mjs`), local MIDI/MusicXML import & export (`score-io.mjs`), Web MIDI / Wait Mode / practice store (`midi-practice.mjs`), and practice ergonomics (`practice-ergonomics.mjs`)
 - `src/ui/app.mjs`, `src/styles/app.css`, `src/template.html`: UI controller, stylesheet, and standalone HTML shell
 
 Run `npm run build` (`node scripts/build.mjs`) to bundle `src/` into the zero-dependency offline `index.html`, and `npm run build:check` to verify byte-for-byte bundle parity.

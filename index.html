@@ -88,9 +88,11 @@ select option{font:15px/1.4 Arial,sans-serif;background:#222428;color:#eee}
 .progress{flex:1;gap:15px}
 .counter {gap:8px;font:13px var(--mono);color:#b2b5bc;white-space:nowrap}
 #elapsed{color:#f4f2ed}
-#seek{--pos:0%;margin:0;appearance:none;background:none;height:32px;flex:1;width:100%;min-width:50px;accent-color:var(--r)}
+#seek{--pos:0%;--ab-a:0%;--ab-b:100%;margin:0;appearance:none;background:none;height:32px;flex:1;width:100%;min-width:50px;accent-color:var(--r)}
 #seek::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--r) var(--pos),#484b51 var(--pos))}
 #seek::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--r) var(--pos),#484b51 var(--pos))}
+#seek.ab-active::-webkit-slider-runnable-track{background:linear-gradient(to right,#383b41 var(--ab-a),#f59e0b88 var(--ab-a),#f59e0b88 var(--ab-b),#383b41 var(--ab-b))}
+#seek.ab-active::-moz-range-track{background:linear-gradient(to right,#383b41 var(--ab-a),#f59e0b88 var(--ab-a),#f59e0b88 var(--ab-b),#383b41 var(--ab-b))}
 #seek::-webkit-slider-thumb{appearance:none;border-radius:50%;background:var(--r);height:13px;width:13px;margin-top:-4px}
 #seek::-moz-range-thumb{border:0;border-radius:50%;background:var(--r);height:13px;width:13px}
 .speed{gap:18px;white-space:nowrap}
@@ -297,10 +299,16 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   .glass header{height:clamp(130px,18vh,210px)}
 }
 @media(max-height:850px) and (min-width:791px){
-  .glass main{padding-block:3px}.glass header{height:130px}.glass h1{font-size:58px}
-  .glass nav button{height:50px}.glass .instrument{margin-top:12px}
-  .glass .phraseRow,.glass .transport,.glass .caption{padding-block:11px}
-  .glass .readout{margin:11px 0}.glass footer{margin-top:10px;padding-top:5px}
+  .glass main{padding-block:3px}.glass header{height:112px}.glass h1{font-size:52px;margin-block:6px 5px}
+  .glass nav button{height:46px}.glass .instrument{margin-top:10px}
+  .glass .phraseRow,.glass .transport,.glass .caption{padding-block:9px}
+  .glass #roll{height:21vh;min-height:145px}.glass #keys{height:14.5vh;min-height:110px}
+  .glass .readout{margin:9px 0}.glass footer{margin-top:8px;padding-top:5px}
+  body:not(.glass) header{height:122px}body:not(.glass) h1{font-size:min(54px,5vw);margin:6px 0 8px}
+  body:not(.glass) nav button{height:48px}body:not(.glass) .instrument{margin-top:11px}
+  body:not(.glass) .phraseRow,body:not(.glass) .transport,body:not(.glass) .caption{padding-block:10px}
+  body:not(.glass) #roll{height:21vh;min-height:145px}body:not(.glass) #keys{height:14.5vh;min-height:110px}
+  body:not(.glass) .readout{margin:9px 0}body:not(.glass) footer{margin-top:8px;padding-top:5px}
 }
 @media(max-height:760px) and (min-width:791px){
   .glass header{height:116px}.glass h1{font-size:51px;margin-block:6px 5px}
@@ -382,6 +390,37 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
 }
 @media(max-height:520px) and (max-width:510px) and (orientation:landscape){
   header h1{display:none}
+}
+
+.dynamicBadge{font:italic 700 13px Georgia,'Times New Roman',serif;color:#ffd5b3;background:#2b221c;border:1px solid #634431;border-radius:6px;padding:3px 8px;white-space:nowrap;flex-shrink:0}
+.dynamicBadge[hidden]{display:none}
+.chordPill{margin-left:auto;font:600 13px var(--mono);color:#ffd5b3;background:#25201c;border:1px solid #593e2d;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.chordPill[hidden]{display:none}
+.practiceBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:9px var(--pad);border-top:1px solid #2b2d32;background:#16181b;font-size:12px}
+.practiceGroup{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.practicePill{height:27px;padding:0 10px;border-radius:6px;border:1px solid #393b41;background:#212327;color:#c3c6cd;font-size:12px;font-weight:600;white-space:nowrap}
+.practicePill:hover{border-color:#5a5d66;color:#fff;background:#2a2d33}
+.practicePill[aria-pressed=true]{color:#ffd5b3;border-color:#9a572c;background:#32241c}
+.abGroup,.rampGroup{display:inline-flex;align-items:center;gap:5px;padding:0 6px;height:27px;border-radius:6px;border:1px solid #32353b;background:#1c1e22}
+.rampGroup{padding:0;border:0;background:none;gap:4px}
+.abLabel{font:600 11px var(--mono);color:#9ca0a8;letter-spacing:.04em}
+.abDash{color:#6f737c}
+.abSelect{height:23px;padding:0 6px;border-radius:5px;border:1px solid #3c3f46;background:#24262b;color:#e6e7eb;font:12px var(--mono)}
+.rampGroup .abSelect{height:27px}
+.abSelect:hover{border-color:var(--r)}
+.abClear{height:21px;padding:0 6px;border-radius:4px;border:1px solid #6b4e1e;background:#302514;color:#fcd34d;font:600 11px var(--mono)}
+.abClear:hover{background:#423218;color:#fef08a}
+.abClear[hidden]{display:none}
+@media(max-height:850px) and (min-width:791px){
+  .practiceBar{padding-block:6px}
+}
+@media(max-width:790px){
+  .practiceBar{padding:7px 14px;gap:6px 10px}
+}
+@media(max-width:580px){
+  .practiceBar{padding:6px 10px;gap:6px}
+  .practicePill{height:25px;padding:0 8px;font-size:11px}
+  .abGroup{height:25px}.abSelect{height:21px;font-size:11px}.rampGroup .abSelect{height:25px}
 }
 </style>
 </head>
@@ -548,6 +587,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
     <div class="phraseRow">
       <div class="phraseTitle">
         <span class="index" id="index"></span>
+        <span class="dynamicBadge" id="dynamicBadge" title="Phrase dynamic marking" hidden></span>
         <span class="milestoneBadge" id="milestoneBadge" hidden></span>
         <label class="field"><span id="title"></span><svg class="ico"><use href="#chev"/></svg><select id="phrases" aria-label="Choose a phrase"></select></label>
       </div>
@@ -576,9 +616,35 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
         </select>
       </label></div>
       <div class="sound">
-        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="CC64 sustain pedal status" hidden>Pedal</span>
+        <span id="sustainBadge" class="sustainBadge" role="status" aria-live="polite" title="Sustain pedal status (score or CC64)" hidden>Pedal</span>
         <button class="tool" id="metronome" title="Metronome (M)" aria-label="Metronome" aria-pressed="false"><svg class="ico"><use href="#click"/></svg></button>
         <button class="tool" id="mute" title="Mute" aria-label="Mute" aria-pressed="false"><svg class="ico"><use href="#speaker"/></svg></button>
+      </div>
+    </div>
+    <div class="practiceBar" role="toolbar" aria-label="Practice ergonomics">
+      <div class="practiceGroup">
+        <button type="button" class="practicePill" id="countIn" aria-pressed="false" title="1-bar count-in before Play (C)">Count-in</button>
+        <div class="abGroup" role="group" aria-label="A–B bar loop">
+          <span class="abLabel">A–B</span>
+          <select id="loopStart" class="abSelect" aria-label="Loop start bar A" title="Loop start bar (A)"></select>
+          <span class="abDash" aria-hidden="true">–</span>
+          <select id="loopEnd" class="abSelect" aria-label="Loop end bar B" title="Loop end bar (B)"></select>
+          <button type="button" class="abClear" id="clearAB" title="Reset A–B loop to full phrase" hidden>Reset</button>
+        </div>
+        <div class="rampGroup" role="group" aria-label="Progressive tempo ramp">
+          <button type="button" class="practicePill" id="tempoRamp" aria-pressed="false" title="Increase speed by +5% after each clean loop">Ramp +5%</button>
+          <select id="rampTarget" class="abSelect" aria-label="Tempo ramp target speed" title="Tempo ramp target speed">
+            <option value="0.75">→ 0.75×</option>
+            <option value="0.9">→ 0.9×</option>
+            <option value="1" selected>→ 1×</option>
+            <option value="1.25">→ 1.25×</option>
+          </select>
+        </div>
+      </div>
+      <div class="practiceGroup">
+        <button type="button" class="practicePill" id="showFingering" aria-pressed="true" title="Show suggested finger numbers (1–5) on notes">Fingering</button>
+        <button type="button" class="practicePill" id="showChords" aria-pressed="true" title="Show chord symbols above the piano roll">Chords</button>
+        <button type="button" class="practicePill" id="pedalSound" aria-pressed="true" title="Model sustain pedal damper resonance during playback">Pedal sound</button>
       </div>
     </div>
     <div class="caption">
@@ -587,7 +653,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
     </div>
   </section>
   <section class="readout" aria-label="Current position and notes">
-    <div><span id="beatLabel">Bar · Beat</span><b id="beat"></b></div>
+    <div><span id="beatLabel">Bar · Beat</span><b id="beat"></b><span class="chordPill" id="chordReadout" hidden></span></div>
     <div class="left"><span>Left hand</span><b id="lh"></b></div>
     <div class="right"><span>Right hand</span><b id="rh"></b></div>
   </section>
@@ -615,6 +681,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   <p><strong>Practice one hand.</strong> Tap a hand to turn it off. Choose 0.5× speed and turn on the loop to repeat a phrase. With the loop off, playback continues through the piece. Tap any piano key to hear it.</p>
   <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. W toggles Wait Mode. Home restarts the phrase.</p>
   <p><strong>MIDI keyboard &amp; Wait Mode.</strong> Open <strong>MIDI</strong> to connect a USB or Bluetooth keyboard, highlight live keys, and view CC64 sustain feedback. Press <strong>W</strong> for Wait Mode to pause until you play each chord; practice state and milestones save locally. Web MIDI works in Chrome, Edge, and Firefox (108+) over HTTPS or localhost; Safari/iOS needs a CoreMIDI extension or Web MIDI browser.</p>
+  <p><strong>Practice tools.</strong> Turn on <strong>Count-in</strong> (<strong>C</strong>) for a 1-bar click before playing. Pick <strong>A–B</strong> bars to loop part of a long phrase (or press <strong>[</strong> and <strong>]</strong>). Enable <strong>Ramp +5%</strong> with Loop to raise speed automatically after each clean pass. Toggle <strong>Fingering</strong> (1–5), <strong>Chords</strong>, and <strong>Pedal sound</strong> in the practice bar.</p>
   <p id="guideSound"></p>
 </dialog>
 <dialog id="importDialog" aria-labelledby="importTitle">
@@ -1945,6 +2012,11 @@ function createLocalScoreStore(idbFactory){
 // --- src/engine/midi-practice.mjs ---
 const MIDI_STORAGE_KEY='keyboards.practice.v1';
 const VALID_PRACTICE_RATES=[0.25,0.5,0.75,0.9,1,1.25];
+function isValidPracticeRate(v){
+  const n=Number(v);
+  if(!Number.isFinite(n)||n<0.25||n>1.25)return false;
+  return Math.abs(Math.round(n*20)/20-n)<1e-6;
+}
 const MIDI_BROWSER_MATRIX=[
   {browser:'Chrome (Desktop 43+, Android 43+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
   {browser:'Edge (Desktop 79+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
@@ -2280,6 +2352,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     waitMode:false,
     midiMonitor:true,
     midiInputId:'',
+    countIn:false,
+    tempoRamp:false,
+    rampStep:0.05,
+    rampTarget:1,
+    showFingering:true,
+    showChords:true,
+    pedalSound:true,
     milestones:{}
   });
 
@@ -2287,7 +2366,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     if(!raw||typeof raw!=='object')return null;
     const completions=Math.max(0,Math.floor(Number(raw.completions)||0));
     const waitCompletions=Math.max(0,Math.floor(Number(raw.waitCompletions)||0));
-    const bestRate=VALID_PRACTICE_RATES.includes(Number(raw.bestRate))?Number(raw.bestRate):0;
+    const bestRate=isValidPracticeRate(raw.bestRate)?Number(raw.bestRate):0;
     const lastPracticed=Math.max(0,Math.floor(Number(raw.lastPracticed)||0));
     if(!completions&&!waitCompletions)return null;
     return {completions,waitCompletions,bestRate,lastPracticed};
@@ -2304,7 +2383,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof parsed.lastPiece==='string'&&parsed.lastPiece.trim())base.lastPiece=parsed.lastPiece.trim();
       if(Number.isInteger(parsed.chapter)&&parsed.chapter>=0)base.chapter=parsed.chapter;
       if(Number.isInteger(parsed.part)&&parsed.part>=0)base.part=parsed.part;
-      if(VALID_PRACTICE_RATES.includes(Number(parsed.rate)))base.rate=Number(parsed.rate);
+      if(isValidPracticeRate(parsed.rate))base.rate=Number(parsed.rate);
       if(typeof parsed.left==='boolean')base.left=parsed.left;
       if(typeof parsed.right==='boolean')base.right=parsed.right;
       if(!base.left&&!base.right)base.right=true;
@@ -2313,6 +2392,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof parsed.waitMode==='boolean')base.waitMode=parsed.waitMode;
       if(typeof parsed.midiMonitor==='boolean')base.midiMonitor=parsed.midiMonitor;
       if(typeof parsed.midiInputId==='string')base.midiInputId=parsed.midiInputId;
+      if(typeof parsed.countIn==='boolean')base.countIn=parsed.countIn;
+      if(typeof parsed.tempoRamp==='boolean')base.tempoRamp=parsed.tempoRamp;
+      if(parsed.rampStep===0.05||parsed.rampStep===0.1)base.rampStep=parsed.rampStep;
+      if(isValidPracticeRate(parsed.rampTarget))base.rampTarget=Number(parsed.rampTarget);
+      if(typeof parsed.showFingering==='boolean')base.showFingering=parsed.showFingering;
+      if(typeof parsed.showChords==='boolean')base.showChords=parsed.showChords;
+      if(typeof parsed.pedalSound==='boolean')base.pedalSound=parsed.pedalSound;
       if(parsed.milestones&&typeof parsed.milestones==='object'){
         for(const [k,v] of Object.entries(parsed.milestones)){
           const clean=sanitizeMilestone(v);
@@ -2354,7 +2440,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof patch.lastPiece==='string'&&patch.lastPiece.trim())state.lastPiece=patch.lastPiece.trim();
       if(Number.isInteger(patch.chapter)&&patch.chapter>=0)state.chapter=patch.chapter;
       if(Number.isInteger(patch.part)&&patch.part>=0)state.part=patch.part;
-      if(VALID_PRACTICE_RATES.includes(Number(patch.rate)))state.rate=Number(patch.rate);
+      if(isValidPracticeRate(patch.rate))state.rate=Number(patch.rate);
       if(typeof patch.left==='boolean')state.left=patch.left;
       if(typeof patch.right==='boolean')state.right=patch.right;
       if(!state.left&&!state.right)state.right=true;
@@ -2363,6 +2449,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof patch.waitMode==='boolean')state.waitMode=patch.waitMode;
       if(typeof patch.midiMonitor==='boolean')state.midiMonitor=patch.midiMonitor;
       if(typeof patch.midiInputId==='string')state.midiInputId=patch.midiInputId;
+      if(typeof patch.countIn==='boolean')state.countIn=patch.countIn;
+      if(typeof patch.tempoRamp==='boolean')state.tempoRamp=patch.tempoRamp;
+      if(patch.rampStep===0.05||patch.rampStep===0.1)state.rampStep=patch.rampStep;
+      if(isValidPracticeRate(patch.rampTarget))state.rampTarget=Number(patch.rampTarget);
+      if(typeof patch.showFingering==='boolean')state.showFingering=patch.showFingering;
+      if(typeof patch.showChords==='boolean')state.showChords=patch.showChords;
+      if(typeof patch.pedalSound==='boolean')state.pedalSound=patch.pedalSound;
       persist();
       return this.getState();
     },
@@ -2374,7 +2467,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     recordCompletion(pieceId,chapter,part,{rate=1,waitMode=false,timestamp=Date.now()}={}){
       const key=milestoneKey(pieceId,chapter,part);
       const prev=state.milestones[key]||{completions:0,waitCompletions:0,bestRate:0,lastPracticed:0};
-      const cleanRate=VALID_PRACTICE_RATES.includes(Number(rate))?Number(rate):1;
+      const cleanRate=isValidPracticeRate(rate)?Number(rate):1;
       const next={
         completions:prev.completions+1,
         waitCompletions:prev.waitCompletions+(waitMode?1:0),
@@ -2406,13 +2499,14 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
 // --- src/engine/synth.mjs ---
 // Web Audio synthesizer for piano, Jarre synth patches, and metronome clicks.
 
-function piano(ctx, m, h, start, duration, destination, level) {
+function piano(ctx, m, h, start, duration, destination, level, pedalExtra = 0) {
   const freq = 440 * 2 ** ((m - 69) / 12);
   const volume = level * (h ? 0.118 : 0.092) * Math.min(1, Math.sqrt(700 / freq));
-  const decay = Math.min(2.8, 1.25 * Math.sqrt(330 / freq));
+  const pedaled = pedalExtra > 0.01;
+  const decay = Math.min(pedaled ? 4.2 : 2.8, (pedaled ? 1.65 : 1.25) * Math.sqrt(330 / freq));
   const release = ctx.createGain();
-  const lift = start + Math.max(0.05, duration - 0.02);
-  release.gain.setTargetAtTime(0, lift, 0.085);
+  const lift = start + Math.max(0.05, duration + Math.max(0, pedalExtra) - 0.02);
+  release.gain.setTargetAtTime(0, lift, pedaled ? 0.135 : 0.085);
   release.connect(destination);
   const partials = m < 48
     ? [0.68, 0.72, 0.48, 0.23, 0.16, 0.08, 0.08, 0.055]
@@ -2423,22 +2517,23 @@ function piano(ctx, m, h, start, duration, destination, level) {
     osc.frequency.value = f;
     g.gain.setValueAtTime(0, start);
     g.gain.linearRampToValueAtTime(amp * volume, start + 0.005);
-    g.gain.setTargetAtTime(amp * volume * 0.53, start + 0.005, 0.065);
+    g.gain.setTargetAtTime(amp * volume * (pedaled ? 0.6 : 0.53), start + 0.005, 0.065);
     g.gain.setTargetAtTime(0, start + 0.12, life);
     osc.connect(g).connect(release);
     osc.start(start);
-    osc.stop(lift + 0.6);
+    osc.stop(lift + (pedaled ? 0.85 : 0.6));
   }
   partials.forEach((amp, i) => {
     const k = i + 1;
     string(freq * k * Math.sqrt(1 + 0.0002 * (k * k - 1)), amp, decay / (1 + i * 0.65));
   });
-  if (m >= 40) string(freq * 1.0013, 0.29, decay * 0.93);
+  if (m >= 40) string(freq * 1.0013, pedaled ? 0.34 : 0.29, decay * 0.93);
 }
 
-function tone(ctx, m, h, start, duration, destination, voice, accent = false, dynamics = 1) {
+function tone(ctx, m, h, start, duration, destination, voice, accent = false, dynamics = 1, pedalExtra = 0) {
   if (!ctx || !destination) return;
-  if (voice === 'piano') return piano(ctx, m, h, start, duration, destination, dynamics * (accent ? 1.12 : 1));
+  const dyn = Math.max(0.3, Math.min(1.25, Number(dynamics) || 1));
+  if (voice === 'piano') return piano(ctx, m, h, start, duration, destination, dyn * (accent ? 1.12 : 1), pedalExtra);
   const bass = h === 0;
   const bell = !bass && voice === 'bell';
   const brass = !bass && voice === 'brass';
@@ -2446,9 +2541,9 @@ function tone(ctx, m, h, start, duration, destination, voice, accent = false, dy
   const strings = !bass && (voice === 'strings' || voice === 'pad');
   const freq = 440 * 2 ** ((m - 69) / 12);
   const env = ctx.createGain();
-  const length = Math.max(0.045, duration - 0.014);
+  const length = Math.max(0.045, duration + Math.max(0, pedalExtra) - 0.014);
   const attack = Math.min(length * 0.23, bass ? 0.009 : bell ? 0.005 : strings ? 0.066 : 0.018);
-  const level = (accent ? 1.09 : 0.92) * (bass ? 0.185 : bell ? 0.137 : solo ? 0.118 : 0.093) * Math.min(1, Math.sqrt(850 / freq));
+  const level = dyn * (accent ? 1.09 : 0.92) * (bass ? 0.185 : bell ? 0.137 : solo ? 0.118 : 0.093) * Math.min(1, Math.sqrt(850 / freq));
   env.gain.setValueAtTime(0.0001, start);
   env.gain.linearRampToValueAtTime(level, start + attack);
   const sustain = bell ? 0.28 : bass ? 0.64 : brass ? 0.61 : 0.84;
@@ -2463,8 +2558,9 @@ function tone(ctx, m, h, start, duration, destination, voice, accent = false, dy
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = 0.65;
-  filter.frequency.setValueAtTime(Math.min(9500, freq * (bass ? 9 : bell ? 7 : brass ? 8 : 5)), start);
-  filter.frequency.setTargetAtTime(Math.min(6200, freq * (bass ? 3.4 : brass ? 3 : solo ? 4 : 2.6)), start + attack, 0.17);
+  const bright = 0.78 + 0.26 * dyn;
+  filter.frequency.setValueAtTime(Math.min(9500, freq * (bass ? 9 : bell ? 7 : brass ? 8 : 5) * bright), start);
+  filter.frequency.setTargetAtTime(Math.min(6200, freq * (bass ? 3.4 : brass ? 3 : solo ? 4 : 2.6) * bright), start + attack, 0.17);
   filter.connect(env);
   let vibrato;
   if (solo && length > 0.28) {
@@ -2549,11 +2645,11 @@ function createAudioEngine({ getMuted = () => false, onUnavailable = () => {} } 
     if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.8, now(), 0.007);
   }
 
-  function playNote(m, h, start, duration, voice, accent = false, dynamics = 1, toMaster = false) {
+  function playNote(m, h, start, duration, voice, accent = false, dynamics = 1, toMaster = false, pedalExtra = 0) {
     if (!ctx) return;
     const dest = toMaster ? master : bus;
     if (!dest) return;
-    tone(ctx, m, h, start, duration, dest, voice, accent, dynamics);
+    tone(ctx, m, h, start, duration, dest, voice, accent, dynamics, pedalExtra);
   }
 
   function playTick(at, downbeat, accent) {
@@ -2649,7 +2745,14 @@ function drawPianoRoll(p, {
   leftHandEnabled,
   color,
   waitWaiting,
-  monoFont
+  monoFont,
+  loopRange = null,
+  showFingering = false,
+  showChords = false,
+  rollPedals = [],
+  rollChords = [],
+  countIn = null,
+  midiSustainDown = false
 }) {
   p.clearRect(0, 0, width, height);
   for (const k of keys) {
@@ -2665,16 +2768,27 @@ function drawPianoRoll(p, {
   const ahead = track.times || lookahead === 4 ? lookahead * Math.min(1, rate) : lookahead;
   const scale = height / ahead;
   const yAt = t => height - (t - position) * scale;
+  const activeEnd = loopRange?.active ? loopRange.endBeat : track.length;
+
+  // Shade outside A-B loop range when active.
+  if (loopRange?.active) {
+    const yA = yAt(loopRange.startBeat);
+    const yB = yAt(loopRange.endBeat);
+    p.fillStyle = '#0000004a';
+    if (yB > 0) p.fillRect(0, 0, width, Math.min(height, yB));
+    if (yA < height) p.fillRect(0, Math.max(0, yA), width, height - Math.max(0, yA));
+  }
+
   for (let i = Math.ceil(position); i < position + ahead; i++) {
-    const inNext = i >= track.length;
+    const inNext = i >= activeEnd;
     const ph = inNext ? following : track;
-    const local = inNext ? i - track.length : i;
+    const local = inNext ? (loopRange?.active ? loopRange.startBeat + (i - activeEnd) : i - activeEnd) : i;
     const meter = ph ? ph.meter : track.meter;
     const bar = local % meter === 0;
     const y = Math.round(yAt(i));
     p.fillStyle = bar ? '#ffffff25' : ph && groupStart(ph, local) ? '#ffffff16' : '#ffffff0b';
     p.fillRect(0, y, width, 1);
-    if (width > 480 && ph && (i < track.length || preview.length)) {
+    if (width > 480 && ph && (i < activeEnd || preview.length)) {
       const index = Math.floor(local / meter);
       p.font = '11px ' + monoFont;
       p.textAlign = 'left';
@@ -2683,6 +2797,69 @@ function drawPianoRoll(p, {
       p.fillText(bar ? pad2(ph.numbers?.[index] ?? index + 1) : '·', 9, y - Math.min(10, scale / 2));
     }
   }
+
+  // Draw A and B loop boundary markers.
+  if (loopRange?.active) {
+    for (const [beat, tag] of [[loopRange.startBeat, 'A'], [loopRange.endBeat, 'B']]) {
+      const y = Math.round(yAt(beat));
+      if (y < -2 || y > height + 2) continue;
+      p.fillStyle = '#f59e0bcc';
+      p.fillRect(0, y - 1, width, 2);
+      p.fillStyle = '#f59e0b';
+      p.beginPath();
+      p.roundRect(width - 28, Math.max(4, Math.min(height - 20, y - 18)), 22, 16, 4);
+      p.fill();
+      p.font = 'bold 11px ' + monoFont;
+      p.fillStyle = '#1d1407';
+      p.textAlign = 'center';
+      p.textBaseline = 'middle';
+      p.fillText(tag, width - 17, Math.max(12, Math.min(height - 12, y - 10)));
+    }
+  }
+
+  // Dedicated sustain-pedal lane on the left edge when score pedals or live CC64 sustain are present.
+  const hasPedalLane = rollPedals.length > 0 || midiSustainDown;
+  if (hasPedalLane && width > 360) {
+    const laneX = width > 480 ? 32 : 8;
+    const laneW = 10;
+    p.fillStyle = '#0c162099';
+    p.fillRect(laneX - 2, 0, laneW + 4, height);
+    p.fillStyle = '#38bdf822';
+    p.fillRect(laneX + laneW + 2, 0, 1, height);
+    for (const ped of rollPedals) {
+      if (ped.end <= position || ped.start > position + ahead) continue;
+      const yTop = Math.max(0, yAt(ped.end));
+      const yBot = Math.min(height, yAt(ped.start));
+      const h = Math.max(4, yBot - yTop);
+      const active = ped.start <= position && position < ped.end;
+      p.fillStyle = active ? '#38bdf8' : '#38bdf899';
+      p.beginPath();
+      p.roundRect(laneX, yTop + 1, laneW, Math.max(3, h - 2), 3);
+      p.fill();
+      if (active) {
+        p.strokeStyle = '#e0f2fe';
+        p.lineWidth = 1;
+        p.stroke();
+      }
+      // Ped. onset tick and release asterisk marker
+      if (yBot >= 12 && yBot <= height) {
+        p.font = 'bold 9px ' + monoFont;
+        p.fillStyle = active ? '#e0f2fe' : '#7dd3fc';
+        p.textAlign = 'left';
+        p.textBaseline = 'bottom';
+        p.fillText('Ped', laneX + laneW + 5, yBot - 1);
+      }
+      if (yTop >= 8 && yTop <= height - 6) {
+        p.fillStyle = '#bae6fd';
+        p.fillRect(laneX - 1, yTop, laneW + 2, 2);
+      }
+    }
+    if (midiSustainDown) {
+      p.fillStyle = '#38bdf8cc';
+      p.fillRect(laneX - 2, height - 4, laneW + 4, 4);
+    }
+  }
+
   const shade = p.createLinearGradient(0, 0, 0, height);
   shade.addColorStop(0, '#0b0c0e85');
   shade.addColorStop(1, '#10131900');
@@ -2707,16 +2884,20 @@ function drawPianoRoll(p, {
     const h = Math.max(3, end - y - 1);
     const lit = n.start <= position;
     const c = color[n.hand];
+    const dynLevel = typeof n.level === 'number' ? Math.max(0.45, Math.min(1.1, n.level)) : 0.86;
     const fill = p.createLinearGradient(0, Math.max(0, y), 0, Math.min(end, height));
     fill.addColorStop(0, n.hand ? '#d96c37' : '#27a7a1');
     fill.addColorStop(1, c);
+    p.save();
+    p.globalAlpha = lit ? 1 : Math.min(1, 0.68 + dynLevel * 0.3);
     p.beginPath();
     p.roundRect(x - w / 2, y, w, h, Math.min(5, w * 0.19));
     p.fillStyle = lit ? c : fill;
     p.fill();
-    p.strokeStyle = lit ? '#fffc' : '#ffffff52';
-    p.lineWidth = 0.85;
+    p.strokeStyle = lit ? '#fffc' : dynLevel >= 0.95 ? '#ffffff88' : '#ffffff48';
+    p.lineWidth = dynLevel >= 0.95 ? 1.05 : 0.85;
     p.stroke();
+    p.restore();
     if (lit) {
       const glow = p.createRadialGradient(x, height, 1, x, height, unit * 1.15);
       glow.addColorStop(0, c + '77');
@@ -2726,14 +2907,57 @@ function drawPianoRoll(p, {
     }
     const label = n.label;
     const fs = Math.min(13, (w - 1.25) / (label.length * 0.58), h - 1.2);
+    const bottomY = Math.min(height - fs / 2 - 3, end - Math.min(h / 2 + 1, 14));
     if (fs >= 7.5 && end > 10 && height - y > 10) {
       p.font = `bold ${fs}px monospace`;
       p.textAlign = 'center';
       p.textBaseline = 'middle';
       p.fillStyle = n.hand ? '#421e0b' : '#09322d';
-      p.fillText(label, x, Math.min(height - fs / 2 - 3, end - Math.min(h / 2 + 1, 14)), w - 3);
+      p.fillText(label, x, bottomY, w - 3);
+    }
+    if (showFingering && n.finger && w >= 11 && h >= 22 && end > 20) {
+      const badgeR = Math.min(6.5, w * 0.32);
+      const fy = Math.max(y + badgeR + 2, bottomY - fs / 2 - badgeR - 3);
+      if (fy >= y + badgeR + 1 && fy + badgeR < bottomY - fs / 2 + 1 && fy < height - 6) {
+        p.beginPath();
+        p.arc(x, fy, badgeR, 0, Math.PI * 2);
+        p.fillStyle = '#121417cc';
+        p.fill();
+        p.font = `700 ${Math.max(8, Math.round(badgeR * 1.45))}px ${monoFont}`;
+        p.fillStyle = '#f8fafc';
+        p.textAlign = 'center';
+        p.textBaseline = 'middle';
+        p.fillText(String(n.finger), x, fy + 0.5);
+      }
     }
   }
+
+  // Optional chord-symbol overlays along the right edge of the piano roll.
+  if (showChords && rollChords.length && width > 420) {
+    p.font = '600 11px ' + monoFont;
+    p.textAlign = 'right';
+    p.textBaseline = 'middle';
+    const rightPad = loopRange?.active ? 34 : 10;
+    for (const ch of rollChords) {
+      if (ch.start < position - 0.01 || ch.start > position + ahead) continue;
+      const y = yAt(ch.start);
+      if (y < 14 || y > height - 8) continue;
+      const textW = p.measureText(ch.symbol).width;
+      const boxW = textW + 12;
+      const boxX = width - rightPad - boxW;
+      const boxY = Math.max(4, y - 19);
+      p.fillStyle = '#181b22dd';
+      p.strokeStyle = '#ff965566';
+      p.lineWidth = 1;
+      p.beginPath();
+      p.roundRect(boxX, boxY, boxW, 17, 5);
+      p.fill();
+      p.stroke();
+      p.fillStyle = '#ffd5b3';
+      p.fillText(ch.symbol, width - rightPad - 6, boxY + 9);
+    }
+  }
+
   for (const n of visibleNotes) {
     if (n.start <= position && n.end > position) {
       const k = lookup.get(n.m);
@@ -2745,6 +2969,522 @@ function drawPianoRoll(p, {
     p.fillStyle = '#ff9655cc';
     p.fillRect(0, height - 2, width, 2);
   }
+
+  // Count-in visual overlay centered on the piano roll.
+  if (countIn?.active) {
+    const boxW = Math.min(220, width - 32);
+    const boxH = 82;
+    const bx = (width - boxW) / 2;
+    const by = (height - boxH) / 2;
+    p.fillStyle = '#121417e8';
+    p.strokeStyle = '#ff9655cc';
+    p.lineWidth = 1.5;
+    p.beginPath();
+    p.roundRect(bx, by, boxW, boxH, 12);
+    p.fill();
+    p.stroke();
+    p.textAlign = 'center';
+    p.textBaseline = 'middle';
+    p.font = '600 11px ' + monoFont;
+    p.fillStyle = '#ff9655';
+    p.fillText('COUNT-IN', width / 2, by + 18);
+    p.font = '700 30px ' + monoFont;
+    p.fillStyle = '#f4f2ec';
+    p.fillText(String(countIn.beat + 1), width / 2, by + 48);
+    p.font = '11px ' + monoFont;
+    p.fillStyle = '#a6a9b0';
+    p.fillText(`of ${countIn.total}`, width / 2, by + 70);
+  }
+}
+
+// --- src/engine/practice-ergonomics.mjs ---
+// Piano practice ergonomics: 1-bar count-in, A-B bar loops, tempo ramp,
+// sustain pedal damper spans, structured fingerings, dynamics, and chord overlays.
+
+
+
+const SHARP_ROOTS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_ROOTS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+const DYNAMIC_LEVELS = {
+  pp: 0.48,
+  p: 0.62,
+  mp: 0.74,
+  mf: 0.86,
+  f: 0.98,
+  ff: 1.1
+};
+
+const MIN_PRACTICE_RATE = 0.25;
+const MAX_PRACTICE_RATE = 1.25;
+
+function clampPracticeRate(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 1;
+  const clamped = Math.max(MIN_PRACTICE_RATE, Math.min(MAX_PRACTICE_RATE, n));
+  return Math.round(clamped * 20) / 20;
+}
+
+function formatRateLabel(rate) {
+  const clean = Math.round(rate * 100) / 100;
+  return clean + '×';
+}
+
+// --- A-B Bar Loops ---
+
+function getPhraseBarCount(track) {
+  if (!track || !track.meter || !track.length) return 1;
+  return Math.max(1, Math.ceil(track.length / track.meter - 1e-6));
+}
+
+function getBarLabel(track, barIndex) {
+  const idx = Math.max(0, Math.floor(barIndex));
+  return String(track?.numbers?.[idx] ?? (idx + 1));
+}
+
+function getBarBounds(track, barIndex) {
+  const count = getPhraseBarCount(track);
+  const idx = Math.max(0, Math.min(count - 1, Math.floor(barIndex)));
+  const start = idx * track.meter;
+  const end = Math.min(track.length, (idx + 1) * track.meter);
+  return { barIndex: idx, start, end, label: getBarLabel(track, idx) };
+}
+
+function normalizeLoopRange(track, startBar = null, endBar = null) {
+  const barCount = getPhraseBarCount(track);
+  if (!track || (startBar == null && endBar == null)) {
+    return {
+      active: false,
+      startBar: 0,
+      endBar: barCount - 1,
+      startBeat: 0,
+      endBeat: track?.length ?? 0,
+      label: 'Full'
+    };
+  }
+  let a = startBar == null ? 0 : Math.max(0, Math.min(barCount - 1, Math.floor(startBar)));
+  let b = endBar == null ? barCount - 1 : Math.max(0, Math.min(barCount - 1, Math.floor(endBar)));
+  if (a > b) [a, b] = [b, a];
+  const startBeat = a * track.meter;
+  const endBeat = Math.min(track.length, (b + 1) * track.meter);
+  const active = startBeat > 1e-6 || endBeat < track.length - 1e-6;
+  const labelA = getBarLabel(track, a);
+  const labelB = getBarLabel(track, b);
+  return {
+    active,
+    startBar: a,
+    endBar: b,
+    startBeat,
+    endBeat,
+    label: active ? (a === b ? `Bar ${labelA}` : `Bars ${labelA}–${labelB}`) : 'Full'
+  };
+}
+
+// --- 1-Bar Count-In ---
+
+function createCountInPlan(track, rate = 1, startBeat = 0) {
+  const safeRate = clampPracticeRate(rate);
+  const beats = Math.max(1, Math.round(track?.meter || 4));
+  const times = [0];
+  const baseBeat = Math.max(0, Math.floor(startBeat / beats) * beats);
+  for (let i = 0; i < beats; i++) {
+    let beatSec;
+    if (track?.times) {
+      const idx = Math.min(track.times.length - 2, baseBeat + i);
+      beatSec = Math.max(0.05, (track.times[idx + 1] - track.times[idx]) / safeRate);
+    } else {
+      beatSec = 60 / ((track?.bpm || 120) * safeRate);
+    }
+    times.push(times.at(-1) + beatSec);
+  }
+  const accents = [];
+  for (let i = 0; i < beats; i++) {
+    accents.push({
+      beat: i,
+      downbeat: i === 0,
+      group: groupStart(track, i)
+    });
+  }
+  return {
+    beats,
+    times,
+    accents,
+    totalDuration: times.at(-1),
+    startBeat,
+    rate: safeRate
+  };
+}
+
+function countInBeatAt(plan, elapsedSec) {
+  if (!plan || elapsedSec < 0) return 0;
+  if (elapsedSec >= plan.totalDuration) return plan.beats;
+  for (let i = 0; i < plan.beats; i++) {
+    if (elapsedSec < plan.times[i + 1]) return i;
+  }
+  return plan.beats;
+}
+
+// --- Progressive Tempo Ramp ---
+
+function computeNextRampRate(currentRate, {
+  enabled = false,
+  step = 0.05,
+  target = 1,
+  clean = true
+} = {}) {
+  const cur = clampPracticeRate(currentRate);
+  const tgt = clampPracticeRate(target);
+  const inc = Math.max(0.05, Math.round(Number(step || 0.05) * 20) / 20);
+  if (!enabled || !clean) {
+    return { changed: false, nextRate: cur, reachedTarget: cur >= tgt - 1e-6 };
+  }
+  if (cur >= tgt - 1e-6) {
+    return { changed: false, nextRate: cur, reachedTarget: true };
+  }
+  const nextRate = Math.min(tgt, clampPracticeRate(cur + inc));
+  return {
+    changed: nextRate > cur + 1e-6,
+    nextRate,
+    reachedTarget: nextRate >= tgt - 1e-6
+  };
+}
+
+// --- Sustain Pedal Damper Modeling ---
+
+function getActivePedal(pedals, beat) {
+  if (!pedals?.length) return null;
+  for (const p of pedals) {
+    if (beat >= p.start - 1e-6 && beat < p.end - 1e-6) return p;
+  }
+  return null;
+}
+
+function resolveDamperRelease(note, pedals) {
+  if (!note || !pedals?.length) {
+    return { releaseBeat: note?.end ?? 0, sustainedByPedal: false };
+  }
+  let releaseBeat = note.end;
+  let sustainedByPedal = false;
+  for (const p of pedals) {
+    // Damper catches any note sounding during the pedal depression.
+    if (note.start < p.end - 1e-6 && note.end > p.start + 1e-6 && p.end > releaseBeat + 1e-6) {
+      releaseBeat = p.end;
+      sustainedByPedal = true;
+    }
+  }
+  return { releaseBeat, sustainedByPedal };
+}
+
+function phraseDurationSec(track, startBeat, endBeat, rate = 1) {
+  return (timeAt(track, endBeat) - timeAt(track, startBeat)) / rate;
+}
+
+// --- Structured Fingering Annotations ---
+
+function chordFingerings(sortedNotes, hand) {
+  const count = sortedNotes.length;
+  if (count === 0) return [];
+  if (count === 1) return [null];
+  const low = sortedNotes[0].m;
+  const high = sortedNotes[count - 1].m;
+  const span = high - low;
+  if (count === 2) {
+    if (span >= 8) return hand === 1 ? [1, 5] : [5, 1];
+    if (span >= 5) return hand === 1 ? [1, 4] : [5, 2];
+    return hand === 1 ? [1, 3] : [4, 2];
+  }
+  if (count === 3) {
+    if (span <= 6) return hand === 1 ? [1, 2, 4] : [4, 2, 1];
+    return hand === 1 ? [1, 3, 5] : [5, 3, 1];
+  }
+  if (count === 4) {
+    return hand === 1 ? [1, 2, 3, 5] : [5, 3, 2, 1];
+  }
+  return sortedNotes.map((_, i) => {
+    const idx = Math.min(4, Math.round((i / Math.max(1, count - 1)) * 4));
+    return hand === 1 ? idx + 1 : 5 - idx;
+  });
+}
+
+function annotateHandFingering(handNotes, hand) {
+  // Group simultaneous attacks
+  const groups = [];
+  for (const n of handNotes) {
+    const last = groups.at(-1);
+    if (last && Math.abs(last.start - n.start) < 1e-6) last.notes.push(n);
+    else groups.push({ start: n.start, notes: [n] });
+  }
+  let prevMidi = null;
+  let prevFinger = hand === 1 ? 1 : 5;
+
+  for (let g = 0; g < groups.length; g++) {
+    const grp = groups[g].notes.sort((a, b) => a.m - b.m);
+    if (grp.length >= 2) {
+      const suggested = chordFingerings(grp, hand);
+      grp.forEach((n, i) => {
+        if (!n.finger) n.finger = suggested[i];
+      });
+      prevMidi = hand === 1 ? grp[grp.length - 1].m : grp[0].m;
+      prevFinger = hand === 1 ? grp[grp.length - 1].finger : grp[0].finger;
+      continue;
+    }
+    const n = grp[0];
+    if (n.finger) {
+      prevMidi = n.m;
+      prevFinger = n.finger;
+      continue;
+    }
+    const nextGrp = groups[g + 1]?.notes;
+    const nextMidi = nextGrp?.length ? (hand === 1 ? nextGrp[0].m : nextGrp[nextGrp.length - 1].m) : null;
+
+    let finger;
+    if (prevMidi == null) {
+      // Opening note: look ahead to pick a comfortable anchor finger.
+      if (nextMidi == null || nextMidi === n.m) {
+        finger = hand === 1 ? 2 : 3;
+      } else if (hand === 1) {
+        finger = nextMidi > n.m ? (nextMidi - n.m >= 7 ? 1 : 2) : (n.m - nextMidi >= 7 ? 5 : 4);
+      } else {
+        finger = nextMidi > n.m ? (nextMidi - n.m >= 7 ? 5 : 4) : (n.m - nextMidi >= 7 ? 1 : 2);
+      }
+    } else {
+      const diff = n.m - prevMidi;
+      if (diff === 0) {
+        finger = prevFinger;
+      } else if (hand === 1) {
+        // Right hand: ascending pitch increases finger number (1 -> 5).
+        if (diff > 0) {
+          const step = diff <= 2 ? 1 : diff <= 5 ? 2 : diff <= 8 ? 3 : 4;
+          const candidate = prevFinger + step;
+          finger = candidate <= 5 ? candidate : (nextMidi != null && nextMidi > n.m ? 1 : 5);
+        } else {
+          const step = -diff <= 2 ? 1 : -diff <= 5 ? 2 : -diff <= 8 ? 3 : 4;
+          const candidate = prevFinger - step;
+          finger = candidate >= 1 ? candidate : (nextMidi != null && nextMidi < n.m ? 3 : 1);
+        }
+      } else {
+        // Left hand: ascending pitch decreases finger number (5 -> 1).
+        if (diff > 0) {
+          const step = diff <= 2 ? 1 : diff <= 5 ? 2 : diff <= 8 ? 3 : 4;
+          const candidate = prevFinger - step;
+          finger = candidate >= 1 ? candidate : (nextMidi != null && nextMidi > n.m ? 3 : 1);
+        } else {
+          const step = -diff <= 2 ? 1 : -diff <= 5 ? 2 : -diff <= 8 ? 3 : 4;
+          const candidate = prevFinger + step;
+          finger = candidate <= 5 ? candidate : (nextMidi != null && nextMidi < n.m ? 5 : 4);
+        }
+      }
+    }
+    n.finger = Math.max(1, Math.min(5, finger));
+    prevMidi = n.m;
+    prevFinger = n.finger;
+  }
+}
+
+function annotatePhraseFingering(phrase) {
+  if (!phrase?.notes?.length) return phrase;
+  const lh = phrase.notes.filter(n => n.hand === 0).sort((a, b) => a.start - b.start || a.m - b.m);
+  const rh = phrase.notes.filter(n => n.hand === 1).sort((a, b) => a.start - b.start || a.m - b.m);
+  annotateHandFingering(lh, 0);
+  annotateHandFingering(rh, 1);
+  return phrase;
+}
+
+// --- Dynamics ---
+
+function levelToDynamic(level) {
+  const v = Number(level);
+  if (!Number.isFinite(v)) return 'mf';
+  if (v <= 0.5) return 'pp';
+  if (v <= 0.66) return 'p';
+  if (v <= 0.79) return 'mp';
+  if (v <= 0.91) return 'mf';
+  if (v <= 1.04) return 'f';
+  return 'ff';
+}
+
+function inferPhraseDynamic(phrase) {
+  if (!phrase) return { mark: 'mf', level: DYNAMIC_LEVELS.mf };
+  if (phrase.dynamic && Object.hasOwn(DYNAMIC_LEVELS, phrase.dynamic)) {
+    return { mark: phrase.dynamic, level: DYNAMIC_LEVELS[phrase.dynamic] };
+  }
+  const explicitLevels = phrase.notes?.filter(n => typeof n.level === 'number').map(n => n.level) || [];
+  if (explicitLevels.length) {
+    const avg = explicitLevels.reduce((a, b) => a + b, 0) / explicitLevels.length;
+    return { mark: levelToDynamic(avg), level: Math.round(avg * 100) / 100 };
+  }
+  const text = `${phrase.title || ''} ${phrase.tip || ''}`;
+  let mark = 'mf';
+  if (/\b(fading|fade|whisper|pianissimo|very quiet)\b/i.test(text)) mark = 'pp';
+  else if (/\b(quiet|softly|soft|distant|gentle|echo|hushed)\b/i.test(text)) mark = 'p';
+  else if (/\b(light|lightly|delicate|ripple|bell|calm|steady)\b/i.test(text)) mark = 'mp';
+  else if (/\b(fortissimo|climax|thunder|roar|full power)\b/i.test(text)) mark = 'ff';
+  else if (/\b(brass|refrain|main theme|laser harp|anthem|finale|bold|strong|power|heavy|accent|solo|lead)\b/i.test(text) || phrase.voice === 'brass') mark = 'f';
+  else if (phrase.voice === 'pad') mark = 'p';
+  else if (phrase.voice === 'bell') mark = 'mp';
+  else if (phrase.voice === 'strings') mark = 'mf';
+  return { mark, level: DYNAMIC_LEVELS[mark] };
+}
+
+function applyPhraseDynamics(phrase) {
+  if (!phrase?.notes?.length) return phrase;
+  const dyn = inferPhraseDynamic(phrase);
+  phrase.dynamic = dyn.mark;
+  phrase.dynamicLevel = dyn.level;
+  for (const n of phrase.notes) {
+    if (typeof n.level !== 'number') {
+      // Slight natural balance: melody hand carries full phrase level, accompaniment sits subtly under.
+      const balance = n.hand === 1 ? 1 : 0.92;
+      n.level = Math.round(dyn.level * balance * 100) / 100;
+    }
+  }
+  return phrase;
+}
+
+// --- Chord-Symbol Overlays ---
+
+const CHORD_TEMPLATES = [
+  { suffix: '', intervals: [0, 4, 7], bonus: 3 },
+  { suffix: 'm', intervals: [0, 3, 7], bonus: 3 },
+  { suffix: '5', intervals: [0, 7], bonus: 0.5 },
+  { suffix: '7', intervals: [0, 4, 7, 10], bonus: 2.5 },
+  { suffix: 'm7', intervals: [0, 3, 7, 10], bonus: 2.5 },
+  { suffix: 'maj7', intervals: [0, 4, 7, 11], bonus: 2.2 },
+  { suffix: 'dim', intervals: [0, 3, 6], bonus: 1.5 },
+  { suffix: 'sus4', intervals: [0, 5, 7], bonus: 1.2 },
+  { suffix: 'sus2', intervals: [0, 2, 7], bonus: 1.0 },
+  { suffix: 'aug', intervals: [0, 4, 8], bonus: 1.0 }
+];
+
+function identifyChord(notes, preferSharps = false) {
+  if (!notes?.length) return null;
+  const weights = new Float64Array(12);
+  let bassMidi = Infinity;
+  let bassPc = null;
+  for (const n of notes) {
+    const pc = ((n.m % 12) + 12) % 12;
+    const dur = Math.max(0.25, n.end - n.start);
+    weights[pc] += dur * (n.hand === 0 ? 1.35 : 1);
+    if (n.m < bassMidi) {
+      bassMidi = n.m;
+      bassPc = pc;
+    }
+  }
+  const activePcs = [];
+  for (let pc = 0; pc < 12; pc++) {
+    if (weights[pc] > 0) activePcs.push(pc);
+  }
+  if (!activePcs.length) return null;
+
+  const rootNames = preferSharps ? SHARP_ROOTS : FLAT_ROOTS;
+  if (activePcs.length === 1) {
+    return rootNames[activePcs[0]];
+  }
+
+  let best = null;
+  for (let root = 0; root < 12; root++) {
+    if (weights[root] === 0) continue;
+    for (const tpl of CHORD_TEMPLATES) {
+      const expected = new Set(tpl.intervals.map(iv => (root + iv) % 12));
+      let matchedWeight = 0;
+      let outsideWeight = 0;
+      let matchedTones = 0;
+      for (const pc of activePcs) {
+        if (expected.has(pc)) {
+          matchedWeight += weights[pc];
+          matchedTones++;
+        } else {
+          outsideWeight += weights[pc];
+        }
+      }
+      // Require at least 2 matching tones (root + 3rd or 5th)
+      if (matchedTones < 2) continue;
+      // If it's a triad/7th, prefer having the defining 3rd (or sus tone)
+      const thirdPc = (root + tpl.intervals[1]) % 12;
+      if (weights[thirdPc] === 0) continue;
+
+      const missingCount = tpl.intervals.length - matchedTones;
+      const rootIsBass = root === bassPc ? 2.4 : 0;
+      const bassInChord = expected.has(bassPc) ? 0.6 : -0.8;
+      const score = matchedWeight * 2 - outsideWeight * 1.4 - missingCount * 1.8 + tpl.bonus + rootIsBass + bassInChord;
+      if (!best || score > best.score) {
+        best = { root, suffix: tpl.suffix, score, expected };
+      }
+    }
+  }
+
+  if (!best) return rootNames[bassPc];
+  const rootName = rootNames[best.root];
+  const slash = bassPc != null && bassPc !== best.root ? '/' + rootNames[bassPc] : '';
+  return rootName + best.suffix + slash;
+}
+
+function detectPhraseChords(phrase, preferSharps = false) {
+  if (!phrase?.notes?.length) return [];
+  if (Array.isArray(phrase.chords) && phrase.chords.length) {
+    return phrase.chords.map(c => ({ ...c }));
+  }
+  const meter = phrase.meter || 4;
+  const barCount = getPhraseBarCount(phrase);
+  const raw = [];
+  for (let b = 0; b < barCount; b++) {
+    const start = b * meter;
+    const end = Math.min(phrase.length, (b + 1) * meter);
+    const barNotes = phrase.notes.filter(n => n.start < end - 1e-6 && n.end > start + 1e-6);
+    if (!barNotes.length) continue;
+    // Check if LH bass changes at the half-bar in 4/4
+    const half = start + meter / 2;
+    const firstBass = barNotes.filter(n => n.hand === 0 && n.start < half - 1e-6);
+    const secondBass = barNotes.filter(n => n.hand === 0 && n.start >= half - 1e-6);
+    const splitHalf = meter === 4 && firstBass.length && secondBass.length &&
+      (firstBass[0].m % 12) !== (secondBass[0].m % 12);
+
+    if (splitHalf) {
+      const n1 = barNotes.filter(n => n.start < half - 1e-6);
+      const n2 = barNotes.filter(n => n.start >= half - 1e-6 || n.end > half + 1e-6);
+      const s1 = identifyChord(n1, preferSharps);
+      const s2 = identifyChord(n2, preferSharps);
+      if (s1) raw.push({ start, end: half, symbol: s1 });
+      if (s2) raw.push({ start: half, end, symbol: s2 });
+    } else {
+      const sym = identifyChord(barNotes, preferSharps);
+      if (sym) raw.push({ start, end, symbol: sym });
+    }
+  }
+  // Merge consecutive identical chord symbols
+  const merged = [];
+  for (const item of raw) {
+    const prev = merged.at(-1);
+    if (prev && prev.symbol === item.symbol && Math.abs(prev.end - item.start) < 1e-6) {
+      prev.end = item.end;
+    } else {
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+function getActiveChord(chords, beat) {
+  if (!chords?.length) return '';
+  for (const c of chords) {
+    if (beat >= c.start - 1e-6 && beat < c.end - 1e-6) return c.symbol;
+  }
+  return '';
+}
+
+function enrichPiecePracticeData(piece) {
+  if (!piece?.sections) return piece;
+  const preferSharps = piece.spellings === 'sharps';
+  for (const section of piece.sections) {
+    for (const phrase of section.phrases) {
+      annotatePhraseFingering(phrase);
+      applyPhraseDynamics(phrase);
+      if (!phrase.chords) {
+        phrase.chords = detectPhraseChords(phrase, preferSharps);
+      }
+    }
+  }
+  return piece;
 }
 
 // --- src/scores/etude-16.mjs ---
@@ -2849,6 +3589,8 @@ function buildEtude(){
   };
   // Starting bar and relative level for each dynamic marking.
   const dynamics=[[1,.74],[27,.84],[36,1],[44,.91],[62,.74],[89,.55],[93,.42]];
+  // Explicit sustain pedal bars (in printed bar numbers) where the damper holds high octaves or ringing harmonies.
+  const pedalBars=new Set([5,18,19,27,28,29,30,53,54,55,56,57,59,79,81,87,88,91,92,95]);
   const sections=[];
   let at=5.1;
   function section(name){
@@ -2857,17 +3599,20 @@ function buildEtude(){
   function passage(first,title,tip,last=first+3,count=4){
     const numbers=Array.from({length:count},(_,i)=>i===count-1?last:first+i);
     const bpm=first>=36&&first<=43?96:92;
-    const times=[0],notes=[];
+    const times=[0],notes=[],pedals=[];
     numbers.forEach((number,i)=>{
       for(const duration of slowing[number]||Array(7).fill(30/bpm))times.push(times.at(-1)+duration);
       const level=dynamics.findLast(([start])=>start<=number)[1];
       for(const n of score[number]){
         notes.push({...n,start:i*7+n.start,end:i*7+n.end,level});
       }
+      if(pedalBars.has(number)){
+        pedals.push({start:i*7,end:(i+1)*7});
+      }
     });
     const resolved=resolveOverlaps(notes);
     const range=last===first+count-1?`${first}–${last}`:`${first}–${last-2}, ${last}`;
-    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
+    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,pedals,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
     at+=times.at(-1);
   }
   section('Opening');
@@ -3976,6 +4721,10 @@ const pieces={
   })
 };
 
+for (const entry of Object.values(pieces)) {
+  enrichPiecePracticeData(entry);
+}
+
 // --- src/ui/app.mjs ---
 const $ = id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -3992,6 +4741,11 @@ let midiInputs=[];
 const midiEnv=getMidiEnvironmentStatus(navigator,location,window.isSecureContext);
 let restoringState=true;
 let phraseStartedClean=false;
+let waitMistakesAtLoopStart=0;
+let loopStartBar=null,loopEndBar=null;
+let loopRange={active:false,startBar:0,endBar:0,startBeat:0,endBeat:0,label:'Full'};
+let rampStep=0.05,rampTarget=1;
+let countInState=null;
 function savePracticeState(){
   if(restoringState||!piece)return;
   practiceStore.save({
@@ -4005,7 +4759,14 @@ function savePracticeState(){
     metronome:getPressed('metronome'),
     waitMode:waitCtrl.enabled,
     midiMonitor,
-    midiInputId:midiManager.selectedInputId
+    midiInputId:midiManager.selectedInputId,
+    countIn:getPressed('countIn'),
+    tempoRamp:getPressed('tempoRamp'),
+    rampStep,
+    rampTarget,
+    showFingering:getPressed('showFingering'),
+    showChords:getPressed('showChords'),
+    pedalSound:getPressed('pedalSound')
   });
 }
 function renderPieceSelect(selectedId){
@@ -4065,40 +4826,100 @@ const now=()=>audio.now();
 const unlock=()=>audio.unlock();
 const silence=()=>audio.silence();
 const duration=ph=>timeAt(ph,ph.length)/rate;
-function schedulePhrase(ph,state,horizon){
+function firstNoteCursor(ph,startBeat){
+  const idx=ph.notes.findIndex(n=>n.start>=startBeat-1e-6);
+  return idx===-1?ph.notes.length:idx;
+}
+function activeLoopBounds(){
+  if(getPressed('loop')&&loopRange.active){
+    return {start:loopRange.startBeat,end:loopRange.endBeat};
+  }
+  return {start:0,end:track.length};
+}
+function schedulePhrase(ph,state,horizon,rangeStart=0,rangeEnd=ph.length){
   if(waitCtrl.enabled&&waitCtrl.waiting)return;
   const at=b=>state.anchor+timeAt(ph,b)/rate;
+  const usePedalSound=getPressed('pedalSound');
   while(state.cursor<ph.notes.length){
-    const n=ph.notes[state.cursor],start=at(n.start);
+    const n=ph.notes[state.cursor];
+    if(n.start>=rangeEnd-1e-6)break;
+    const start=at(n.start);
     if(start>horizon)break;
-    const onset=Math.max(start,now()),end=at(n.end);
-    if(!waitCtrl.enabled&&enabled(n.hand)&&end>onset+.003)audio.playNote(n.m,n.hand,onset,end-onset,ph.voice,groupStart(ph,n.start),n.level,false);
+    if(n.start>=rangeStart-1e-6){
+      const onset=Math.max(start,now()),end=at(n.end);
+      if(!waitCtrl.enabled&&enabled(n.hand)&&end>onset+.003){
+        let pedalExtra=0;
+        if(usePedalSound&&ph.pedals?.length){
+          const damper=resolveDamperRelease(n,ph.pedals);
+          if(damper.sustainedByPedal){
+            pedalExtra=Math.max(0,(timeAt(ph,damper.releaseBeat)-timeAt(ph,n.end))/rate);
+          }
+        }
+        audio.playNote(n.m,n.hand,onset,end-onset,ph.voice,groupStart(ph,n.start),n.level??ph.dynamicLevel??1,false,pedalExtra);
+      }
+    }
     state.cursor++;
   }
-  while(state.nextClick<ph.length && at(state.nextClick)<=horizon){
+  while(state.nextClick<rangeEnd-1e-6 && at(state.nextClick)<=horizon){
     const beat=state.nextClick++,t=at(beat);
     if(getPressed('metronome')&&t>=now()-.015)audio.playTick(Math.max(now(),t),beat%ph.meter===0,groupStart(ph,beat));
+  }
+}
+function scheduleCountIn(horizon){
+  if(!countInState||!audio.hasBus())return;
+  const {plan,anchor}=countInState;
+  while(countInState.nextTick<plan.beats){
+    const i=countInState.nextTick;
+    const t=anchor+plan.times[i];
+    if(t>horizon)break;
+    const acc=plan.accents[i];
+    if(t>=now()-.02)audio.playTick(Math.max(now(),t),acc.downbeat,acc.group);
+    countInState.nextTick++;
   }
 }
 function schedule(){
   if(!audio.hasBus())return;
   const horizon=now()+.105;
-  schedulePhrase(track,clock,horizon);
+  if(countInState){
+    scheduleCountIn(horizon);
+    return;
+  }
+  const {start:rStart,end:rEnd}=activeLoopBounds();
+  schedulePhrase(track,clock,horizon,rStart,rEnd);
   // Schedule across the boundary so a slow animation frame cannot delay the downbeat.
-  const end=clock.anchor+duration(track);
-  if(end<=horizon&&following){
-    queued??={anchor:end,cursor:0,nextClick:0};
-    schedulePhrase(following,queued,horizon);
+  const end=clock.anchor+timeAt(track,rEnd)/rate;
+  if(end<=horizon&&following&&!(getPressed('loop')&&getPressed('tempoRamp'))){
+    const nextStart=(getPressed('loop')&&loopRange.active)?loopRange.startBeat:0;
+    const nextEnd=(getPressed('loop')&&loopRange.active)?loopRange.endBeat:following.length;
+    queued??={anchor:end-timeAt(following,nextStart)/rate,cursor:firstNoteCursor(following,nextStart),nextClick:Math.ceil(nextStart)};
+    schedulePhrase(following,queued,horizon,nextStart,nextEnd);
   }
 }
-function startClock(){
+function startClock(withCountIn=false){
   audio.resetBus();
-  clock={anchor:now()-timeAt(track,position)/rate,cursor:0,nextClick:Math.ceil(position)};
+  countInState=null;
   queued=null;
+  if(withCountIn&&getPressed('countIn')){
+    const plan=createCountInPlan(track,rate,position);
+    const t0=now()+.02;
+    countInState={plan,anchor:t0,nextTick:0};
+    clock={
+      anchor:t0+plan.totalDuration-timeAt(track,position)/rate,
+      cursor:firstNoteCursor(track,position),
+      nextClick:Math.ceil(position)
+    };
+    schedule();
+    return;
+  }
+  clock={
+    anchor:now()-timeAt(track,position)/rate,
+    cursor:firstNoteCursor(track,position),
+    nextClick:Math.ceil(position)
+  };
   schedule();
 }
 const roll=$('roll'),pen=roll.getContext('2d');
-let width,height,unit,keys=[],lookup=new Map(),visibleNotes=[],stops=[],following,preview=[],rollNotes=[],lookahead;
+let width,height,unit,keys=[],lookup=new Map(),visibleNotes=[],stops=[],following,preview=[],rollNotes=[],rollPedals=[],rollChords=[],lookahead;
 const held=new Map();
 function keyRange(){
   // Keep the keyboard steady on a wide screen. On a phone, fit the passage.
@@ -4163,11 +4984,24 @@ function fit(){
   makeKeys();render();
 }
 function draw(){
+  let countInOverlay=null;
+  if(countInState){
+    const elapsed=Math.max(0,now()-countInState.anchor);
+    const beat=Math.min(countInState.plan.beats-1,countInBeatAt(countInState.plan,elapsed));
+    countInOverlay={active:true,beat,total:countInState.plan.beats};
+  }
   drawPianoRoll(pen,{
     width,height,unit,keys,lookup,track,following,preview,rollNotes,visibleNotes,
     position,lookahead,rate,piece,leftHandEnabled:enabled(0),color,
     waitWaiting:waitCtrl.enabled&&waitCtrl.waiting,
-    monoFont:getComputedStyle(document.documentElement).getPropertyValue("--mono")
+    monoFont:getComputedStyle(document.documentElement).getPropertyValue("--mono"),
+    loopRange:getPressed('loop')&&loopRange.active?loopRange:null,
+    showFingering:getPressed('showFingering'),
+    showChords:getPressed('showChords'),
+    rollPedals,
+    rollChords,
+    countIn:countInOverlay,
+    midiSustainDown:midiState.sustainDown
   });
 }
 function render(){
@@ -4199,21 +5033,36 @@ function render(){
     k.key.classList.toggle('right',state===1);
     if(k.dark&&piece.keyLabels!=='scaled')k.key.textContent=(unit>=42||(state>=0||midiLive)&&unit>=32)?noteName(k.m):'';
   }
-  $('keys').classList.toggle('sustain-down',midiState.sustainDown);
+  const scorePedal=Boolean(getActivePedal(track.pedals,position));
+  $('keys').classList.toggle('sustain-down',midiState.sustainDown||scorePedal);
+  const sBadge=$('sustainBadge');
+  const hasPedal=midiConnected||midiState.sustainDown||midiState.sustainValue>0||Boolean(track.pedals?.length);
+  sBadge.hidden=!hasPedal;
+  sBadge.classList.toggle('down',midiState.sustainDown||scorePedal);
+  sBadge.textContent=midiState.sustainDown?'Pedal down':scorePedal?'Score Ped.':'Pedal';
+  const showFinger=getPressed('showFingering');
   for(const h of [0,1]){
-    const value=enabled(h)?active.filter(n=>n.hand===h).map(n=>
-      n.start<lastAttack?`<span class="held">${n.label}</span>`:n.label
-    ).join(' ')||'—':'Off';
+    const value=enabled(h)?active.filter(n=>n.hand===h).map(n=>{
+      const txt=showFinger&&n.finger?`${n.label}(${n.finger})`:n.label;
+      return n.start<lastAttack?`<span class="held">${txt}</span>`:txt;
+    }).join(' ')||'—':'Off';
     const label=$(h?'rh':'lh');
     if(label.innerHTML!==value){label.innerHTML=value;$(h?'rs':'ls').innerHTML=value;}
   }
+  const chordEl=$('chordReadout');
+  const activeChord=getPressed('showChords')?getActiveChord(track.chords,position):'';
+  chordEl.hidden=!activeChord;
+  if(activeChord&&chordEl.textContent!==activeChord)chordEl.textContent=activeChord;
   const pos=Math.min(track.length-.001,position);
   const measure=Math.floor(pos/track.meter),count=Math.floor(pos%track.meter);
-  const beat=pad(track.numbers?.[measure]??measure+1)+' · '+(1+count);
+  const beat=countInState
+    ?`Count-in ${Math.min(countInState.plan.beats,countInBeatAt(countInState.plan,Math.max(0,now()-countInState.anchor))+1)} / ${countInState.plan.beats}`
+    :pad(track.numbers?.[measure]??measure+1)+' · '+(1+count);
   if($('beat').textContent!==beat){
     $('beat').textContent=beat;
     if(!$('meter').hidden){
-      $('meter').querySelectorAll('i').forEach((dot,i)=>dot.classList.toggle('current',i===count));
+      const dotIndex=countInState?countInBeatAt(countInState.plan,Math.max(0,now()-countInState.anchor)):count;
+      $('meter').querySelectorAll('i').forEach((dot,i)=>dot.classList.toggle('current',i===dotIndex));
     }
     if(track.times)speedLabel();
   }
@@ -4221,6 +5070,12 @@ function render(){
   if($('elapsed').textContent!==elapsed)$('elapsed').textContent=elapsed;
   $('seek').value=position;
   $('seek').style.setProperty('--pos',position/track.length*100+'%');
+  const abActive=getPressed('loop')&&loopRange.active;
+  $('seek').classList.toggle('ab-active',abActive);
+  if(abActive){
+    $('seek').style.setProperty('--ab-a',loopRange.startBeat/track.length*100+'%');
+    $('seek').style.setProperty('--ab-b',loopRange.endBeat/track.length*100+'%');
+  }
   $('seek').setAttribute('aria-valuetext',`${elapsed}, bar ${beat.replace(' · ',', beat ')}`);
   draw();
 }
@@ -4232,24 +5087,56 @@ function updatePlay(){
 }
 function pause(){
   playing=false;
+  countInState=null;
   cancelAnimationFrame(frame);silence();updatePlay();
 }
 function setVisible(){
   visibleNotes=track.notes.filter(n=>enabled(n.hand));
   stops=[...new Set(visibleNotes.map(n=>n.start))];
+  const abLoop=getPressed('loop')&&loopRange.active;
   following=getPressed('loop')?track:(suite[chapter].phrases[part+1]??suite[chapter+1]?.phrases[0]);
   if(track.times)lookahead=14;
   else if(track.notes.some(n=>n.end-n.start<.32))lookahead=4;
   else lookahead=track.bpm>120?6:5;
-  preview=following?following.notes.filter(n=>n.start<lookahead):[];
-  rollNotes=visibleNotes.concat(preview.filter(n=>enabled(n.hand)).map(n=>({
-    ...n,start:n.start+track.length,end:n.end+track.length
-  })));
+  if(abLoop){
+    const spanStart=loopRange.startBeat,spanEnd=loopRange.endBeat;
+    preview=track.notes.filter(n=>n.start>=spanStart-1e-6&&n.start<Math.min(spanEnd,spanStart+lookahead));
+    rollNotes=visibleNotes.concat(preview.filter(n=>enabled(n.hand)).map(n=>({
+      ...n,start:spanEnd+(n.start-spanStart),end:spanEnd+(n.end-spanStart)
+    })));
+    rollPedals=(track.pedals||[]).concat((track.pedals||[])
+      .filter(p=>p.end>spanStart&&p.start<spanStart+lookahead)
+      .map(p=>({start:spanEnd+Math.max(0,p.start-spanStart),end:spanEnd+Math.max(0,Math.min(spanEnd,p.end)-spanStart)})));
+    rollChords=(track.chords||[]).concat((track.chords||[])
+      .filter(c=>c.end>spanStart&&c.start<spanStart+lookahead)
+      .map(c=>({...c,start:spanEnd+Math.max(0,c.start-spanStart),end:spanEnd+Math.max(0,Math.min(spanEnd,c.end)-spanStart)})));
+  }else{
+    preview=following?following.notes.filter(n=>n.start<lookahead):[];
+    rollNotes=visibleNotes.concat(preview.filter(n=>enabled(n.hand)).map(n=>({
+      ...n,start:n.start+track.length,end:n.end+track.length
+    })));
+    const nextPedals=following?.pedals?following.pedals.filter(p=>p.start<lookahead).map(p=>({start:p.start+track.length,end:p.end+track.length})):[];
+    rollPedals=(track.pedals||[]).concat(nextPedals);
+    const nextChords=following?.chords?following.chords.filter(c=>c.start<lookahead).map(c=>({...c,start:c.start+track.length,end:c.end+track.length})):[];
+    rollChords=(track.chords||[]).concat(nextChords);
+  }
+}
+function syncSpeedSelect(val){
+  const sel=$('speed');
+  const clean=clampPracticeRate(val);
+  let found=Array.from(sel.options).find(o=>Math.abs(Number(o.value)-clean)<1e-6);
+  if(!found){
+    found=new Option(formatRateLabel(clean),String(clean));
+    found.dataset.dynamic='1';
+    sel.append(found);
+  }
+  sel.value=found.value;
+  speedLabel();
 }
 function speedLabel(){
   const i=Math.min(track.length-1,Math.floor(position));
   const bpm=track.times?(60*(track.beatUnit??.5))/(track.times[i+1]-track.times[i]):track.bpm;
-  $('rate').textContent=rate+'×';
+  $('rate').textContent=formatRateLabel(rate);
   $('bpm').textContent=Math.round(bpm*rate)+' BPM';
 }
 function updateMilestoneBadge(){
@@ -4302,10 +5189,11 @@ function handleWaitNoteOn(midi){
 }
 function updateMidiReadout(){
   const badge=$('sustainBadge');
-  const showPedal=midiConnected||midiState.sustainDown||midiState.sustainValue>0;
+  const scorePedal=Boolean(track&&getActivePedal(track.pedals,position));
+  const showPedal=midiConnected||midiState.sustainDown||midiState.sustainValue>0||Boolean(track?.pedals?.length);
   badge.hidden=!showPedal;
-  badge.classList.toggle('down',midiState.sustainDown);
-  badge.textContent=midiState.sustainDown?'Pedal down':'Pedal';
+  badge.classList.toggle('down',midiState.sustainDown||scorePedal);
+  badge.textContent=midiState.sustainDown?'Pedal down':scorePedal?'Score Ped.':'Pedal';
   const live=[...midiState.pressed].sort((a,b)=>a-b).map(noteName);
   const sust=[...midiState.sustained].sort((a,b)=>a-b).map(noteName);
   $('midiLiveReadout').textContent=live.length?live.join(' '):(sust.length?`${sust.join(' ')} (held)`:'—');
@@ -4392,18 +5280,61 @@ function renderMidiBrowserTable(){
   }));
 }
 renderMidiBrowserTable();
+function populateABControls(){
+  const count=getPhraseBarCount(track);
+  const startSel=$('loopStart'),endSel=$('loopEnd');
+  const opts=Array.from({length:count},(_,idx)=>new Option('Bar '+getBarLabel(track,idx),String(idx)));
+  startSel.replaceChildren(...opts);
+  endSel.replaceChildren(...Array.from({length:count},(_,idx)=>new Option('Bar '+getBarLabel(track,idx),String(idx))));
+  loopStartBar=null;
+  loopEndBar=null;
+  loopRange=normalizeLoopRange(track,null,null);
+  startSel.value='0';
+  endSel.value=String(count-1);
+  $('clearAB').hidden=true;
+}
+function applyLoopRange(aBar,bBar,autoEnableLoop=true){
+  loopRange=normalizeLoopRange(track,aBar,bBar);
+  loopStartBar=loopRange.active?loopRange.startBar:null;
+  loopEndBar=loopRange.active?loopRange.endBar:null;
+  $('loopStart').value=String(loopRange.startBar);
+  $('loopEnd').value=String(loopRange.endBar);
+  $('clearAB').hidden=!loopRange.active;
+  if(loopRange.active&&autoEnableLoop&&!getPressed('loop')){
+    $('loop').setAttribute('aria-pressed','true');
+  }
+  if(loopRange.active&&(position<loopRange.startBeat||position>=loopRange.endBeat)){
+    position=loopRange.startBeat;
+    waitCtrl.resetPhrase(position,stops);
+  }
+  setVisible();
+  if(playing)startClock(false);
+  savePracticeState();
+  render();
+}
 function loadTrack(i,j){
   chapter=i;part=j;
   const section=suite[i];
   track=section.phrases[j];
   position=0;
+  countInState=null;
   phraseStartedClean=false;
+  waitMistakesAtLoopStart=0;
   $('beat').textContent='';
   Array.from($('parts').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
   $('phrases').replaceChildren(...section.phrases.map((ph,k)=>new Option(`${ph.range?'Bars '+ph.range:pad(k+1)}   ${ph.title}  ·  ${time(ph.at)}`,k)));
   $('phrases').value=String(j);
   $('title').textContent=track.title;
   $('index').textContent=track.range?'Bars '+track.range:`${pad(j+1)} / ${pad(section.phrases.length)}`;
+  const dynBadge=$('dynamicBadge');
+  if(track.dynamic){
+    dynBadge.hidden=false;
+    dynBadge.textContent=track.dynamic;
+    dynBadge.title=`Dynamic marking: ${track.dynamic}`;
+  }else{
+    dynBadge.hidden=true;
+    dynBadge.textContent='';
+  }
   const hasVideo=Boolean(piece.video);
   $('watch').hidden=!hasVideo;
   if(hasVideo){
@@ -4413,6 +5344,7 @@ function loadTrack(i,j){
   $('tip').textContent=track.tip;
   $('duration').textContent=time(timeAt(track,track.length));
   $('seek').max=track.length;
+  populateABControls();
   setVisible();
   waitCtrl.resetPhrase(0,stops);
   updateWaitStatus('');
@@ -4435,31 +5367,73 @@ function adjacent(direction){
 }
 function animate(){
   if(!playing)return;
+  const t=now();
+  if(countInState){
+    if(t<countInState.anchor+countInState.plan.totalDuration){
+      schedule();
+      render();
+      frame=requestAnimationFrame(animate);
+      return;
+    }
+    countInState=null;
+    if(waitCtrl.enabled){
+      const pending=waitCtrl.findPendingStop(stops,position,position);
+      if(pending!=null){
+        const req=waitCtrl.targetNotesAt(visibleNotes,pending);
+        if(req.length){
+          silence();
+          waitCtrl.enterStop(pending,req);
+          updateWaitStatus();
+        }
+      }
+    }
+  }
   if(waitCtrl.enabled&&waitCtrl.waiting){
     clock.anchor=now()-timeAt(track,position)/rate;
     render();
     frame=requestAnimationFrame(animate);
     return;
   }
-  const t=now();
-  if(t>=clock.anchor+duration(track)){
-    if(phraseStartedClean){
+  const {start:loopStart,end:loopEnd}=activeLoopBounds();
+  if(t>=clock.anchor+timeAt(track,loopEnd)/rate){
+    const cleanPass=phraseStartedClean&&(!waitCtrl.enabled||waitCtrl.mistakes===waitMistakesAtLoopStart);
+    if(cleanPass&&!loopRange.active){
       practiceStore.recordCompletion(piece.id,chapter,part,{rate,waitMode:waitCtrl.enabled});
       updateMilestoneBadge();
       updateMidiReadout();
     }
-    const anchor=clock.anchor+duration(track);
+    const anchor=clock.anchor+timeAt(track,loopEnd)/rate;
     if(getPressed('loop')){
-      position=0;
+      let ramped=false;
+      if(getPressed('tempoRamp')&&cleanPass){
+        const ramp=computeNextRampRate(rate,{enabled:true,step:rampStep,target:rampTarget,clean:true});
+        if(ramp.changed){
+          const prevLabel=formatRateLabel(rate);
+          rate=ramp.nextRate;
+          syncSpeedSelect(rate);
+          savePracticeState();
+          $('message').textContent=`Tempo ramp: ${prevLabel} → ${formatRateLabel(rate)}`;
+          ramped=true;
+        }
+      }
+      position=loopStart;
       phraseStartedClean=true;
-      waitCtrl.resetPhrase(0,stops);
+      waitMistakesAtLoopStart=waitCtrl.mistakes;
+      waitCtrl.resetPhrase(loopStart,stops);
+      if(ramped||loopRange.active){
+        startClock(false);
+      }else{
+        clock=queued??{anchor,cursor:0,nextClick:0};
+        queued=null;
+      }
     }else if(!adjacent(1)){
       pause();position=track.length;render();return;
     }else{
       phraseStartedClean=true;
+      waitMistakesAtLoopStart=waitCtrl.mistakes;
+      clock=queued??{anchor,cursor:0,nextClick:0};
+      queued=null;
     }
-    clock=queued??{anchor,cursor:0,nextClick:0};
-    queued=null;
   }
   const nextPos=beatAt(track,Math.max(0,(t-clock.anchor)*rate));
   if(waitCtrl.enabled){
@@ -4484,14 +5458,19 @@ function animate(){
 function play(){
   if(playing){pause();return;}
   unlock();
-  if(position>=track.length){
-    position=0;
-    waitCtrl.resetPhrase(0,stops);
+  const {start:loopStart,end:loopEnd}=activeLoopBounds();
+  if(position>=loopEnd-1e-4||position<loopStart-1e-4){
+    position=loopStart;
+    waitCtrl.resetPhrase(loopStart,stops);
   }
-  if(position<=.01)phraseStartedClean=true;
+  if(Math.abs(position-loopStart)<=.01){
+    phraseStartedClean=true;
+    waitMistakesAtLoopStart=waitCtrl.mistakes;
+  }
   playing=true;
-  updatePlay();startClock();
-  if(waitCtrl.enabled){
+  updatePlay();
+  startClock(true);
+  if(waitCtrl.enabled&&!countInState){
     const pending=waitCtrl.findPendingStop(stops,position,position);
     if(pending!=null){
       const req=waitCtrl.targetNotesAt(visibleNotes,pending);
@@ -4506,10 +5485,13 @@ function play(){
 }
 function seek(beat){
   position=Math.max(0,Math.min(track.length,beat));
-  phraseStartedClean=position<=.01;
+  countInState=null;
+  const {start:loopStart}=activeLoopBounds();
+  phraseStartedClean=Math.abs(position-loopStart)<=.01;
+  waitMistakesAtLoopStart=waitCtrl.mistakes;
   waitCtrl.resetPhrase(position,stops);
   updateWaitStatus('');
-  if(playing)startClock();
+  if(playing)startClock(false);
   render();
 }
 function step(direction){
@@ -4522,10 +5504,18 @@ function step(direction){
   seek(dest);
   if(audio.isReady()){
     audio.resetBus();
+    const usePedalSound=getPressed('pedalSound');
     for(const n of visibleNotes){
       if(n.start!==dest)continue;
       const remaining=(timeAt(track,n.end)-timeAt(track,dest))/rate;
-      audio.playNote(n.m,n.hand,now(),Math.min(.72,remaining),track.voice,false,1,false);
+      let pedalExtra=0;
+      if(usePedalSound&&track.pedals?.length){
+        const damper=resolveDamperRelease(n,track.pedals);
+        if(damper.sustainedByPedal){
+          pedalExtra=Math.min(1.5,Math.max(0,(timeAt(track,damper.releaseBeat)-timeAt(track,n.end))/rate));
+        }
+      }
+      audio.playNote(n.m,n.hand,now(),Math.min(.72,remaining),track.voice,false,n.level??track.dynamicLevel??1,false,pedalExtra);
     }
   }
 }
@@ -4534,7 +5524,54 @@ $('prev').onclick=()=>step(-1);
 $('forward').onclick=()=>step(1);
 $('loop').onclick=()=>{
   toggle('loop');setVisible();fit();
-  if(playing&&queued)startClock();
+  if(playing)startClock(false);
+  savePracticeState();
+};
+$('countIn').onclick=()=>{
+  toggle('countIn');
+  savePracticeState();
+};
+$('loopStart').onchange=e=>{
+  const a=Number(e.target.value);
+  const b=Number($('loopEnd').value);
+  applyLoopRange(a,b,true);
+  e.target.blur();
+};
+$('loopEnd').onchange=e=>{
+  const a=Number($('loopStart').value);
+  const b=Number(e.target.value);
+  applyLoopRange(a,b,true);
+  e.target.blur();
+};
+$('clearAB').onclick=()=>{
+  applyLoopRange(null,null,false);
+};
+$('tempoRamp').onclick=()=>{
+  toggle('tempoRamp');
+  if(getPressed('tempoRamp')&&!getPressed('loop')){
+    $('loop').setAttribute('aria-pressed','true');
+    setVisible();
+  }
+  savePracticeState();
+  render();
+};
+$('rampTarget').onchange=e=>{
+  rampTarget=clampPracticeRate(Number(e.target.value));
+  savePracticeState();
+  e.target.blur();
+};
+$('showFingering').onclick=()=>{
+  toggle('showFingering');
+  savePracticeState();
+  render();
+};
+$('showChords').onclick=()=>{
+  toggle('showChords');
+  savePracticeState();
+  render();
+};
+$('pedalSound').onclick=()=>{
+  toggle('pedalSound');
   savePracticeState();
 };
 $('waitMode').onclick=()=>{
@@ -4629,7 +5666,24 @@ document.addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey||$('guide').open||$('themesDialog').open||$('importDialog').open||$('exportDialog').open||$('midiDialog').open||e.target.matches('select,input,textarea'))return;
   if(e.code==='Space'&&e.target.matches('button,a'))return;
-  const actions={Space:play,ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),Home:()=>seek(0),KeyL:()=>$('loop').click(),KeyM:()=>$('metronome').click(),KeyW:()=>$('waitMode').click()};
+  const actions={
+    Space:play,
+    ArrowLeft:()=>step(-1),
+    ArrowRight:()=>step(1),
+    Home:()=>seek(getPressed('loop')&&loopRange.active?loopRange.startBeat:0),
+    KeyL:()=>$('loop').click(),
+    KeyM:()=>$('metronome').click(),
+    KeyW:()=>$('waitMode').click(),
+    KeyC:()=>$('countIn').click(),
+    BracketLeft:()=>{
+      const curBar=Math.min(getPhraseBarCount(track)-1,Math.floor(position/track.meter));
+      applyLoopRange(curBar,loopEndBar??(getPhraseBarCount(track)-1),true);
+    },
+    BracketRight:()=>{
+      const curBar=Math.min(getPhraseBarCount(track)-1,Math.floor(position/track.meter));
+      applyLoopRange(loopStartBar??0,curBar,true);
+    }
+  };
   if(!actions[e.code])return;
   e.preventDefault();
   if(!e.repeat||e.code.startsWith('Arrow'))actions[e.code]();
@@ -4914,7 +5968,7 @@ $('importOptions').onsubmit=async e=>{
         else rightTracks.push(sel.dataset.trackKey);
       }
     }
-    const localPiece=buildLocalPiece(pendingImport,{
+    const localPiece=enrichPiecePracticeData(buildLocalPiece(pendingImport,{
       title:$('importName').value,
       artist:$('importArtist').value,
       barsPerPhrase:Number($('importBars').value)||4,
@@ -4923,7 +5977,7 @@ $('importOptions').onsubmit=async e=>{
       leftTracks,
       rightTracks,
       sourceFile:pendingFileName
-    });
+    }));
     await localStore.save(localPiece);
     pieces[localPiece.id]=localPiece;
     renderPieceSelect(localPiece.id);
@@ -4966,13 +6020,28 @@ $('exportPieceBtn').onclick=()=>{
 };
 function applySavedPreferences(){
   const saved=practiceStore.getState();
-  rate=saved.rate;
-  $('speed').value=String(saved.rate).replace(/^0\./,'.');
+  rate=clampPracticeRate(saved.rate);
+  const speedOpt=Array.from($('speed').options).find(o=>Math.abs(Number(o.value)-rate)<1e-6);
+  if(speedOpt)$('speed').value=speedOpt.value;
+  else{
+    const opt=new Option(formatRateLabel(rate),String(rate));
+    opt.dataset.dynamic='1';
+    $('speed').append(opt);
+    $('speed').value=opt.value;
+  }
   $('left').setAttribute('aria-pressed',saved.left);
   $('right').setAttribute('aria-pressed',saved.right);
   $('loop').setAttribute('aria-pressed',saved.loop);
   $('metronome').setAttribute('aria-pressed',saved.metronome);
   $('waitMode').setAttribute('aria-pressed',saved.waitMode);
+  $('countIn').setAttribute('aria-pressed',saved.countIn);
+  $('tempoRamp').setAttribute('aria-pressed',saved.tempoRamp);
+  rampStep=saved.rampStep||0.05;
+  rampTarget=clampPracticeRate(saved.rampTarget||1);
+  $('rampTarget').value=String(rampTarget);
+  $('showFingering').setAttribute('aria-pressed',saved.showFingering);
+  $('showChords').setAttribute('aria-pressed',saved.showChords);
+  $('pedalSound').setAttribute('aria-pressed',saved.pedalSound);
   waitCtrl.setEnabled(saved.waitMode);
   midiMonitor=saved.midiMonitor;
   $('midiMonitorToggle').checked=saved.midiMonitor;
@@ -4985,7 +6054,7 @@ loadPiece(true);
 restoringState=false;
 localStore.list().then(saved=>{
   if(!saved.length)return;
-  for(const item of saved)pieces[item.id]=item;
+  for(const item of saved)pieces[item.id]=enrichPiecePracticeData(item);
   const hash=location.hash.slice(1);
   const last=practiceStore.getState().lastPiece;
   const targetId=Object.hasOwn(pieces,hash)?hash:(!hash&&Object.hasOwn(pieces,last)?last:$('piece').value);

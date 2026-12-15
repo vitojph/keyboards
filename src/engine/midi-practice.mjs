@@ -1,5 +1,10 @@
 const MIDI_STORAGE_KEY='keyboards.practice.v1';
 const VALID_PRACTICE_RATES=[0.25,0.5,0.75,0.9,1,1.25];
+function isValidPracticeRate(v){
+  const n=Number(v);
+  if(!Number.isFinite(n)||n<0.25||n>1.25)return false;
+  return Math.abs(Math.round(n*20)/20-n)<1e-6;
+}
 const MIDI_BROWSER_MATRIX=[
   {browser:'Chrome (Desktop 43+, Android 43+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
   {browser:'Edge (Desktop 79+)',support:'Native Web MIDI',notes:'Requires HTTPS or localhost (127.0.0.1).'},
@@ -335,6 +340,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     waitMode:false,
     midiMonitor:true,
     midiInputId:'',
+    countIn:false,
+    tempoRamp:false,
+    rampStep:0.05,
+    rampTarget:1,
+    showFingering:true,
+    showChords:true,
+    pedalSound:true,
     milestones:{}
   });
 
@@ -342,7 +354,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     if(!raw||typeof raw!=='object')return null;
     const completions=Math.max(0,Math.floor(Number(raw.completions)||0));
     const waitCompletions=Math.max(0,Math.floor(Number(raw.waitCompletions)||0));
-    const bestRate=VALID_PRACTICE_RATES.includes(Number(raw.bestRate))?Number(raw.bestRate):0;
+    const bestRate=isValidPracticeRate(raw.bestRate)?Number(raw.bestRate):0;
     const lastPracticed=Math.max(0,Math.floor(Number(raw.lastPracticed)||0));
     if(!completions&&!waitCompletions)return null;
     return {completions,waitCompletions,bestRate,lastPracticed};
@@ -359,7 +371,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof parsed.lastPiece==='string'&&parsed.lastPiece.trim())base.lastPiece=parsed.lastPiece.trim();
       if(Number.isInteger(parsed.chapter)&&parsed.chapter>=0)base.chapter=parsed.chapter;
       if(Number.isInteger(parsed.part)&&parsed.part>=0)base.part=parsed.part;
-      if(VALID_PRACTICE_RATES.includes(Number(parsed.rate)))base.rate=Number(parsed.rate);
+      if(isValidPracticeRate(parsed.rate))base.rate=Number(parsed.rate);
       if(typeof parsed.left==='boolean')base.left=parsed.left;
       if(typeof parsed.right==='boolean')base.right=parsed.right;
       if(!base.left&&!base.right)base.right=true;
@@ -368,6 +380,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof parsed.waitMode==='boolean')base.waitMode=parsed.waitMode;
       if(typeof parsed.midiMonitor==='boolean')base.midiMonitor=parsed.midiMonitor;
       if(typeof parsed.midiInputId==='string')base.midiInputId=parsed.midiInputId;
+      if(typeof parsed.countIn==='boolean')base.countIn=parsed.countIn;
+      if(typeof parsed.tempoRamp==='boolean')base.tempoRamp=parsed.tempoRamp;
+      if(parsed.rampStep===0.05||parsed.rampStep===0.1)base.rampStep=parsed.rampStep;
+      if(isValidPracticeRate(parsed.rampTarget))base.rampTarget=Number(parsed.rampTarget);
+      if(typeof parsed.showFingering==='boolean')base.showFingering=parsed.showFingering;
+      if(typeof parsed.showChords==='boolean')base.showChords=parsed.showChords;
+      if(typeof parsed.pedalSound==='boolean')base.pedalSound=parsed.pedalSound;
       if(parsed.milestones&&typeof parsed.milestones==='object'){
         for(const [k,v] of Object.entries(parsed.milestones)){
           const clean=sanitizeMilestone(v);
@@ -409,7 +428,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof patch.lastPiece==='string'&&patch.lastPiece.trim())state.lastPiece=patch.lastPiece.trim();
       if(Number.isInteger(patch.chapter)&&patch.chapter>=0)state.chapter=patch.chapter;
       if(Number.isInteger(patch.part)&&patch.part>=0)state.part=patch.part;
-      if(VALID_PRACTICE_RATES.includes(Number(patch.rate)))state.rate=Number(patch.rate);
+      if(isValidPracticeRate(patch.rate))state.rate=Number(patch.rate);
       if(typeof patch.left==='boolean')state.left=patch.left;
       if(typeof patch.right==='boolean')state.right=patch.right;
       if(!state.left&&!state.right)state.right=true;
@@ -418,6 +437,13 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
       if(typeof patch.waitMode==='boolean')state.waitMode=patch.waitMode;
       if(typeof patch.midiMonitor==='boolean')state.midiMonitor=patch.midiMonitor;
       if(typeof patch.midiInputId==='string')state.midiInputId=patch.midiInputId;
+      if(typeof patch.countIn==='boolean')state.countIn=patch.countIn;
+      if(typeof patch.tempoRamp==='boolean')state.tempoRamp=patch.tempoRamp;
+      if(patch.rampStep===0.05||patch.rampStep===0.1)state.rampStep=patch.rampStep;
+      if(isValidPracticeRate(patch.rampTarget))state.rampTarget=Number(patch.rampTarget);
+      if(typeof patch.showFingering==='boolean')state.showFingering=patch.showFingering;
+      if(typeof patch.showChords==='boolean')state.showChords=patch.showChords;
+      if(typeof patch.pedalSound==='boolean')state.pedalSound=patch.pedalSound;
       persist();
       return this.getState();
     },
@@ -429,7 +455,7 @@ function createPracticeStore(storage=typeof localStorage!=='undefined'?localStor
     recordCompletion(pieceId,chapter,part,{rate=1,waitMode=false,timestamp=Date.now()}={}){
       const key=milestoneKey(pieceId,chapter,part);
       const prev=state.milestones[key]||{completions:0,waitCompletions:0,bestRate:0,lastPracticed:0};
-      const cleanRate=VALID_PRACTICE_RATES.includes(Number(rate))?Number(rate):1;
+      const cleanRate=isValidPracticeRate(rate)?Number(rate):1;
       const next={
         completions:prev.completions+1,
         waitCompletions:prev.waitCompletions+(waitMode?1:0),
