@@ -1,16 +1,11 @@
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { runInNewContext } from 'node:vm'
+import { isBlack, makePhrase, pitch, rise, validVoices } from '../src/engine/dsl.mjs'
+import { beatAt, computeKeyRange, delayedEntryText, groupStart, noteRange, timeAt } from '../src/engine/timing.mjs'
+import { etude16, industrialRevolution, pieces } from '../src/scores/index.mjs'
 
-// Run the same score code as the offline page, without starting the player.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
-const [, source] = html.match(/<script id="scores">([\s\S]*?)<\/script>/)
-const {
-  pieces, etude16, industrialRevolution, validVoices,
-  pitch, rise, makePhrase, noteRange, computeKeyRange, isBlack,
-  timeAt, beatAt, groupStart, delayedEntryText
-} = runInNewContext(source + '\n({ pieces, etude16, industrialRevolution, validVoices, pitch, rise, makePhrase, noteRange, computeKeyRange, isBlack, timeAt, beatAt, groupStart, delayedEntryText })')
 const phrases = Array.from(etude16).flatMap(section => section.phrases)
 
 test('the printed bars play in video order, including both endings', () => {
