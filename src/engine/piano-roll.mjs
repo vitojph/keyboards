@@ -75,7 +75,14 @@ function drawPianoRoll(p, {
   leftHandEnabled,
   color,
   waitWaiting,
-  monoFont
+  monoFont,
+  loopRange = null,
+  showFingering = false,
+  showChords = false,
+  rollPedals = [],
+  rollChords = [],
+  countIn = null,
+  midiSustainDown = false
 }) {
   p.clearRect(0, 0, width, height);
   for (const k of keys) {
@@ -91,16 +98,27 @@ function drawPianoRoll(p, {
   const ahead = track.times || lookahead === 4 ? lookahead * Math.min(1, rate) : lookahead;
   const scale = height / ahead;
   const yAt = t => height - (t - position) * scale;
+  const activeEnd = loopRange?.active ? loopRange.endBeat : track.length;
+
+  // Shade outside A-B loop range when active.
+  if (loopRange?.active) {
+    const yA = yAt(loopRange.startBeat);
+    const yB = yAt(loopRange.endBeat);
+    p.fillStyle = '#0000004a';
+    if (yB > 0) p.fillRect(0, 0, width, Math.min(height, yB));
+    if (yA < height) p.fillRect(0, Math.max(0, yA), width, height - Math.max(0, yA));
+  }
+
   for (let i = Math.ceil(position); i < position + ahead; i++) {
-    const inNext = i >= track.length;
+    const inNext = i >= activeEnd;
     const ph = inNext ? following : track;
-    const local = inNext ? i - track.length : i;
+    const local = inNext ? (loopRange?.active ? loopRange.startBeat + (i - activeEnd) : i - activeEnd) : i;
     const meter = ph ? ph.meter : track.meter;
     const bar = local % meter === 0;
     const y = Math.round(yAt(i));
     p.fillStyle = bar ? '#ffffff25' : ph && groupStart(ph, local) ? '#ffffff16' : '#ffffff0b';
     p.fillRect(0, y, width, 1);
-    if (width > 480 && ph && (i < track.length || preview.length)) {
+    if (width > 480 && ph && (i < activeEnd || preview.length)) {
       const index = Math.floor(local / meter);
       p.font = '11px ' + monoFont;
       p.textAlign = 'left';
@@ -109,6 +127,69 @@ function drawPianoRoll(p, {
       p.fillText(bar ? pad2(ph.numbers?.[index] ?? index + 1) : '·', 9, y - Math.min(10, scale / 2));
     }
   }
+
+  // Draw A and B loop boundary markers.
+  if (loopRange?.active) {
+    for (const [beat, tag] of [[loopRange.startBeat, 'A'], [loopRange.endBeat, 'B']]) {
+      const y = Math.round(yAt(beat));
+      if (y < -2 || y > height + 2) continue;
+      p.fillStyle = '#f59e0bcc';
+      p.fillRect(0, y - 1, width, 2);
+      p.fillStyle = '#f59e0b';
+      p.beginPath();
+      p.roundRect(width - 28, Math.max(4, Math.min(height - 20, y - 18)), 22, 16, 4);
+      p.fill();
+      p.font = 'bold 11px ' + monoFont;
+      p.fillStyle = '#1d1407';
+      p.textAlign = 'center';
+      p.textBaseline = 'middle';
+      p.fillText(tag, width - 17, Math.max(12, Math.min(height - 12, y - 10)));
+    }
+  }
+
+  // Dedicated sustain-pedal lane on the left edge when score pedals or live CC64 sustain are present.
+  const hasPedalLane = rollPedals.length > 0 || midiSustainDown;
+  if (hasPedalLane && width > 360) {
+    const laneX = width > 480 ? 32 : 8;
+    const laneW = 10;
+    p.fillStyle = '#0c162099';
+    p.fillRect(laneX - 2, 0, laneW + 4, height);
+    p.fillStyle = '#38bdf822';
+    p.fillRect(laneX + laneW + 2, 0, 1, height);
+    for (const ped of rollPedals) {
+      if (ped.end <= position || ped.start > position + ahead) continue;
+      const yTop = Math.max(0, yAt(ped.end));
+      const yBot = Math.min(height, yAt(ped.start));
+      const h = Math.max(4, yBot - yTop);
+      const active = ped.start <= position && position < ped.end;
+      p.fillStyle = active ? '#38bdf8' : '#38bdf899';
+      p.beginPath();
+      p.roundRect(laneX, yTop + 1, laneW, Math.max(3, h - 2), 3);
+      p.fill();
+      if (active) {
+        p.strokeStyle = '#e0f2fe';
+        p.lineWidth = 1;
+        p.stroke();
+      }
+      // Ped. onset tick and release asterisk marker
+      if (yBot >= 12 && yBot <= height) {
+        p.font = 'bold 9px ' + monoFont;
+        p.fillStyle = active ? '#e0f2fe' : '#7dd3fc';
+        p.textAlign = 'left';
+        p.textBaseline = 'bottom';
+        p.fillText('Ped', laneX + laneW + 5, yBot - 1);
+      }
+      if (yTop >= 8 && yTop <= height - 6) {
+        p.fillStyle = '#bae6fd';
+        p.fillRect(laneX - 1, yTop, laneW + 2, 2);
+      }
+    }
+    if (midiSustainDown) {
+      p.fillStyle = '#38bdf8cc';
+      p.fillRect(laneX - 2, height - 4, laneW + 4, 4);
+    }
+  }
+
   const shade = p.createLinearGradient(0, 0, 0, height);
   shade.addColorStop(0, '#0b0c0e85');
   shade.addColorStop(1, '#10131900');
@@ -133,16 +214,20 @@ function drawPianoRoll(p, {
     const h = Math.max(3, end - y - 1);
     const lit = n.start <= position;
     const c = color[n.hand];
+    const dynLevel = typeof n.level === 'number' ? Math.max(0.45, Math.min(1.1, n.level)) : 0.86;
     const fill = p.createLinearGradient(0, Math.max(0, y), 0, Math.min(end, height));
     fill.addColorStop(0, n.hand ? '#d96c37' : '#27a7a1');
     fill.addColorStop(1, c);
+    p.save();
+    p.globalAlpha = lit ? 1 : Math.min(1, 0.68 + dynLevel * 0.3);
     p.beginPath();
     p.roundRect(x - w / 2, y, w, h, Math.min(5, w * 0.19));
     p.fillStyle = lit ? c : fill;
     p.fill();
-    p.strokeStyle = lit ? '#fffc' : '#ffffff52';
-    p.lineWidth = 0.85;
+    p.strokeStyle = lit ? '#fffc' : dynLevel >= 0.95 ? '#ffffff88' : '#ffffff48';
+    p.lineWidth = dynLevel >= 0.95 ? 1.05 : 0.85;
     p.stroke();
+    p.restore();
     if (lit) {
       const glow = p.createRadialGradient(x, height, 1, x, height, unit * 1.15);
       glow.addColorStop(0, c + '77');
@@ -152,14 +237,57 @@ function drawPianoRoll(p, {
     }
     const label = n.label;
     const fs = Math.min(13, (w - 1.25) / (label.length * 0.58), h - 1.2);
+    const bottomY = Math.min(height - fs / 2 - 3, end - Math.min(h / 2 + 1, 14));
     if (fs >= 7.5 && end > 10 && height - y > 10) {
       p.font = `bold ${fs}px monospace`;
       p.textAlign = 'center';
       p.textBaseline = 'middle';
       p.fillStyle = n.hand ? '#421e0b' : '#09322d';
-      p.fillText(label, x, Math.min(height - fs / 2 - 3, end - Math.min(h / 2 + 1, 14)), w - 3);
+      p.fillText(label, x, bottomY, w - 3);
+    }
+    if (showFingering && n.finger && w >= 11 && h >= 22 && end > 20) {
+      const badgeR = Math.min(6.5, w * 0.32);
+      const fy = Math.max(y + badgeR + 2, bottomY - fs / 2 - badgeR - 3);
+      if (fy >= y + badgeR + 1 && fy + badgeR < bottomY - fs / 2 + 1 && fy < height - 6) {
+        p.beginPath();
+        p.arc(x, fy, badgeR, 0, Math.PI * 2);
+        p.fillStyle = '#121417cc';
+        p.fill();
+        p.font = `700 ${Math.max(8, Math.round(badgeR * 1.45))}px ${monoFont}`;
+        p.fillStyle = '#f8fafc';
+        p.textAlign = 'center';
+        p.textBaseline = 'middle';
+        p.fillText(String(n.finger), x, fy + 0.5);
+      }
     }
   }
+
+  // Optional chord-symbol overlays along the right edge of the piano roll.
+  if (showChords && rollChords.length && width > 420) {
+    p.font = '600 11px ' + monoFont;
+    p.textAlign = 'right';
+    p.textBaseline = 'middle';
+    const rightPad = loopRange?.active ? 34 : 10;
+    for (const ch of rollChords) {
+      if (ch.start < position - 0.01 || ch.start > position + ahead) continue;
+      const y = yAt(ch.start);
+      if (y < 14 || y > height - 8) continue;
+      const textW = p.measureText(ch.symbol).width;
+      const boxW = textW + 12;
+      const boxX = width - rightPad - boxW;
+      const boxY = Math.max(4, y - 19);
+      p.fillStyle = '#181b22dd';
+      p.strokeStyle = '#ff965566';
+      p.lineWidth = 1;
+      p.beginPath();
+      p.roundRect(boxX, boxY, boxW, 17, 5);
+      p.fill();
+      p.stroke();
+      p.fillStyle = '#ffd5b3';
+      p.fillText(ch.symbol, width - rightPad - 6, boxY + 9);
+    }
+  }
+
   for (const n of visibleNotes) {
     if (n.start <= position && n.end > position) {
       const k = lookup.get(n.m);
@@ -170,6 +298,32 @@ function drawPianoRoll(p, {
   if (waitWaiting) {
     p.fillStyle = '#ff9655cc';
     p.fillRect(0, height - 2, width, 2);
+  }
+
+  // Count-in visual overlay centered on the piano roll.
+  if (countIn?.active) {
+    const boxW = Math.min(220, width - 32);
+    const boxH = 82;
+    const bx = (width - boxW) / 2;
+    const by = (height - boxH) / 2;
+    p.fillStyle = '#121417e8';
+    p.strokeStyle = '#ff9655cc';
+    p.lineWidth = 1.5;
+    p.beginPath();
+    p.roundRect(bx, by, boxW, boxH, 12);
+    p.fill();
+    p.stroke();
+    p.textAlign = 'center';
+    p.textBaseline = 'middle';
+    p.font = '600 11px ' + monoFont;
+    p.fillStyle = '#ff9655';
+    p.fillText('COUNT-IN', width / 2, by + 18);
+    p.font = '700 30px ' + monoFont;
+    p.fillStyle = '#f4f2ec';
+    p.fillText(String(countIn.beat + 1), width / 2, by + 48);
+    p.font = '11px ' + monoFont;
+    p.fillStyle = '#a6a9b0';
+    p.fillText(`of ${countIn.total}`, width / 2, by + 70);
   }
 }
 

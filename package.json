@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:check": "node scripts/build.mjs --check",
-    "test": "node --test tests/scores.test.mjs tests/score-io.test.mjs tests/midi-practice.test.mjs tests/build-parity.test.mjs",
+    "test": "node --test tests/scores.test.mjs tests/score-io.test.mjs tests/midi-practice.test.mjs tests/practice-ergonomics.test.mjs tests/build-parity.test.mjs",
     "serve": "node -e \"const http=require('node:http'),fs=require('node:fs');const port=Number(process.env.PORT)||4173;http.createServer((req,res)=>{const path=(req.url||'/').split('?')[0];if(path==='/'||path==='/index.html'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(fs.readFileSync('index.html'));}else{res.writeHead(404);res.end('Not found');}}).listen(port,'127.0.0.1',()=>console.log('Serving http://127.0.0.1:'+port+'/'))\""
   }
 }
