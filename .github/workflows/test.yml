@@ -15,3 +15,4 @@ jobs:
           node-version: 22
       - run: npm run build:check
       - run: npm test
+      - run: npm run test:browser

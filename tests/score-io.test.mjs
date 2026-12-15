@@ -166,14 +166,22 @@ function makeSingleTrackMidiFixture() {
   return new Uint8Array([...header, ...track])
 }
 
-test('built-in copyrighted pieces are marked non-exportable and refused by MIDI export', () => {
-  assert.equal(Object.keys(pieces).length, 11)
-  for (const [id, p] of Object.entries(pieces)) {
-    assert.equal(p.origin, 'builtin', id)
+test('built-in copyrighted pieces are marked non-exportable while original technique drills are exportable', () => {
+  const builtins = Object.entries(pieces).filter(([, p]) => p.origin === 'builtin')
+  const originals = Object.entries(pieces).filter(([, p]) => p.origin === 'original')
+  assert.equal(builtins.length, 11)
+  assert.equal(originals.length, 1)
+  for (const [id, p] of builtins) {
     assert.equal(p.exportable, false, id)
     assert.equal(canExportPiece(p), false, id)
     assert.throws(() => exportPieceToMidi(p), /verified rights/i, id)
     assert.throws(() => exportPhraseToMidi(p, p.sections[0].phrases[0]), /verified rights/i, id)
+  }
+  for (const [id, p] of originals) {
+    assert.equal(p.exportable, true, id)
+    assert.equal(canExportPiece(p), true, id)
+    const midi = exportPieceToMidi(p)
+    assert.ok(midi instanceof Uint8Array && midi.byteLength > 100, id)
   }
 })
 
