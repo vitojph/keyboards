@@ -121,4 +121,4 @@ GitHub Pages is intentionally kept manual and disabled until repository visibili
 
 ## Score authoring, licensing & copyright
 
-See [REPERTOIRE.md](REPERTOIRE.md) for the score DSL reference, worked original drill example, legal sheet-music sources, and copyright policy. No `LICENSE` file has been selected for this repository yet (all rights reserved by default); any future code license applies only to original code, UI, docs, and original drills, not to third-party copyrighted musical compositions.
+See [REPERTOIRE.md](REPERTOIRE.md) for the score DSL reference, worked original drill example, legal sheet-music sources, and copyright policy. Original code, UI, inline SVG artwork, tests, documentation, and original technique drills are licensed under the [MIT License](LICENSE); this license does not cover third-party copyrighted musical compositions.

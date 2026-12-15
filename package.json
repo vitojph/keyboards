@@ -2,6 +2,7 @@
   "name": "keyboards",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Interactive offline piano practice tool for Jean-Michel Jarre and Philip Glass pieces",
   "scripts": {
     "build": "node scripts/build.mjs",

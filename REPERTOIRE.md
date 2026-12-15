@@ -116,8 +116,8 @@ To respect composers and publishers:
   - Vintage out-of-print songbooks (*Oxygène*, *Équinoxe*, *Magnetic Fields*, *Rendez-Vous*) via second-hand dealers such as Discogs or eBay
   - Licensed individual piano-solo digital editions on Musicnotes, Sheet Music Direct, Quickpartitions, and synchronized play-along scores on Tomplay
 
-## Licensing status
+## Licensing
 
-No `LICENSE` file has been added to this repository yet (all rights reserved by default until the repository owner selects a license).
+Original code, styles, inline SVG artwork, tests, documentation, and original technique drills (`src/scores/technique-drills.mjs`) are licensed under the [MIT License](LICENSE).
 
-Any open-source license added in the future applies solely to the original code, styles, inline SVG artwork, tests, documentation, and original technique drills (`src/scores/technique-drills.mjs`), and does not grant rights to any third-party copyrighted musical compositions.
+This license does not grant rights to any third-party copyrighted musical compositions.
