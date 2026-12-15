@@ -6,6 +6,7 @@ import { equinoxe4, equinoxe5 } from "./equinoxe.mjs";
 import { magneticFields1, magneticFields2 } from "./magnetic-fields.mjs";
 import { souvenirDeChine } from "./souvenir-de-chine.mjs";
 import { secondRendezVous, fourthRendezVous } from "./rendez-vous.mjs";
+import { techniqueDrills } from "./technique-drills.mjs";
 
 function jarre(id,title,video,sections,options={}){
   const isHighlights=options.phraseListMode==='highlights';
@@ -100,11 +101,46 @@ const pieces={
     spellings:'sharps',
     phraseListMode:'highlights',
     highlights:industrialHighlights
-  })
+  }),
+  'technique-drills':{
+    origin:'original',
+    exportable:true,
+    artist:'Original Technique Drills',
+    title:'Technique Drills',
+    video:null,
+    sections:techniqueDrills(),
+    theme:'glass',
+    artwork:'ribbon',
+    defaultVoice:'piano',
+    spellings:'piano',
+    meterLabel:null,
+    beatGroups:null,
+    beatLabel:'Bar · Beat',
+    countUnit:'beat',
+    sourceLabel:'Original drill',
+    footerText:'Original copyright-safe technique drills · Cleared for local MIDI export',
+    phraseListMode:'list',
+    themesLabel:'All drills',
+    highlights:null,
+    delayedEntryHint:false,
+    keyRange:{mode:'adaptive',maxLow:36,mobileMaxLow:48},
+    keyLabels:'compact',
+    guideCopy:{
+      choose:{
+        lead:'Choose a drill section, then an exercise.',
+        beforeLink:' These six original exercises practice 7/8 rocking pulses, 3-against-2 polyrhythms, pedal leaps, octave-pulse bass, synth arpeggios, and offbeat stabs.',
+        linkText:'',
+        afterLink:''
+      },
+      meter:null,
+      sustain:'Use the sustain pedal on the Pedal & register leaps drill to connect low octaves with high chords. ',
+      sound:'All drills in this pack are original exercises synthesized in your browser and cleared for Standard MIDI File (.mid) export.'
+    }
+  }
 };
 
 for (const entry of Object.values(pieces)) {
   enrichPiecePracticeData(entry);
 }
 
-export { etude16, industrialRevolution, industrialHighlights, jarre, pieces };
+export { etude16, industrialRevolution, industrialHighlights, jarre, techniqueDrills, pieces };

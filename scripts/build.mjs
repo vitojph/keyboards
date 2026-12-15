@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,8 +100,31 @@ function buildHtml(rootDir = DEFAULT_ROOT) {
   return { html, modules };
 }
 
+function stagePagesSite(outDir, rootDir = DEFAULT_ROOT) {
+  const { html, modules } = buildHtml(rootDir);
+  const absDir = resolve(rootDir, outDir);
+  rmSync(absDir, { recursive: true, force: true });
+  mkdirSync(absDir, { recursive: true });
+  writeFileSync(join(absDir, 'index.html'), html, 'utf8');
+  writeFileSync(join(absDir, '.nojekyll'), '', 'utf8');
+  return { outDir: absDir, files: ['index.html', '.nojekyll'], bytes: Buffer.byteLength(html, 'utf8'), modules };
+}
+
 function main(argv = process.argv.slice(2)) {
   const checkMode = argv.includes('--check');
+  const pagesFlag = argv.indexOf('--pages-dir');
+  if (pagesFlag !== -1) {
+    const targetDir = argv[pagesFlag + 1];
+    if (!targetDir || targetDir.startsWith('-')) {
+      console.error('Missing directory after --pages-dir');
+      process.exitCode = 1;
+      return;
+    }
+    const staged = stagePagesSite(targetDir, DEFAULT_ROOT);
+    console.log(`Staged GitHub Pages site in ${relative(DEFAULT_ROOT, staged.outDir) || '.'} (${staged.files.join(', ')}, ${staged.bytes} bytes).`);
+    return;
+  }
+
   const outPath = resolve(DEFAULT_ROOT, 'index.html');
   const { html, modules } = buildHtml(DEFAULT_ROOT);
 
@@ -131,4 +154,4 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   main();
 }
 
-export { buildHtml, bundleModules };
+export { buildHtml, bundleModules, stagePagesSite };

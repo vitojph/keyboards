@@ -1,6 +1,6 @@
 # Keyboards
 
-Keyboards is an interactive piano practice tool for ten pieces by Jean-Michel Jarre and Philip Glass’s _Étude No. 16_. A piano roll shows which keys to play and when. Teal notes mark the left hand. Orange notes mark the right hand.
+Keyboards is an interactive piano practice tool for ten pieces by Jean-Michel Jarre, Philip Glass’s _Étude No. 16_, and six original copyright-safe technique drills. A piano roll shows which keys to play and when. Teal notes mark the left hand. Orange notes mark the right hand.
 
 Open [index.html](index.html) in a browser. There is nothing to install. Only the YouTube links need an internet connection.
 
@@ -36,6 +36,13 @@ The keyboard opens on [Étude No. 16](index.html#etude-16). The 38 phrases follo
 Start with **Crossing hands** at **0.5×** speed. Turn off the right hand. Count **1 2 3 · 4 5 · 6 7**. Play D3 on 1, 4 and 6. Turn the right hand back on. It enters below the left on count 6 of bar 2.
 
 The seven dots track eighth notes. The metronome accents each group. The tempo display counts quarter notes per minute. The piano sound is synthesized. Dynamics, pedal and releases are approximate.
+
+## Original Technique Drills
+
+Choose [Technique Drills](index.html#technique-drills) in **Pieces** for six original, copyright-safe exercises cleared for local `.mid` export:
+
+- **Minimalist Drills:** _7/8 rocking pulse (3+2+2)_, _3-against-2 polyrhythm_, and _Pedal & register leaps_ (with sustain pedal lane).
+- **Synth-Piano Drills:** _Octave-pulse bass_, _Arpeggio independence_, and _Syncopated brass stabs_.
 
 ## Controls
 
@@ -94,12 +101,24 @@ Choose **Import** in the header to practice your own `.mid`, `.musicxml`, `.xml`
 
 Source code lives in modular ES modules under `src/`:
 
-- `src/scores/`: built-in pieces (`etude-16.mjs`, `industrial-revolution.mjs`, `oxygene.mjs`, `equinoxe.mjs`, `magnetic-fields.mjs`, `souvenir-de-chine.mjs`, `rendez-vous.mjs`, `index.mjs`)
+- `src/scores/`: built-in pieces (`etude-16.mjs`, `industrial-revolution.mjs`, `oxygene.mjs`, `equinoxe.mjs`, `magnetic-fields.mjs`, `souvenir-de-chine.mjs`, `rendez-vous.mjs`), original technique drills (`technique-drills.mjs`), and piece registry (`index.mjs`)
 - `src/engine/`: score DSL (`dsl.mjs`), timing & key range (`timing.mjs`), Web Audio synthesis (`synth.mjs`), Canvas piano roll (`piano-roll.mjs`), local MIDI/MusicXML import & export (`score-io.mjs`), Web MIDI / Wait Mode / practice store (`midi-practice.mjs`), and practice ergonomics (`practice-ergonomics.mjs`)
 - `src/ui/app.mjs`, `src/styles/app.css`, `src/template.html`: UI controller, stylesheet, and standalone HTML shell
 
-Run `npm run build` (`node scripts/build.mjs`) to bundle `src/` into the zero-dependency offline `index.html`, and `npm run build:check` to verify byte-for-byte bundle parity.
+Run `npm run build` (`node scripts/build.mjs`) to bundle `src/` into the zero-dependency offline `index.html`, `npm run build:check` to verify byte-for-byte bundle parity, and `npm run build:pages` to stage a minimal static Pages directory (`_site/index.html` and `_site/.nojekyll`).
 
-## Score checks
+## Score checks & browser smoke tests
 
-Run `npm test` to run the ES-module test suite covering the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, authorized MIDI export, Web MIDI input, Wait Mode, CC64 sustain tracking, localStorage practice state, browser guidance, and standalone bundle parity. The build script and tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.
+- `npm test`: runs the ES-module test suite covering the built-in repertoire, original technique drills, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, authorized MIDI export, Web MIDI input, Wait Mode, CC64 sustain tracking, localStorage practice state, browser guidance, standalone bundle parity, and static Pages staging.
+- `npm run test:browser`: runs zero-dependency headless Chromium DOM and zero-console-error smoke checks across representative pieces (_Étude No. 16_, _Oxygène 4_, _Technique Drills_, _Industrial Revolution_) and desktop (`1280×900`) / mobile (`390×844`) viewports.
+- `npm run serve`: serves `index.html` locally over `http://127.0.0.1:4173/` (a secure context for Web MIDI).
+
+## HTTPS & GitHub Pages deployment
+
+Web MIDI requires HTTPS (or `http://127.0.0.1` / `http://localhost`). A manual GitHub Pages workflow is prepared in `.github/workflows/pages.yml` (`workflow_dispatch`) that runs `build:check`, unit tests, browser smoke tests, and stages only `index.html` and `.nojekyll`.
+
+GitHub Pages is intentionally kept manual and disabled until repository visibility and asset redistribution rights are reviewed. See [REPERTOIRE.md](REPERTOIRE.md) for the full asset rights inventory before enabling public hosting.
+
+## Score authoring, licensing & copyright
+
+See [REPERTOIRE.md](REPERTOIRE.md) for the score DSL reference, worked original drill example, legal sheet-music sources, and copyright policy. Original code, UI, inline SVG artwork, tests, documentation, and original technique drills are licensed under the [MIT License](LICENSE); this license does not cover third-party copyrighted musical compositions.

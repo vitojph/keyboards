@@ -127,12 +127,12 @@ test('the right hand crosses below the left, then reaches the high octaves', () 
   assert.deepEqual(notes(phrases.at(-1), 28, 1), ['D6', 'B♭6', 'D7'])
 })
 
-test('all 11 pieces keep full repertoire counts, Industrial Revolution structure, and Etude 16 hand spans', () => {
-  const allPieces = Object.values(pieces)
-  const allSections = allPieces.flatMap(p => p.sections)
+test('all 11 built-in pieces keep full repertoire counts, Industrial Revolution structure, and Etude 16 hand spans', () => {
+  const builtinPieces = Object.values(pieces).filter(p => p.origin === 'builtin')
+  const allSections = builtinPieces.flatMap(p => p.sections)
   const allPhrases = allSections.flatMap(s => s.phrases)
   const allNotes = allPhrases.flatMap(ph => ph.notes)
-  assert.equal(allPieces.length, 11)
+  assert.equal(builtinPieces.length, 11)
   assert.equal(allSections.length, 44)
   assert.equal(allPhrases.length, 327)
   assert.equal(allNotes.length, 19483)
@@ -166,6 +166,44 @@ test('all 11 pieces keep full repertoire counts, Industrial Revolution structure
   }
 
   for (const ph of phrases) {
+    const lowest = []
+    for (const n of ph.notes) {
+      if (lowest[n.hand]?.start !== n.start) lowest[n.hand] = n
+      assert.ok(n.m - lowest[n.hand].m <= 12, ph.title)
+    }
+  }
+})
+
+test('original technique drills pack provides 6 copyright-safe exportable exercises with valid spans and meters (KEYB-4 stage 6)', () => {
+  const drills = pieces['technique-drills']
+  assert.ok(drills)
+  assert.equal(drills.origin, 'original')
+  assert.equal(drills.exportable, true)
+  assert.equal(drills.video, null)
+  assert.equal(drills.sections.length, 2)
+  const drillPhrases = drills.sections.flatMap(s => s.phrases)
+  assert.equal(drillPhrases.length, 6)
+
+  // Verify 7/8 rocking drill beatGroups and 3-against-2 polyrhythm attack alignment
+  const sevenEight = drillPhrases[0]
+  assert.equal(sevenEight.meter, 7)
+  assert.deepEqual(sevenEight.beatGroups, [3, 2, 2])
+  assert.equal(groupStart(sevenEight, 0), true)
+  assert.equal(groupStart(sevenEight, 3), true)
+  assert.equal(groupStart(sevenEight, 5), true)
+
+  const poly = drillPhrases[1]
+  const lhStarts = poly.notes.filter(n => n.hand === 0 && n.start < 1).map(n => n.start)
+  const rhStarts = poly.notes.filter(n => n.hand === 1 && n.start < 1).map(n => Math.round(n.start * 6) / 6)
+  assert.deepEqual(lhStarts, [0, 0.5])
+  assert.deepEqual(rhStarts, [0, 1 / 3, 2 / 3])
+
+  // Verify pedal leap drill carries explicit sustain spans
+  const pedalDrill = drillPhrases[2]
+  assert.equal(pedalDrill.pedals?.length, 4)
+
+  // Every drill phrase fits <= 12-semitone hand span
+  for (const ph of drillPhrases) {
     const lowest = []
     for (const n of ph.notes) {
       if (lowest[n.hand]?.start !== n.start) lowest[n.hand] = n

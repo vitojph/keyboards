@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { Script } from 'node:vm'
-import { buildHtml, bundleModules } from '../scripts/build.mjs'
+import { buildHtml, bundleModules, stagePagesSite } from '../scripts/build.mjs'
 import { createAudioEngine } from '../src/engine/synth.mjs'
 import { drawLandscapes, drawRibbon } from '../src/engine/piano-roll.mjs'
 
@@ -86,4 +86,19 @@ test('extracted synth and piano-roll modules work via direct ES module imports (
   assert.ok(els.stripes.innerHTML.includes('<rect '))
   assert.ok(els.mills.innerHTML.includes('#3d2521'))
   assert.ok(els.near.innerHTML.includes('#18161a'))
+})
+
+test('stagePagesSite emits only index.html and .nojekyll matching committed index.html (KEYB-4 stage 6)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'keyboards-pages-test-'))
+  try {
+    const staged = stagePagesSite(dir, rootDir)
+    const entries = readdirSync(dir).sort()
+    assert.deepEqual(entries, ['.nojekyll', 'index.html'])
+    assert.equal(readFileSync(join(dir, '.nojekyll'), 'utf8'), '')
+    const committed = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), committed)
+    assert.equal(staged.bytes, Buffer.byteLength(committed, 'utf8'))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

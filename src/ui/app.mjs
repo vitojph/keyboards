@@ -633,6 +633,7 @@ function loadTrack(i,j){
     $('stamp').textContent='Listen at '+time(track.at);
   }
   $('tip').textContent=track.tip;
+  renderMeter(track.meterLabel??piece.meterLabel,track.beatGroups??piece.beatGroups);
   $('duration').textContent=time(timeAt(track,track.length));
   $('seek').max=track.length;
   populateABControls();
