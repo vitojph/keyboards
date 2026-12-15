@@ -48,6 +48,27 @@ Play a note when it reaches the keyboard. Bright keys show new notes. Dimmer key
 | Home   | Restart the phrase                         |
 | L      | Loop the phrase                            |
 | M      | Toggle the metronome                       |
+| W      | Toggle Wait Mode                           |
+
+## MIDI keyboard, Wait Mode & saved progress
+
+Choose **MIDI** in the header to connect a USB or Bluetooth MIDI keyboard via the Web MIDI API (`navigator.requestMIDIAccess`):
+
+- **Live key highlighting:** Keys played on your MIDI keyboard light up in green on the on-screen piano, with an option to mute the browser synth if you listen through your digital piano's speakers.
+- **Wait Mode (`W`):** Playback pauses at each note or chord until you play the required notes for the enabled hand(s). Wrong notes highlight in red without advancing.
+- **Sustain pedal feedback (CC64):** Pressing your sustain pedal lights the **Pedal down** indicator and keeps released keys highlighted as sustained until you lift the pedal.
+- **Saved local progress:** Your last piece, phrase, speed, hand toggles, loop, metronome, Wait Mode, and per-phrase completion milestones are stored in `localStorage` in your browser (with a **Reset milestones** button inside the MIDI dialog).
+
+### Browser support for Web MIDI
+
+Web MIDI requires a **secure context**: `https://` or `http://localhost` / `http://127.0.0.1` (run `npm run serve` for local practice). Opening `index.html` directly via `file://` may block MIDI access.
+
+| Browser | Web MIDI support | Notes |
+| --- | --- | --- |
+| Chrome (Desktop 43+, Android 43+) | Native | Requires HTTPS or `localhost` / `127.0.0.1` |
+| Edge (Desktop 79+) | Native | Requires HTTPS or `localhost` / `127.0.0.1` |
+| Firefox (Desktop 108+) | Native | Requires HTTPS or `localhost`; not supported on Firefox for Android |
+| Safari (macOS & iOS/iPadOS) | No native support | Use Chrome, Edge, or Firefox on desktop, or a CoreMIDI extension / Web MIDI browser on iOS |
 
 ## Local MIDI & MusicXML import
 
@@ -59,4 +80,4 @@ Choose **Import** in the header to practice your own `.mid`, `.musicxml`, `.xml`
 
 ## Score checks
 
-Run `npm test` (or `node --test tests/scores.test.mjs tests/score-io.test.mjs`) to check the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, and authorized MIDI export. The tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.
+Run `npm test` (or `node --test tests/scores.test.mjs tests/score-io.test.mjs tests/midi-practice.test.mjs`) to check the built-in repertoire, parser rules, local MIDI/MusicXML/MXL import, untrusted-input guards, storage, authorized MIDI export, Web MIDI input, Wait Mode, CC64 sustain tracking, localStorage practice state, and browser guidance. The tests use only Node.js built-in modules and original fixtures. Run `npm run serve` to serve the page locally over `127.0.0.1`.
