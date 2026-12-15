@@ -33,7 +33,7 @@ h1{font-size:clamp(37px,5vw,70px);letter-spacing:-.057em;line-height:1.07;margin
 .byline a,.source{gap:5px}
 .byline a .ico,.source .ico{width:15px;height:15px}
 .byline i{height:13px;border-left:1px solid #55565b}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#1a1b1e}
+nav{display:grid;grid-template-columns:repeat(var(--sections,4),minmax(0,1fr));border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#1a1b1e}
 nav button{gap:13px;position:relative;padding:0 var(--pad);height:59px;justify-content:start;font-size:16px;font-weight:600;color:#c0c1c6;border-right:1px solid var(--line);letter-spacing:-.015em}
 nav button:last-child{border-right:0}
 nav button[aria-pressed=true]{color:var(--r);background:linear-gradient(180deg,#2c2522,#332822);box-shadow:inset 0 -3px var(--r)}
@@ -143,7 +143,7 @@ main{width:100%;padding:4px 10px 14px}header{height:140px;padding-left:5px}
 header::after{background:linear-gradient(90deg,var(--page) 12%,#101113a6 42%,transparent 92%),linear-gradient(0deg,var(--page) 1%,transparent 38%)}
 h1{max-width:62%;font-size:clamp(32px,8.2vw,41px);line-height:.99;margin:8px 0;letter-spacing:-.043em}
 .byline{font-size:12px;gap:8px}.eyebrow{font-size:10px;gap:8px;letter-spacing:.14em}.eyebrow svg{width:26px}
-nav button{height:58px;font-size:13px}nav time{font-size:11px}
+nav{grid-template-columns:repeat(auto-fit,minmax(min(84px,100%),1fr))}nav button{height:58px;font-size:13px}nav time{font-size:11px}
 .instrument{margin-top:10px;border-radius:10px}.phraseRow{display:block;padding:12px}
 .phraseTitle{justify-content:space-between;flex-direction:row-reverse}
 .phraseTitle .field{gap:6px}.hands{margin-top:10px}.hand{padding:6px 12px;flex:1}
@@ -191,12 +191,13 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
 .key.held.right{--hc:color-mix(in srgb,var(--r) 52%,#757a83)}
 .readout b span{font:inherit;color:inherit}
 .readout .held,.smallNotes .held{opacity:.7}
-.glass #meter,.glass #meter span{display:flex;align-items:center}
+#meter,#meter span{display:flex;align-items:center}
+#meter[hidden]{display:none}
 #meter{gap:12px;font:13px var(--mono);color:#d0d1d6;flex-shrink:0}
 #meter span{gap:5px}
 #meter i{width:7px;height:7px;background:#505359;border-radius:100%}
-#meter i:nth-child(4),#meter i:nth-child(6){margin-left:6px}
-#meter i:nth-child(1),#meter i:nth-child(4),#meter i:nth-child(6){background:#91949e}
+#meter i.group-start{background:#91949e}
+#meter i.group-start:not(:first-child){margin-left:6px}
 #meter i.current{background:var(--r);box-shadow:0 0 8px #ff995582}
 #themeList button[aria-current=true]{color:var(--r)}
 .glass #themesDialog{width:min(94%,820px)}
@@ -288,7 +289,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   .glass .hand::before{display:none}
   .glass .smallNotes{display:inline;white-space:nowrap;font:10px var(--mono)}
 }
-@media(max-height:520px) and (max-width:700px) and (orientation:landscape){.glass #meter{display:none}}
+@media(max-height:520px) and (max-width:700px) and (orientation:landscape){#meter{display:none}}
 @media(max-height:520px) and (max-width:580px) and (orientation:landscape){
   .glass .phraseRow{display:flex;gap:5px}.glass .hands{display:flex;margin:0}
   .glass .phraseTitle{flex-direction:row}.glass #title{font-size:13px}
@@ -459,9 +460,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
         <span class="index" id="index"></span>
         <label class="field"><span id="title"></span><svg class="ico"><use href="#chev"/></svg><select id="phrases" aria-label="Choose a phrase"></select></label>
       </div>
-      <div class="glassOnly" id="meter" role="img" aria-label="7/8, grouped in 3, 2 and 2" title="Group seven eighth notes into 3 + 2 + 2">
-        7/8 <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
+      <div id="meter" role="img" hidden></div>
       <div class="hands" role="group" aria-label="Hands to play">
         <button id="left" class="hand left" aria-pressed="true" title="Toggle the left hand">Left hand <span class="smallNotes" id="ls"></span></button>
         <button id="right" class="hand right" aria-pressed="true" title="Toggle the right hand">Right hand <span class="smallNotes" id="rs"></span></button>
@@ -501,8 +500,7 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
   </section>
   <div id="message" role="status"></div>
   <footer>
-    <span class="jarreOnly">Two-hand arrangement from the original audio · Effects and percussion omitted</span>
-    <span class="glassOnly">Practice transcription from Allo Trope’s video score · Synthesized piano</span>
+    <span id="footerNote"></span>
     <div class="shortcuts"><kbd>Space</kbd> Play / pause　<kbd>←</kbd><kbd>→</kbd> Step</div>
     <button id="help" class="help"><svg class="ico"><use href="#info"/></svg>How to play</button>
   </footer>
@@ -517,32 +515,35 @@ body.glass .jarreOnly,body:not(.glass) .glassOnly{display:none}
 <dialog id="guide" aria-labelledby="how">
   <button class="square" aria-label="Close" id="dismiss"><svg class="ico"><use href="#close"/></svg></button>
   <h2 id="how">How to play</h2>
-  <p class="jarreOnly"><strong>Choose a section, then a phrase.</strong> The times follow the <a id="guideRecording" target="_blank" rel="noopener">original recording</a>. Each phrase links to its approximate start. <span id="jarreGuide"></span></p>
-  <p class="glassOnly"><strong>Choose a phrase.</strong> Bar numbers follow <a href="https://www.youtube.com/watch?v=_VWVC39ljOI" target="_blank" rel="noopener">Allo Trope’s video score</a>. Playback follows the repeats and both endings. Use All phrases to jump to either pass.</p>
-  <p class="glassOnly"><strong>Count 7/8 in three groups.</strong> Count <strong>1 2 3 · 4 5 · 6 7</strong>. The metronome accents 1, 4 and 6. The tempo is in quarter notes per minute. The last two phrases slow down as in the video.</p>
+  <p id="guideChoose"></p>
+  <p id="guideMeter" hidden></p>
   <p><strong>Play when a note reaches the keys.</strong> Use your left hand for teal and your right for orange. Play notes that arrive together as a chord. C4 is middle C. A sharp (♯) raises a note by one key. A flat (♭) lowers it by one key.</p>
-  <p><strong>Let long notes ring.</strong> Bright keys are new notes. Dimmer keys are still sounding. <span class="glassOnly">Use the sustain pedal to carry high octaves while you move to the lower notes. </span>Play a key again each time a new bar reaches it.</p>
+  <p><strong>Let long notes ring.</strong> Bright keys are new notes. Dimmer keys are still sounding. <span id="guideSustain"></span>Play a key again each time a new bar reaches it.</p>
   <p><strong>Practice one hand.</strong> Tap a hand to turn it off. Choose 0.5× speed and turn on the loop to repeat a phrase. With the loop off, playback continues through the piece. Tap any piano key to hear it.</p>
   <p><strong>Go note by note.</strong> Use the buttons beside Play or the arrow keys to pause and hear each step. Space plays or pauses. L toggles the loop. M toggles the metronome. Home restarts the phrase.</p>
-  <p class="jarreOnly">This practice version combines several synth parts. Chord shapes, octaves, rhythms and tempos are approximate. The browser synthesizes the sound. Use the recording links to hear the original layers.</p>
-  <p class="glassOnly">The browser synthesizes the piano. Dynamics, pedal and note releases are approximate. Each video link opens near the start of the selected phrase.</p>
+  <p id="guideSound"></p>
 </dialog>
 <script id="scores">
 'use strict';
 // Each line is one voice. A plus joins a chord, / sets its length and - is a rest.
 // An exclamation mark shortens the note without moving the next attack.
 const pitchClasses = "C C# D D# E F F# G G# A A# B".split(" ");
+const flatClasses = "C Db D Eb E F Gb G Ab A Bb B".split(" ");
 const pianoClasses = "C C# D Eb E F F# G Ab A Bb B".split(" ");
+const naturalPitch = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const validVoices = ['piano','bell','brass','solo','strings','pad'];
 const spelled=name=>name.replace('#','♯').replace('b','♭');
 function pitch(name){
-  const pc=(name.includes('b')?pianoClasses:pitchClasses).indexOf(name.slice(0,-1));
-  if(pc<0||!/^[A-G][#b]?\d$/.test(name))throw Error('Unknown note '+name);
-  return 12*(Number(name.slice(-1))+1)+pc;
+  const match=/^([A-G])([#b]?)(\d)$/.exec(name);
+  if(!match)throw Error('Unknown note '+name);
+  const [,letter,acc,oct]=match;
+  return 12*(Number(oct)+1)+naturalPitch[letter]+(acc==='#'?1:acc==='b'?-1:0);
 }
 const repeat = (count,part)=>Array(count).fill(part).join(' ');
 const rise = (name,semitones)=>{
   const m=pitch(name)+semitones;
-  return (name.includes('b')?pianoClasses:pitchClasses)[m%12]+(Math.floor(m/12)-1);
+  const names=name.includes('b')?flatClasses:pitchClasses;
+  return names[((m%12)+12)%12]+(Math.floor(m/12)-1);
 };
 function readLine(notes,line,hand,division=1){
   let t=0;
@@ -560,11 +561,40 @@ function readLine(notes,line,hand,division=1){
 }
 const noteOrder=(a,b)=>a.start-b.start||a.m-b.m;
 
+// If two voices share a key, strike it again and keep the longer release.
+function resolveOverlaps(notes){
+  const resolved=[],previous=new Map();
+  for(const n of notes.sort(noteOrder)){
+    const held=previous.get(n.m);
+    if(held&&held.end>n.start){
+      if(held.start===n.start){
+        held.end=Math.max(held.end,n.end);
+        continue;
+      }
+      n.end=Math.max(n.end,held.end);
+      held.end=n.start;
+    }
+    previous.set(n.m,n);
+    resolved.push(n);
+  }
+  return resolved;
+}
+
 function makePhrase(title,at,bpm,tip,left,right,voice,meter=4,division=1){
   const notes=[];
-  const lengths=[left,right].map((line,hand)=>readLine(notes,line,hand,division));
+  const lengths=[left,right].map((lines,hand)=>{
+    const list=Array.isArray(lines)?lines:[lines];
+    let length;
+    for(const line of list){
+      if(!line)continue;
+      const lineLength=readLine(notes,line,hand,division);
+      if(length==null)length=lineLength;
+      else if(lineLength!==length)throw Error(title+' voice beats '+length+','+lineLength);
+    }
+    return length??0;
+  });
   if(lengths[0]!==lengths[1])throw Error(title+' beats '+lengths);
-  return {title,at,bpm,tip,notes:notes.sort(noteOrder),voice,meter,length:lengths[0]};
+  return {title,at,bpm,tip,notes:resolveOverlaps(notes),voice,meter,length:lengths[0]};
 }
 
 // Industrial Revolution. Positions are beats within a phrase. Source times are in seconds.
@@ -1650,18 +1680,9 @@ function buildEtude(){
         notes.push({...n,start:i*7+n.start,end:i*7+n.end,level});
       }
     });
-    // If two voices share a key, strike it again and keep the longer release.
-    const previous=new Map();
-    for(const n of notes.sort(noteOrder)){
-      const held=previous.get(n.m);
-      if(held&&held.end>n.start){
-        n.end=Math.max(n.end,held.end);
-        held.end=n.start;
-      }
-      previous.set(n.m,n);
-    }
+    const resolved=resolveOverlaps(notes);
     const range=last===first+count-1?`${first}–${last}`:`${first}–${last-2}, ${last}`;
-    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes,meter:7,length:count*7,voice:'piano'});
+    sections.at(-1).phrases.push({title,tip,at,bpm,times,numbers,range,notes:resolved,meter:7,beatGroups:[3,2,2],length:count*7,voice:'piano'});
     at+=times.at(-1);
   }
   section('Opening');
@@ -1713,22 +1734,151 @@ function buildEtude(){
 }
 const etude16=buildEtude();
 
-function jarre(title,video,sections,english){
-  return {artist:'Jean-Michel Jarre',title,english,video,sections};
+const industrialHighlights=[
+  ['Main theme','Rising answer','Paired melody','Overture solo','Chromatic descent'],
+  ['Syncopated theme','Melody in pairs','Chromatic solo','Octave lead','Three-beat bridge'],
+  ['High arpeggio','Inner melody','Melody in thirds','Octave answer','High lead'],
+  ['E pedal','Lead climb','Finale theme','High answer','Final cadence']
+];
+function jarre(id,title,video,sections,options={}){
+  const isHighlights=options.phraseListMode==='highlights';
+  return {
+    artist:'Jean-Michel Jarre',
+    title,
+    english:options.english,
+    video,
+    sections,
+    theme:'jarre',
+    artwork:options.artwork||'art-'+id.replace(/-\d+$/,''),
+    defaultVoice:'solo',
+    spellings:options.spellings||'piano',
+    meterLabel:null,
+    beatGroups:null,
+    beatLabel:'Bar · Beat',
+    countUnit:'beat',
+    sourceLabel:'Original recording',
+    footerText:'Two-hand arrangement from the original audio · Effects and percussion omitted',
+    phraseListMode:options.phraseListMode||'arrangement',
+    themesLabel:isHighlights?'Main themes':'All phrases',
+    highlights:options.highlights||null,
+    delayedEntryHint:false,
+    keyRange:{mode:'adaptive',maxLow:36,mobileMaxLow:48},
+    keyLabels:'compact',
+    guideCopy:{
+      choose:{
+        lead:'Choose a section, then a phrase.',
+        beforeLink:' The times follow the ',
+        linkText:'original recording',
+        afterLink:isHighlights
+          ?'. Each phrase links to its approximate start. Choose Main themes for shortcuts to melodies and solos. Playback skips the sound effects at the start of Part One.'
+          :'. Each phrase links to its approximate start. Choose All phrases to jump to any passage. These arrangements skip some introductions, repeats and sound effects.'
+      },
+      meter:null,
+      sustain:'',
+      sound:'This practice version combines several synth parts. Chord shapes, octaves, rhythms and tempos are approximate. The browser synthesizes the sound. Use the recording links to hear the original layers.'
+    }
+  };
 }
 const pieces={
-  'etude-16':{artist:'Philip Glass',title:'Étude No. 16',video:'_VWVC39ljOI',sections:etude16},
-  'oxygene-2':jarre('Oxygène 2','Pq9syWwgSEA',oxygene2()),
-  'oxygene-4':jarre('Oxygène 4','KEZjFfk6fIQ',oxygene4()),
-  'equinoxe-4':jarre('Équinoxe 4','JqZs3i0QOr4',equinoxe4()),
-  'equinoxe-5':jarre('Équinoxe 5','7BtWhkk42wc',equinoxe5()),
-  'magnetic-fields-1':jarre('Magnetic Fields 1','ZdCCPVt-tOI',magneticFields1()),
-  'magnetic-fields-2':jarre('Magnetic Fields 2','6GplAHmMNoA',magneticFields2()),
-  'souvenir-de-chine':jarre('Souvenir de Chine','JLNS_xE_OyM',souvenirDeChine(),'Souvenir of China'),
-  'rendez-vous-2':jarre('Second Rendez-Vous','-5LkP8Q8lH8',secondRendezVous()),
-  'rendez-vous-4':jarre('Fourth Rendez-Vous','i6JajLLJUtU',fourthRendezVous()),
-  'industrial-revolution':jarre('Industrial Revolution','kM2a7q-uhhA',industrialRevolution)
+  'etude-16':{
+    artist:'Philip Glass',
+    title:'Étude No. 16',
+    video:'_VWVC39ljOI',
+    sections:etude16,
+    theme:'glass',
+    artwork:'ribbon',
+    defaultVoice:'piano',
+    spellings:'piano',
+    meterLabel:'7/8',
+    beatGroups:[3,2,2],
+    beatLabel:'Bar · Count',
+    countUnit:'count',
+    sourceLabel:'Video score',
+    footerText:'Practice transcription from Allo Trope’s video score · Synthesized piano',
+    phraseListMode:'list',
+    themesLabel:'All phrases',
+    highlights:null,
+    delayedEntryHint:true,
+    keyRange:{mode:'fixed',low:24,high:98,mobileMaxLow:48,mobilePad:2},
+    keyLabels:'scaled',
+    guideCopy:{
+      choose:{
+        lead:'Choose a phrase.',
+        beforeLink:' Bar numbers follow ',
+        linkText:'Allo Trope’s video score',
+        afterLink:'. Playback follows the repeats and both endings. Use All phrases to jump to either pass.'
+      },
+      meter:{
+        lead:'Count 7/8 in three groups.',
+        body:' Count 1 2 3 · 4 5 · 6 7. The metronome accents 1, 4 and 6. The tempo is in quarter notes per minute. The last two phrases slow down as in the video.'
+      },
+      sustain:'Use the sustain pedal to carry high octaves while you move to the lower notes. ',
+      sound:'The browser synthesizes the piano. Dynamics, pedal and note releases are approximate. Each video link opens near the start of the selected phrase.'
+    }
+  },
+  'oxygene-2':jarre('oxygene-2','Oxygène 2','Pq9syWwgSEA',oxygene2()),
+  'oxygene-4':jarre('oxygene-4','Oxygène 4','KEZjFfk6fIQ',oxygene4()),
+  'equinoxe-4':jarre('equinoxe-4','Équinoxe 4','JqZs3i0QOr4',equinoxe4()),
+  'equinoxe-5':jarre('equinoxe-5','Équinoxe 5','7BtWhkk42wc',equinoxe5()),
+  'magnetic-fields-1':jarre('magnetic-fields-1','Magnetic Fields 1','ZdCCPVt-tOI',magneticFields1()),
+  'magnetic-fields-2':jarre('magnetic-fields-2','Magnetic Fields 2','6GplAHmMNoA',magneticFields2()),
+  'souvenir-de-chine':jarre('souvenir-de-chine','Souvenir de Chine','JLNS_xE_OyM',souvenirDeChine(),{english:'Souvenir of China'}),
+  'rendez-vous-2':jarre('rendez-vous-2','Second Rendez-Vous','-5LkP8Q8lH8',secondRendezVous()),
+  'rendez-vous-4':jarre('rendez-vous-4','Fourth Rendez-Vous','i6JajLLJUtU',fourthRendezVous()),
+  'industrial-revolution':jarre('industrial-revolution','Industrial Revolution','kM2a7q-uhhA',industrialRevolution,{
+    spellings:'sharps',
+    phraseListMode:'highlights',
+    highlights:industrialHighlights
+  })
 };
+
+const isBlack=m=>pitchClasses[((m%12)+12)%12].includes('#');
+function noteRange(notes){
+  const pitches=notes.map(n=>n.m);
+  return [Math.min(...pitches),Math.max(69,...pitches)];
+}
+function computeKeyRange(rangeConfig,fullRange,phraseRange,viewportWidth){
+  const [bottom,top]=viewportWidth>=740?fullRange:phraseRange;
+  if(rangeConfig?.mode==='fixed'){
+    const pad=rangeConfig.mobilePad??2;
+    let low=viewportWidth<740?Math.min(rangeConfig.mobileMaxLow??48,bottom-pad):rangeConfig.low;
+    let high=viewportWidth<740?top+pad:rangeConfig.high;
+    if(isBlack(low))low--;
+    if(isBlack(high))high++;
+    return [Math.max(21,low),Math.min(108,high)];
+  }
+  let low=Math.min(rangeConfig?.maxLow??36,bottom);
+  if(viewportWidth<580)while(low+1<bottom && low<(rangeConfig?.mobileMaxLow??48))low+=2;
+  if(isBlack(low))low--;
+  let high=top<=72?72:top<=79?79:top<=84?84:Math.max(88,top);
+  if(isBlack(high))high++;
+  if(viewportWidth<580){high=top+1;if(isBlack(high))high++;}
+  return [Math.max(21,low),Math.min(108,high)];
+}
+function groupOffsets(beatGroups){
+  const starts=[0];
+  let sum=0;
+  for(let i=0;i<beatGroups.length-1;i++){
+    sum+=beatGroups[i];
+    starts.push(sum);
+  }
+  return starts;
+}
+function formatCount(beat,meter){
+  const count=(beat%meter)+1;
+  return String(Math.round(count*100)/100);
+}
+function delayedEntryText(track,following,rollNotes,position,ahead,unitLabel='count'){
+  const next=rollNotes.find(n=>n.end>position);
+  if(!next||next.start<=position+ahead)return '';
+  const inNext=next.start>=track.length;
+  const ph=inNext?following:track;
+  if(!ph)return '';
+  const local=inNext?next.start-track.length:next.start;
+  const measure=Math.floor(local/ph.meter);
+  const bar=ph.numbers?.[measure]??measure+1;
+  return `Right hand enters in bar ${bar} on ${unitLabel} ${formatCount(local,ph.meter)}`;
+}
 
 // Both the roll and audio use the same map between score positions and seconds.
 function timeAt(ph,beat){
@@ -1738,14 +1888,18 @@ function timeAt(ph,beat){
   return ph.times[i]+(beat-i)*(ph.times[i+1]-ph.times[i]);
 }
 function beatAt(ph,s){
+  if(s<=0)return 0;
   if(!ph.times)return s*ph.bpm/60;
+  if(s>=ph.times.at(-1))return ph.length;
   const i=ph.times.findIndex(t=>t>s)-1;
-  if(i<0)return ph.length;
+  if(i<0)return 0;
   return i+(s-ph.times[i])/(ph.times[i+1]-ph.times[i]);
 }
 function groupStart(ph,beat){
   const count=beat%ph.meter;
-  return count===0||ph.meter===7&&(count===3||count===5);
+  if(count===0)return true;
+  if(!ph.beatGroups)return false;
+  return groupOffsets(ph.beatGroups).includes(count);
 }
 </script>
 <script>
@@ -1769,7 +1923,7 @@ const youtube=s=>`https://www.youtube.com/watch?v=${piece.video}`+(s==null?'':`&
 function noteName(m){
   const played=track.notes.find(n=>n.m===m);
   if(played)return played.label;
-  const names=suite===industrialRevolution?pitchClasses:pianoClasses;
+  const names=piece.spellings==='sharps'?pitchClasses:pianoClasses;
   return spelled(names[m%12])+(Math.floor(m/12)-1);
 }
 const color=['#62ded4','#ff9655'];
@@ -1835,7 +1989,7 @@ drawRibbon();
 const shapes=[[7,13,20,10,5,15,9],[5,11,16,7,20,14,7],[8,16,10,20,13,6,12],[6,13,9,16,21,14,7]];
 function sectionButton(c,i){
   const b=document.createElement('button');
-  b.innerHTML=`<svg viewBox="0 0 28 22" fill="currentColor" aria-hidden="true">${shapes[i].map((h,j)=>`<rect x="${j*4}" y="${11-h/2}" width="2.5" height="${h}" rx="1"/>`).join('')}</svg>${c.name}<time>${time(c.at)}</time>`;
+  b.innerHTML=`<svg viewBox="0 0 28 22" fill="currentColor" aria-hidden="true">${shapes[i%shapes.length].map((h,j)=>`<rect x="${j*4}" y="${11-h/2}" width="2.5" height="${h}" rx="1"/>`).join('')}</svg>${c.name}<time>${time(c.at)}</time>`;
   b.onclick=()=>choose(i,0);
   return b;
 }
@@ -1991,28 +2145,9 @@ function startClock(){
 const roll=$('roll'),pen=roll.getContext('2d');
 let width,height,unit,keys=[],lookup=new Map(),visibleNotes=[],stops=[],following,preview=[],rollNotes=[],lookahead;
 const held=new Map();
-const isBlack=m=>pitchClasses[m%12].includes('#');
-function noteRange(notes){
-  const pitches=notes.map(n=>n.m);
-  return [Math.min(...pitches),Math.max(69,...pitches)];
-}
 function keyRange(){
   // Keep the keyboard steady on a wide screen. On a phone, fit the passage.
-  const [bottom,top]=width>=740?fullRange:noteRange(track.notes.concat(preview));
-  if(suite===etude16){
-    let low=width<740?Math.min(48,bottom-2):24;
-    let high=width<740?top+2:98;
-    if(isBlack(low))low--;
-    if(isBlack(high))high++;
-    return [low,high];
-  }
-  let low=Math.min(36,bottom);
-  if(width<580)while(low+1<bottom && low<48)low+=2;
-  if(isBlack(low))low--;
-  let high=top<=72?72:top<=79?79:top<=84?84:Math.max(88,top);
-  if(isBlack(high))high++;
-  if(width<580){high=top+1;if(isBlack(high))high++;}
-  return [low,high];
+  return computeKeyRange(piece.keyRange,fullRange,noteRange(track.notes.concat(preview)),width);
 }
 function makeKeys(){
   const [low,high]=keyRange();
@@ -2031,7 +2166,7 @@ function makeKeys(){
     const w=dark?unit*.62:unit-Math.min(1.4,unit*.05);
     key.style.left=(x-w/2)+'px';
     key.style.width=w+'px';
-    if(suite===etude16){
+    if(piece.keyLabels==='scaled'){
       const size=Math.min(dark?11:12,(w-1)/(dark?1.85:1.45));
       key.style.fontSize=Math.max(7,size)+'px';
       if(size>=(dark?8:8.5)||m%12===0)key.textContent=noteName(m);
@@ -2049,7 +2184,7 @@ function audition(m,id){
   if(held.get(id)===m)return;
   unlock();
   held.set(id,m);
-  if(ctx)tone(m,m<57?0:1,now(),.53,master,suite===etude16?'piano':'lead');
+  if(ctx)tone(m,m<57?0:1,now(),.53,master,track?.voice||piece.defaultVoice||'solo');
   render();
   setTimeout(()=>{if(held.get(id)===m){held.delete(id);render();}},420);
 }
@@ -2088,13 +2223,15 @@ function draw(){
   const yAt=t=>height-(t-position)*scale;
   const mono=getComputedStyle(document.documentElement).getPropertyValue('--mono');
   for(let i=Math.ceil(position);i<position+ahead;i++){
-    const bar=i%track.meter===0;
+    const inNext=i>=track.length;
+    const ph=inNext?following:track;
+    const local=inNext?i-track.length:i;
+    const meter=ph?ph.meter:track.meter;
+    const bar=local%meter===0;
     const y=Math.round(yAt(i));
-    p.fillStyle=bar?'#ffffff25':groupStart(track,i)?'#ffffff16':'#ffffff0b';p.fillRect(0,y,width,1);
-    const ph=i<track.length?track:following;
+    p.fillStyle=bar?'#ffffff25':ph&&groupStart(ph,local)?'#ffffff16':'#ffffff0b';p.fillRect(0,y,width,1);
     if(width>480&&ph&&(i<track.length||preview.length)){
-      const local=i<track.length?i:i-track.length;
-      const index=Math.floor(local/ph.meter);
+      const index=Math.floor(local/meter);
       p.font='11px '+mono;
       p.textAlign='left';p.fillStyle=bar?'#c3c7cd':'#80858e';p.textBaseline='middle';
       p.fillText(bar?pad(ph.numbers?.[index]??index+1):'·',9,y-Math.min(10,scale/2));
@@ -2103,14 +2240,11 @@ function draw(){
   const shade=p.createLinearGradient(0,0,0,height);
   shade.addColorStop(0,'#0b0c0e85');shade.addColorStop(1,'#10131900');
   p.fillStyle=shade;p.fillRect(0,0,width,height);
-  if(suite===etude16&&!enabled(0)){
-    const next=rollNotes.find(n=>n.end>position);
-    if(next&&next.start>position+ahead){
-      const ph=next.start<track.length?track:following;
-      const start=next.start%track.length;
-      const bar=ph.numbers[Math.floor(start/7)];
+  if(piece.delayedEntryHint&&!enabled(0)){
+    const hint=delayedEntryText(track,following,rollNotes,position,ahead,piece.countUnit||'count');
+    if(hint){
       p.fillStyle='#c1c3c9';p.font='13px Arial';p.textAlign='center';p.textBaseline='middle';
-      p.fillText(`Right hand enters in bar ${bar} on count ${start%7+1}`,width/2,height/2);
+      p.fillText(hint,width/2,height/2);
     }
   }
   for(const n of rollNotes){
@@ -2167,7 +2301,7 @@ function render(){
     k.key.classList.toggle('manual',state===2);
     k.key.classList.toggle('left',state===0);
     k.key.classList.toggle('right',state===1);
-    if(k.dark&&suite!==etude16)k.key.textContent=(unit>=42||state>=0&&unit>=32)?noteName(k.m):'';
+    if(k.dark&&piece.keyLabels!=='scaled')k.key.textContent=(unit>=42||state>=0&&unit>=32)?noteName(k.m):'';
   }
   for(const h of [0,1]){
     const value=enabled(h)?active.filter(n=>n.hand===h).map(n=>
@@ -2181,10 +2315,10 @@ function render(){
   const beat=pad(track.numbers?.[measure]??measure+1)+' · '+(1+count);
   if($('beat').textContent!==beat){
     $('beat').textContent=beat;
-    if(track.times){
+    if(!$('meter').hidden){
       $('meter').querySelectorAll('i').forEach((dot,i)=>dot.classList.toggle('current',i===count));
-      speedLabel();
     }
+    if(track.times)speedLabel();
   }
   const elapsed=time(timeAt(track,position));
   if($('elapsed').textContent!==elapsed)$('elapsed').textContent=elapsed;
@@ -2210,8 +2344,7 @@ function setVisible(){
   if(track.times)lookahead=14;
   else if(track.notes.some(n=>n.end-n.start<.32))lookahead=4;
   else lookahead=track.bpm>120?6:5;
-  // Preview the next downbeat only when it lines up with the bar grid.
-  preview=following&&track.length%track.meter===0?following.notes.filter(n=>n.start<lookahead):[];
+  preview=following?following.notes.filter(n=>n.start<lookahead):[];
   rollNotes=visibleNotes.concat(preview.filter(n=>enabled(n.hand)).map(n=>({
     ...n,start:n.start+track.length,end:n.end+track.length
   })));
@@ -2330,9 +2463,16 @@ for(const h of [0,1]){
     render();
   };
 }
+function closeOnBackdrop(dialog){
+  dialog.onclick=e=>{
+    const r=dialog.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+  };
+}
 $('help').onclick=()=>{pause();$('guide').showModal();};
 $('dismiss').onclick=()=>$('guide').close();
-$('guide').onclick=e=>{const r=$('guide').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('guide').close();};
+closeOnBackdrop($('guide'));
+closeOnBackdrop($('themesDialog'));
 document.querySelectorAll('a').forEach(a=>a.addEventListener('click',pause));
 document.addEventListener('click',e=>{if(e.detail>0)e.target.closest('button')?.blur();});
 document.addEventListener('keydown',e=>{
@@ -2344,18 +2484,56 @@ document.addEventListener('keydown',e=>{
   if(!e.repeat||e.code.startsWith('Arrow'))actions[e.code]();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-const highlights=[
-  ['Main theme','Rising answer','Paired melody','Overture solo','Chromatic descent'],
-  ['Syncopated theme','Melody in pairs','Chromatic solo','Octave lead','Three-beat bridge'],
-  ['High arpeggio','Inner melody','Melody in thirds','Octave answer','High lead'],
-  ['E pedal','Lead climb','Finale theme','High answer','Final cadence']
-];
+function renderMeter(label,groups){
+  const el=$('meter');
+  const show=Boolean(label&&groups?.length);
+  el.hidden=!show;
+  if(!show){el.replaceChildren();return;}
+  const total=groups.reduce((a,b)=>a+b,0);
+  const starts=new Set(groupOffsets(groups));
+  const grouped=groups.length>1?`${groups.slice(0,-1).join(', ')} and ${groups.at(-1)}`:String(groups[0]);
+  el.setAttribute('aria-label',`${label}, grouped in ${grouped}`);
+  el.title=`Group ${total} counts into ${groups.join(' + ')}`;
+  const dots=document.createElement('span');
+  dots.setAttribute('aria-hidden','true');
+  for(let i=0;i<total;i++){
+    const dot=document.createElement('i');
+    if(starts.has(i))dot.classList.add('group-start');
+    dots.append(dot);
+  }
+  el.replaceChildren(label+' ',dots);
+}
+function renderGuide(copy){
+  const choose=$('guideChoose');
+  const lead=document.createElement('strong');
+  lead.textContent=copy.choose.lead;
+  const link=document.createElement('a');
+  link.href=youtube();
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent=copy.choose.linkText;
+  link.addEventListener('click',pause);
+  choose.replaceChildren(lead,copy.choose.beforeLink,link,copy.choose.afterLink);
+  const meter=$('guideMeter');
+  if(copy.meter){
+    const meterLead=document.createElement('strong');
+    meterLead.textContent=copy.meter.lead;
+    meter.hidden=false;
+    meter.replaceChildren(meterLead,copy.meter.body);
+  }else{
+    meter.hidden=true;
+    meter.replaceChildren();
+  }
+  $('guideSustain').textContent=copy.sustain||'';
+  $('guideSound').textContent=copy.sound;
+}
 function phraseGroup(section,i){
   const group=document.createElement('div');
   const header=document.createElement('h3');
   header.textContent=section.name;
   group.append(header);
-  const list=suite===industrialRevolution?highlights[i].map(title=>section.phrases.find(p=>p.title===title)):section.phrases;
+  const picked=piece.phraseListMode==='highlights'?piece.highlights?.[i]:null;
+  const list=picked?picked.map(title=>section.phrases.find(p=>p.title===title)).filter(Boolean):section.phrases;
   for(const ph of list){
     const j=section.phrases.indexOf(ph);
     const b=document.createElement('button');
@@ -2388,24 +2566,25 @@ function loadPiece(){
   piece=pieces[id];
   suite=piece.sections;
   fullRange=noteRange(suite.flatMap(section=>section.phrases.flatMap(ph=>ph.notes)));
-  const glass=suite===etude16;
+  const glass=piece.theme==='glass';
   document.body.classList.toggle('glass',glass);
   if(!glass){
     if(!$('stripes').hasChildNodes())drawLandscapes();
-    $('artwork').setAttribute('href','#art-'+id.replace(/-\d+$/,''));
+    $('artwork').setAttribute('href','#'+piece.artwork);
   }
   document.title=piece.title+' • Interactive keyboard';
   $('piece').value=id;
   $('artist').textContent=piece.artist;
   $('pieceTitle').textContent=piece.title;
-  $('recording').href=$('guideRecording').href=youtube();
-  $('recordingLabel').textContent=glass?'Video score':'Original recording';
-  $('themesTitle').textContent=$('themesLabel').textContent=suite===industrialRevolution?'Main themes':'All phrases';
-  $('themeList').classList.toggle('arrangement',!glass&&suite!==industrialRevolution);
-  $('jarreGuide').textContent=suite===industrialRevolution
-    ?'Choose Main themes for shortcuts to melodies and solos. Playback skips the sound effects at the start of Part One.'
-    :'Choose All phrases to jump to any passage. These arrangements skip some introductions, repeats and sound effects.';
-  $('beatLabel').textContent=glass?'Bar · Count':'Bar · Beat';
+  $('recording').href=youtube();
+  $('recordingLabel').textContent=piece.sourceLabel;
+  $('footerNote').textContent=piece.footerText;
+  $('themesTitle').textContent=$('themesLabel').textContent=piece.themesLabel;
+  $('themeList').classList.toggle('arrangement',piece.phraseListMode==='arrangement');
+  $('beatLabel').textContent=piece.beatLabel;
+  renderMeter(piece.meterLabel,piece.beatGroups);
+  renderGuide(piece.guideCopy);
+  $('parts').style.setProperty('--sections',suite.length);
   $('parts').replaceChildren(...suite.map(sectionButton));
   $('themesDialog').close();
   $('guide').close();

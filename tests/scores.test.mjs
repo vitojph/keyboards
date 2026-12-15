@@ -6,8 +6,11 @@ import { runInNewContext } from 'node:vm'
 // Run the same score code as the offline page, without starting the player.
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const [, source] = html.match(/<script id="scores">([\s\S]*?)<\/script>/)
-const { pieces, etude16, industrialRevolution, timeAt, beatAt, groupStart } =
-  runInNewContext(source + '\n({ pieces, etude16, industrialRevolution, timeAt, beatAt, groupStart })')
+const {
+  pieces, etude16, industrialRevolution, validVoices,
+  pitch, rise, makePhrase, noteRange, computeKeyRange, isBlack,
+  timeAt, beatAt, groupStart, delayedEntryText
+} = runInNewContext(source + '\n({ pieces, etude16, industrialRevolution, validVoices, pitch, rise, makePhrase, noteRange, computeKeyRange, isBlack, timeAt, beatAt, groupStart, delayedEntryText })')
 const phrases = Array.from(etude16).flatMap(section => section.phrases)
 
 test('the printed bars play in video order, including both endings', () => {
@@ -127,4 +130,196 @@ test('the right hand crosses below the left, then reaches the high octaves', () 
   assert.deepEqual(notes(phrases[1], 0, 1), ['G5', 'G6'])
   assert.deepEqual(notes(phrases.at(-1), 28, 0), ['G1', 'G2'])
   assert.deepEqual(notes(phrases.at(-1), 28, 1), ['D6', 'B♭6', 'D7'])
+})
+
+test('all 11 pieces keep full repertoire counts, Industrial Revolution structure, and Etude 16 hand spans', () => {
+  const allPieces = Object.values(pieces)
+  const allSections = allPieces.flatMap(p => p.sections)
+  const allPhrases = allSections.flatMap(s => s.phrases)
+  const allNotes = allPhrases.flatMap(ph => ph.notes)
+  assert.equal(allPieces.length, 11)
+  assert.equal(allSections.length, 44)
+  assert.equal(allPhrases.length, 327)
+  assert.equal(allNotes.length, 19483)
+
+  const ir = pieces['industrial-revolution']
+  assert.equal(ir.sections.length, 4)
+  assert.equal(ir.sections.flatMap(s => s.phrases).length, 47)
+  assert.equal(ir.sections.flatMap(s => s.phrases.flatMap(ph => ph.notes)).length, 3656)
+  let prevAt = -1
+  for (const [i, section] of ir.sections.entries()) {
+    assert.ok(section.at >= 0, section.name)
+    const sectionTitles = new Set(section.phrases.map(ph => ph.title))
+    for (const highlight of ir.highlights[i]) {
+      assert.ok(sectionTitles.has(highlight), `${section.name}: missing highlight ${highlight}`)
+    }
+    for (const ph of section.phrases) {
+      const where = `${ir.title} / ${section.name} / ${ph.title}`
+      assert.ok(ph.tip && ph.title, where)
+      assert.ok(ph.at >= prevAt, where)
+      prevAt = ph.at
+      assert.ok(ph.meter === 3 || ph.meter === 4, where)
+      assert.ok(ph.notes.length > 0, where)
+      const lowest = []
+      for (const n of ph.notes) {
+        if (lowest[n.hand]?.start !== n.start) lowest[n.hand] = n
+        assert.ok(n.m - lowest[n.hand].m <= 12, where)
+        assert.ok(Math.abs(beatAt(ph, timeAt(ph, n.start)) - n.start) < 1e-6, where)
+        assert.equal(groupStart(ph, n.start), n.start % ph.meter === 0, where)
+      }
+    }
+  }
+
+  for (const ph of phrases) {
+    const lowest = []
+    for (const n of ph.notes) {
+      if (lowest[n.hand]?.start !== n.start) lowest[n.hand] = n
+      assert.ok(n.m - lowest[n.hand].m <= 12, ph.title)
+    }
+  }
+})
+
+test('pitch() and rise() accept all 12 pitch classes in sharp and flat enharmonic spellings', () => {
+  const enharmonics = [
+    ['C4', 'B#3', 60],
+    ['C#4', 'Db4', 61],
+    ['D4', 'D4', 62],
+    ['D#4', 'Eb4', 63],
+    ['E4', 'Fb4', 64],
+    ['F4', 'E#4', 65],
+    ['F#4', 'Gb4', 66],
+    ['G4', 'G4', 67],
+    ['G#4', 'Ab4', 68],
+    ['A4', 'A4', 69],
+    ['A#4', 'Bb4', 70],
+    ['B4', 'Cb5', 71]
+  ]
+  for (const [sharp, flat, midi] of enharmonics) {
+    assert.equal(pitch(sharp), midi, sharp)
+    assert.equal(pitch(flat), midi, flat)
+  }
+  assert.equal(pitch('Cb4'), 59)
+  assert.throws(() => pitch('H4'), /Unknown note/)
+  assert.throws(() => pitch('C##4'), /Unknown note/)
+  assert.throws(() => pitch('Db'), /Unknown note/)
+
+  assert.equal(rise('Db3', 12), 'Db4')
+  assert.equal(rise('Gb3', 7), 'Db4')
+  assert.equal(rise('F#3', 12), 'F#4')
+  assert.equal(rise('Cb4', 1), 'C4')
+  assert.equal(rise('E#4', -1), 'E4')
+})
+
+test('makePhrase() accepts multi-voice lines per hand and resolves same-pitch overlaps', () => {
+  const ph = makePhrase(
+    'Synthetic overlap fixture',
+    0,
+    100,
+    'Original fixture testing multi-voice parsing and same-pitch overlap resolution.',
+    ['Db3/4', '-/2 Db3/2'],
+    ['Gb4/4', 'Gb4/1 Bb4/3'],
+    'piano',
+    4
+  )
+  assert.equal(ph.length, 4)
+  const leftNotes = Array.from(ph.notes).filter(n => n.hand === 0)
+  assert.deepEqual(
+    leftNotes.map(n => [n.label, n.start, n.end]),
+    [['D♭3', 0, 2], ['D♭3', 2, 4]]
+  )
+  // Unison same-start Gb4 merges to one note keeping the longer release (end = 4).
+  const rightNotes = Array.from(ph.notes).filter(n => n.hand === 1)
+  assert.deepEqual(
+    rightNotes.map(n => [n.label, n.start, n.end]),
+    [['G♭4', 0, 4], ['B♭4', 1, 4]]
+  )
+  assert.throws(
+    () => makePhrase('Mismatched voice', 0, 100, 'tip', ['C3/4', 'G3/2'], 'C4/4', 'piano'),
+    /voice beats/
+  )
+})
+
+test('beatAt() clamps non-positive times to 0 and end times to phrase length', () => {
+  const etudePhrase = etude16[0].phrases[0]
+  assert.equal(beatAt(etudePhrase, -0.1), 0)
+  assert.equal(beatAt(etudePhrase, 0), 0)
+  assert.equal(beatAt(etudePhrase, etudePhrase.times.at(-1)), etudePhrase.length)
+  assert.equal(beatAt(etudePhrase, etudePhrase.times.at(-1) + 5), etudePhrase.length)
+
+  const jarrePhrase = pieces['oxygene-4'].sections[0].phrases[0]
+  assert.equal(beatAt(jarrePhrase, -0.5), 0)
+  assert.equal(beatAt(jarrePhrase, 0), 0)
+})
+
+test('groupStart() uses declarative beatGroups for arbitrary meters', () => {
+  const sevenEight = { meter: 7, beatGroups: [2, 2, 3] }
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5, 6].map(b => groupStart(sevenEight, b)),
+    [true, false, true, false, true, false, false]
+  )
+  const sixEight = { meter: 6, beatGroups: [3, 3] }
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map(b => groupStart(sixEight, b)),
+    [true, false, false, true, false, false]
+  )
+  const plainFour = { meter: 4 }
+  assert.deepEqual(
+    [0, 1, 2, 3].map(b => groupStart(plainFour, b)),
+    [true, false, false, false]
+  )
+})
+
+test('delayedEntryText() uses local cross-phrase offset and formats fractional counts cleanly', () => {
+  const track = { meter: 7, length: 28, numbers: [1, 2, 3, 4] }
+  const following = { meter: 7, length: 28, numbers: [5, 6, 7, 8] }
+  // Entry in following phrase at local beat 12.5 -> bar 6, count 6.5 (not wrapped via %).
+  const rollNotes = [{ start: 28 + 12.5, end: 28 + 13 }]
+  assert.equal(
+    delayedEntryText(track, following, rollNotes, 20, 4, 'count'),
+    'Right hand enters in bar 6 on count 6.5'
+  )
+  // Triplet offset formats cleanly without raw floating-point noise.
+  const tripletTrack = { meter: 4, length: 16 }
+  const tripletNotes = [{ start: 16 + 4 + 2 / 3, end: 16 + 5 }]
+  assert.equal(
+    delayedEntryText(tripletTrack, tripletTrack, tripletNotes, 10, 4, 'beat'),
+    'Right hand enters in bar 2 on beat 1.67'
+  )
+})
+
+test('computeKeyRange() covers every phrase note within 88-key bounds on desktop and mobile viewports', () => {
+  for (const [id, piece] of Object.entries(pieces)) {
+    const full = noteRange(piece.sections.flatMap(s => s.phrases.flatMap(ph => ph.notes)))
+    for (const section of piece.sections) {
+      for (const ph of section.phrases) {
+        const phraseRange = noteRange(ph.notes)
+        for (const viewportWidth of [1280, 740, 580, 375]) {
+          const [low, high] = computeKeyRange(piece.keyRange, full, phraseRange, viewportWidth)
+          assert.ok(low >= 21 && high <= 108 && low < high, `${id} @ ${viewportWidth}px`)
+          assert.ok(!isBlack(low) && !isBlack(high), `${id} white-key edges @ ${viewportWidth}px`)
+          for (const n of ph.notes) {
+            assert.ok(n.m >= low && n.m <= high, `${id} / ${ph.title} note ${n.label} outside [${low}, ${high}] @ ${viewportWidth}px`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('every piece declares valid metadata, tone() voices, and existing SVG artwork IDs', () => {
+  const voiceSet = new Set(validVoices)
+  const svgIds = new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g), m => m[1]))
+  for (const [id, piece] of Object.entries(pieces)) {
+    assert.ok(piece.theme === 'glass' || piece.theme === 'jarre', id)
+    assert.ok(voiceSet.has(piece.defaultVoice), `${id} defaultVoice: ${piece.defaultVoice}`)
+    assert.ok(svgIds.has(piece.artwork), `${id} artwork #${piece.artwork} missing in index.html`)
+    assert.ok(piece.sourceLabel && piece.footerText && piece.beatLabel && piece.themesLabel, id)
+    assert.ok(piece.guideCopy?.choose?.lead && piece.guideCopy?.sound, id)
+    assert.ok(piece.keyRange?.mode === 'fixed' || piece.keyRange?.mode === 'adaptive', id)
+    for (const section of piece.sections) {
+      for (const ph of section.phrases) {
+        assert.ok(voiceSet.has(ph.voice), `${id} / ${ph.title} voice: ${ph.voice}`)
+      }
+    }
+  }
 })
